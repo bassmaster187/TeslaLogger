@@ -178,6 +178,7 @@ PS=PS
 Current Pos=Current Pos
 Last Update=Last Update
 Last Vehicle Data=Last Vehicle Data
+Fatal Error=Fatal Error
 Charging=Charging
 Done=Done
 Done at=Done at
@@ -190,6 +191,7 @@ Falling asleep=Falling asleep
 min=min
 kWh=kWh
 Wh/km=Wh/km
+Wh/mi=Wh/mi
 km/h=km/h
 Sleeping=Sleeping
 kW=kW
@@ -228,6 +230,7 @@ Settings=Settings
 Backup=Backup
 Restore=Restore
 Geofence=Geofence
+New Geofence=New Geofence
 Suspend Teslalogger=Suspend Teslalogger
 Wakeup Teslalogger=Wakeup Teslalogger
 Dashboard=Dashboard
@@ -245,6 +248,13 @@ Abetterrouteplanner=Abetterrouteplanner
 #password.php
 Teslalogger Tesla Credentials=Teslalogger Tesla Credentials
 Please enter your Tesla account credentials=Please enter your Tesla account credentials
+New Tesla=New Tesla
+New Lucid=New Lucid
+Teslalogger Lucid Credentials=Teslalogger Lucid Credentials
+Please enter your Lucid Motors account credentials=Please enter your Lucid Motors account credentials
+Region=Region
+Get Cars=Get Cars
+Wrong credentials!=Wrong credentials!
 Email="E-mail"
 Password=Password
 Repeat Password=Repeat Password
@@ -328,6 +338,10 @@ Language=Language
 Power=Power
 Temperatur=Temperature
 Unit of length=Unit of length
+Pressure unit=Pressure unit
+bar=bar
+psi=psi
+MyLucid=MyLucid
 URL Admin Panel=Admin Panel URL
 All=All
 Stable=Stable
@@ -369,6 +383,7 @@ Fahrzeit [h]=Drive Time [h]
 Strecke [km]=Distance [km]
 Strecke [mi]=Distance [mi]
 Verbrauch [kWh]=Consumed kWh
+Verbraucht [kWh]=Consumed [kWh]
 Ø Verbrauch [kWh]=Avg. Consumption kWh
 Ø Verbrauch [Wh/mi]=Consumption Wh/mi
 Anzahl Trips=Trips Count
@@ -433,6 +448,7 @@ Distance [km]=Distance [km]
 Charging costs=Charging costs
 CO2 [kg]="CO₂ [kg]"
 New Journey=New Journey
+Edit Geofence=Edit Geofence
 Journey name=Journey name
 Please wait=Please wait
 Please select start first=Please select start first
@@ -486,6 +502,7 @@ Vehicle kWh=Vehicle kWh
 
 #mqtt.php
 MQTTSettings=MQTT settings
+MQTT Settings=MQTT Settings
 MQTTSettingsInfo="MQTT Host is mandatory. All other settings are optional."
 TopicStructure=Topic structure:
 MQTT1="All values in one JSON (if turned on): "_QQ_"teslalogger/json/CAR_VIN/currentjson"_QQ_""
@@ -510,6 +527,7 @@ AutoDiscoveryTopic=AutoDiscovery Topic
 
 #komoot.php
 KomootSettings=Komoot Settings
+DisplayName=DisplayName
 KomootSettingsInfo=Username (eMail) and password for your Komoot account
 
 #superchargebingo.php
@@ -577,6 +595,7 @@ Efficiency=Efficiency
 Currency=Currency
 kWh according to meter/invoice=kWh according to meter/invoice
 Cost per kWh=Cost per kWh
+Calculation=Calculation
 Cost per charge=Cost per charge
 Cost per minute=Cost per minute
 Idle cost per minute=Idle cost per minute
@@ -590,6 +609,7 @@ Sleep Attempt=Sleep Attempt
 
 #ovms.php
 Please enter your dexters-web.de account credentials=Please enter your dexters-web.de account credentials
+Tesla Credentials=Tesla Credentials
 Dexter Login=Dexter Login
 Dexter Password=Dexter Password
 

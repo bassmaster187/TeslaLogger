@@ -149,6 +149,11 @@ Online="Çevirimiçi"
 
 #Verbrauchsstatistik.json
 Verbrauchsstatistik="Tüketim İstatistikleri"
+Außentemperatur Monatsmittel [°C]=Dış sıcaklık aylık ort. [°C]
+Verbrauch Monatsmittel [Wh/mi]=Aylık ortalama tüketim [Wh/mi]
+Verbrauch Tagesmittel [Wh/mi]=Günlük ortalama tüketim [Wh/mi]
+Verbrauch Tagesmittel [kWh]=Günlük ortalama tüketim [kWh]
+Außentemperatur Tagesmittel [°C]=Dış sıcaklık günlük ort. [°C]
 
 #Visited.json
 Visited="Ziyaret edilen"
@@ -167,6 +172,9 @@ PS="Beygir Gücü"
 Current Pos="Konum"
 Last Update="Son güncelleme"
 Last Vehicle Data=Son araç verileri
+Fatal Error=Ölümcül hata
+Follow vehicle=Aracı takip et
+No connection to Teslalogger=Teslalogger ile bağlantı yok
 Charging="Şarj Ediliyor"
 Done="Bitti"
 Done at="Bitiş Vakti"
@@ -179,6 +187,7 @@ Falling asleep="Uyku moduna geçiş"
 min="Min"
 kWh="kWSa"
 Wh/km="WSa/Km"
+Wh/mi=Wh/mi
 km/h="Km/h"
 Sleeping="Uyku modunda"
 kW="kW"
@@ -231,6 +240,13 @@ Abetterrouteplanner="Daha uygun rota planlayıcı"
 #password.php
 Teslalogger Tesla Credentials="Teslalogger Tesla bilgileri"
 Please enter your Tesla account credentials="Lütfen Tesla Kullanıcı bilgilerinizi girin"
+New Tesla=Yeni Tesla
+New Lucid=Yeni Lucid
+Teslalogger Lucid Credentials=Teslalogger Lucid Kimlik Bilgileri
+Please enter your Lucid Motors account credentials=Lucid Motors hesabınızın kimlik bilgilerini girin
+Region=Bölge
+Get Cars=Araçları getir
+Wrong credentials!=Hatalı kimlik bilgileri!
 Email="e-posta adresiniz"
 Password="Şifre"
 Repeat Password="Şifreyi tekrarla"
@@ -314,6 +330,10 @@ Language="Dil"
 Power="Güç"
 Temperatur="Isı"
 Unit of length="Uzunluk birimi"
+Pressure unit=Basınç birimi
+bar=bar
+psi=psi
+MyLucid=MyLucid
 URL Admin Panel="Yönetici Paneli URL'si"
 All="Hepsi"
 Stable="Saglam"
@@ -355,9 +375,12 @@ Fahrzeit [h]="Sürüş Süresi [sa]"
 Strecke [km]="Mesafe [km]"
 Strecke [mi]="Mesafe [mi]"
 Verbrauch [kWh]="Tüketim [kWsa]"
+Verbraucht [kWh]=Tüketilen [kWh]
 Ø Verbrauch [kWh]="Ort. Tüketim [kWh]"
 Anzahl Trips="Yolculuk Sayısı"
 Trip Monatsstatistik="Aylık Yolculuk İstatistikleri"
+Ø Verbrauch Wh/mi=Ø tüketim Wh/mi
+Ø Verbrauch [Wh/mi]=Tüketim [Wh/mi]
 Trip Jahresstatistik="Yıllık Yolculuk İstatistikleri"
 Jahr/Monat="Yıl/Ay"
 Zellspannungen 01-20 - ScanMyTesla="Hücre Voltajları 01-20 - ScanMyTesla"
@@ -410,6 +433,9 @@ Start address="Başlangıç adresi"
 Target address="Hedef adresi"
 End="Bitiş"
 Consumed kWh="Tüketilen kWsa"
+Verbrauch Monatsmittel [kWh]=Aylık ortalama tüketim [kWh]
+Außentemperatur Monatsmittel [°F]=Dış sıcaklık aylık ort. [°F]
+Außentemperatur Tagesmittel [°F]=Dış sıcaklık günlük ort. [°F]
 Charged kWh="Şarj edilen kWh"
 Drive time [h]="Sürüş süresi [sa]"
 Charge time [h]="Şarj süresi [sa]"
@@ -471,6 +497,7 @@ Vehicle kWh="Araç kWSa"
 
 #mqtt.php
 MQTTSettings="MQTT Ayarları"
+MQTT Settings=MQTT Ayarları
 MQTTSettingsInfo="MQTT Ayarları Bilgisi"
 TopicStructure="Konu Yapısı"
 MQTT1="MQTT1"
@@ -495,6 +522,7 @@ AutoDiscoveryTopic="Otomatik Keşif Konusu"
 
 #komoot.php
 KomootSettings="Komoot Ayarları"
+DisplayName=Görünen ad
 KomootSettingsInfo="Komoot Ayarlar Bilgisi"
 
 #superchargebingo.php
@@ -562,6 +590,7 @@ Efficiency="Verimlilik"
 Currency="Para Birimi"
 kWh according to meter/invoice="Sayaça göre metre/Fatura"
 Cost per kWh="kWsa başına maliyet"
+Calculation=Hesaplama
 Cost per charge="Şarj başına maliyet"
 Cost per minute="Dakika başına maliyet"
 Idle cost per minute="Boşta kalma maliyeti (dakika başına)"
@@ -575,6 +604,7 @@ Sleep Attempt="Uyuma Deneyimi"
 
 #ovms.php
 Please enter your dexters-web.de account credentials="Lütfen dexters-web.de hesap bilgilerinizi girin"
+Tesla Credentials=Tesla Kimlik Bilgileri
 Dexter Login="Dexter Kullanıcı adi"
 Dexter Password="Dexter Şifresi"
 
@@ -641,3 +671,4 @@ Vehicle=Araç
 New Geofence=Yeni geofence
 Edit Geofence=Geofence düzenle
 FatalErrorMaxConfigs=Bu araçla çok fazla üçüncü taraf uygulama bağlantılı!<br>Araçtan bir uygulamayı kaldırın ve Teslalogger'ı yeniden başlatın.
+Ziel=Hedef

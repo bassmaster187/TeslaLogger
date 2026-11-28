@@ -43,6 +43,7 @@ Info=Information
 Last Trip=Letzte Fahrt
 Last Update=Letztes Update
 Last Vehicle Data=Letzte Fahrzeugdaten
+Fatal Error=Fehler
 Max Charge=Max. Ladung
 Max Discharge=Max. Entladung
 Max km/h="Max km/h"
@@ -60,6 +61,7 @@ mi=mi
 min=min
 kWh=kWh
 Wh/km=Wh/km
+Wh/mi=Wh/mi
 km/h=km/h
 Please update to latest docker-compose.yml file. Check: {LINK}=Bitte aktualisieren Sie auf die neueste docker-compose.yml-Datei. Prüfen: {LINK}
 FatalErrorMissingKey=Virtual Key nicht gefunden!<br>Installation fortsetzen: {LINK}<br>Dann Teslalogger neu starten.
@@ -71,6 +73,10 @@ No connection to Teslalogger=Keine Verbindung zum Teslalogger
 Credentials=Zugangsdaten
 Power=Leistung
 Unit of length=Längenmaß
+Pressure unit=Druckeinheit
+bar=bar
+psi=psi
+MyLucid=MyLucid
 Automatic updates=Automatische Updates
 Range=Reichweite
 Show calc. 100% range=Zeige errechnete 100 %
@@ -128,6 +134,13 @@ Bitte Fahrzeug auswählen=Bitte Fahrzeug auswählen
 Please choose your vehicle=Bitte wählen Sie Ihr Fahrzeug aus
 Bitte Tesla Account Zugangsdaten eingeben=Bitte Tesla Account Zugangsdaten eingeben
 Please enter your Tesla account credentials=Bitte geben Sie Ihre Tesla-Zugangsdaten ein
+New Tesla=Neuer Tesla
+New Lucid=Neuer Lucid
+Teslalogger Lucid Credentials=Teslalogger Lucid Zugangsdaten
+Please enter your Lucid Motors account credentials=Bitte geben Sie Ihre Lucid Motors-Zugangsdaten ein
+Region=Region
+Get Cars=Fahrzeuge abrufen
+Wrong credentials!=Falsche Zugangsdaten!
 Please select a vehicle=Bitte wählen Sie ein Fahrzeug aus
 TeslaAuthApps="Generiere ein Access- und Refresh-Token mit diesen Apps:"
 BA_Browser=Im lokalen {Browser}
@@ -257,6 +270,7 @@ Efficiency=Wirkungsgrad
 Currency=Währung
 kWh according to meter/invoice=kWh laut Zähler/Rechnung
 Cost per kWh=Kosten pro kWh
+Calculation=Berechnung
 Cost per charge=Kosten pro Ladung
 Cost per minute=Kosten pro Minute
 Idle cost per minute=Kosten Blockiergebühr
@@ -293,6 +307,7 @@ Vehicle kWh=kWh Fahrzeug
 
 #mqtt.php
 MQTTSettings=MQTT Einstellungen
+MQTT Settings=MQTT-Einstellungen
 MQTTSettingsInfo="MQTT Host ist erforderlich. Alle anderen Einstellungen sind optional."
 TopicStructure=Topics sind im folgenden Format:
 MQTT1="Alle Werte in einem JSON (wenn aktiviert): "_QQ_"teslalogger/json/CAR_VIN/currentjson"_QQ_""
@@ -337,6 +352,9 @@ Start address=Startadresse
 Target address=Zieladresse
 End=Ende
 Consumed kWh=Verbrauchte kWh
+Verbrauch Monatsmittel [kWh]=Verbrauch Monatsmittel [kWh]
+Außentemperatur Monatsmittel [°F]=Außentemperatur Monatsmittel [°F]
+Außentemperatur Tagesmittel [°F]=Außentemperatur Tagesmittel [°F]
 Charged kWh=Geladene kWh
 Drive time [h]=Fahrzeit [h]
 Charge time [h]=Aufladezeit [h]
@@ -394,11 +412,12 @@ km Stand="km-Stand"
 
 #ovms.php
 Please enter your dexters-web.de account credentials=Bitte geben Sie Ihre dexters-web.de Zugangsdaten ein
+Tesla Credentials=Tesla-Zugangsdaten
 Dexter Login=Dexter Login
 Dexter Password=Dexter Passwort
 
 #password_info.php
-Credentials Info=Credentials Info
+Credentials Info=Info zu Zugangsdaten
 
 #restore.php
 Restore Database=Datenbank wiederherstellen
@@ -546,6 +565,11 @@ Leistung [PS]="Leistung [PS]"
 
 #Verbrauchsstatistik.json
 Verbrauchsstatistik="Verbrauchsstatistik"
+Außentemperatur Monatsmittel [°C]=Außentemperatur Monatsmittel [°C]
+Verbrauch Monatsmittel [Wh/mi]=Verbrauch Monatsmittel [Wh/mi]
+Verbrauch Tagesmittel [Wh/mi]=Verbrauch Tagesmittel [Wh/mi]
+Verbrauch Tagesmittel [kWh]=Verbrauch Tagesmittel [kWh]
+Außentemperatur Tagesmittel [°C]=Außentemperatur Tagesmittel [°C]
 Eur Verlust="EUR Verloren"
 Ø mph="Ø mph"
 
@@ -595,6 +619,8 @@ min kW="min kW"
 Ø Verbrauch kWh/100km="Ø Verbrauch kWh/100km"
 Zelltemperatur [°F]="Zelltemperatur [°F]"
 Trip Monatsstatistik="Trip Monatsstatistik"
+Ø Verbrauch Wh/mi=Ø Verbrauch Wh/mi
+Ø Verbrauch [Wh/mi]=Ø Verbrauch [Wh/mi]
 Trip Jahresstatistik="Trip Jahresstatistik"
 Zellspannungen="Zellspannungen"
 
@@ -634,6 +660,7 @@ Ende="Ende"
 Dauer Min="Dauer Min"
 max PS="Max. PS"
 Verbrauch [kWh]="Verbraucht kWh"
+Verbraucht [kWh]=Verbraucht [kWh]
 Zellspannungen 81-99 - ScanMyTesla="Zellspannungen 81-99 - ScanMyTesla"
 Nein="Nein"
 Laden fertig="Vollständig geladen"
@@ -643,6 +670,7 @@ min PS="Min. PS"
 #journeys.php
 Ladezeit [h]="Ladezeit [h]"
 KomootSettings="Komoot Einstellungen"
+DisplayName=Anzeigename
 KomootSettingsInfo="Benutzername (eMail) und Passwort für Ihr Komoot-Konto"
 
 #settings.php
@@ -656,3 +684,4 @@ Vehicle=Fahrzeug
 Time span=Zeitraum
 New Geofence=Neuer Geofence
 Edit Geofence=Geofence bearbeiten
+Ziel=Ziel

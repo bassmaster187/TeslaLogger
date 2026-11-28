@@ -1,5 +1,6 @@
 ﻿#Info
 INFO_important="முக்கியமான செய்தி"
+INFO_DEPRECATED_DOCKER=காலாவதியான Docker பதிப்பு. NET8 பதிப்பிற்கு புதுப்பிக்கவும்.
 INFO_FLEETAPI="சனவரி 1, 2025 முதல், டெச்லா அதிகாரப்பூர்வ கடற்படை பநிஇ ஐ கட்டண மாதிரியாக ({LINK1}) மாற்றும். இதன் விளைவாக, டெச்லா, வரி மற்றும் கட்டண பணி வழங்குநருக்கான எனது செலவுகளை ஈடுகட்ட ஒரு சந்தா மாதிரிக்கு மாறவும், ஒரு சிறிய மாதாந்திர கட்டணத்தை வசூலிக்கவும் நான் கட்டாயப்படுத்தப்படுகிறேன். இல்லையெனில், அவர்கள் எனக்கு எதிராக சட்ட நடவடிக்கை எடுக்கலாம் (§5.6.6 மற்றும் §5.6.11). உங்கள் உள்நுழைவு நற்சான்றிதழ்களை மீண்டும் உட்படுத்துவதன் மூலம் உங்கள் வாகனங்களை உரிமையாளர்களின் பநிஇ இருந்து கடற்படை ஏபிஐக்கு மாற்றவும். இந்த வாகனங்கள் பழைய உரிமையாளர்கள் பநிஇ வழியாக தொடர்ந்து செயல்பட முடியும், மேலும் இதுபோன்ற சந்தர்ப்பங்களில் டெச்லா எந்தவொரு சட்ட நடவடிக்கையும் எடுப்பார் என்று நான் எதிர்பார்க்கவில்லை. எவ்வாறாயினும், இந்த வாகனங்களுக்கு ஒரு நன்கொடை வடிவமாக நீங்கள் இன்னும் தேர்வு செய்யலாம், ஏனெனில் நான் டெச்லாவை அவற்றின் பயன்பாட்டிற்காக செலுத்த வேண்டியதில்லை."
 INFO_RESTRICTED="செயலில் சந்தா இல்லாமல், துரதிர்ச்டவசமாக உங்கள் டெச்லாவுக்கான செலவுகளை நாங்கள் ஈடுகட்ட முடியாது. எனவே, செயல்பாட்டை கணிசமாகக் கட்டுப்படுத்த வேண்டிய கட்டாயத்தில் இருக்கிறோம், குறிப்பாக, நிலை புதுப்பிப்புகளின் அதிர்வெண்."
 INFO_VEHICLE_LOCATION="தரவு அணுகல் மீது டெச்லா மேலும் சிறுமணி கட்டுப்பாட்டை அறிமுகப்படுத்தியுள்ளது: {LINK1} <br> மூன்றாம் தரப்பு பயன்பாடுகள் இருப்பிட தகவல்களை அணுக இசைவு கோரலாம். இந்த அனுமதியை நீங்கள் இன்னும் வழங்கவில்லை. மார்ச் 2025 இல் தொடங்கி, நீங்கள் தேவையான அனுமதியை வழங்காவிட்டால் எந்த இருப்பிட தகவலும் பகிரப்படாது. தயவுசெய்து மீண்டும் உள்நுழைக: {LINK2}."
@@ -57,7 +58,7 @@ Ladezeit h="கட்டண காலம் ம"
 Ø SOC="ஏ.வி.சி. சொக்"
 Max SOC="மேக்ச் சொக்"
 Anzahl Ladungen="சார்சிங் எண்ணிக்கை"
-Anzahl=
+Anzahl="எண்ணுங்கள்"
 Geladen="சார்ச் செய்யப்பட்டது"
 Ladezeit="கட்டணம் வசூலிக்கும் நேரம்"
 Anz. Ladungen="எண்ணுங்கள்"
@@ -121,7 +122,7 @@ Letzte Fahrt="கடைசி பயணம்"
 Ø Dauer Min="Ø கால அளவு"
 Ø Verbrauch kWh/100km="Ø நுகர்வு கிலோவாட்/100 கிமீ"
 Ø Verbraucht kWh="K கிலோவாட் நுகரப்பட்டது"
-Anzahl Trips=
+Anzahl Trips="பயணங்கள் எண்ணப்படுகின்றன"
 Anzahl="எண்ணுங்கள்"
 Fahrzeug="வண்டி"
 
@@ -149,6 +150,11 @@ Online="ஆன்லைனில்"
 
 #Verbrauchsstatistik.json
 Verbrauchsstatistik="நுகர்வு புள்ளிவிவரங்கள்"
+Außentemperatur Monatsmittel [°C]=வெளி வெப்பநிலை மாத சராசரி [°C]
+Verbrauch Monatsmittel [Wh/mi]=மாத சராசரி நுகர்வு [Wh/mi]
+Verbrauch Tagesmittel [Wh/mi]=அன்றாட சராசரி நுகர்வு [Wh/mi]
+Verbrauch Tagesmittel [kWh]=அன்றாட சராசரி நுகர்வு [kWh]
+Außentemperatur Tagesmittel [°C]=வெளி வெப்பநிலை அன்றாட சராசரி [°C]
 
 #Visited.json
 Visited="பார்வையிட்டார்"
@@ -167,6 +173,9 @@ PS="சோசலிச்ட் கட்சி"
 Current Pos="மின்னோட்ட்ம், ஓட்டம் Pos"
 Last Update="Last புதுப்பிப்பு"
 Last Vehicle Data=கடைசி வாகன தரவு
+Fatal Error=கடுமையான பிழை
+Follow vehicle=வாகனத்தைப் பின்தொடர்
+No connection to Teslalogger=Teslalogger-உடன் இணைப்பு இல்லை
 Charging="சார்சிங்"
 Done="முடிந்தது"
 Done at="முடிந்தது at"
@@ -179,8 +188,9 @@ Falling asleep="தூங்குகிறது"
 min="மணித்துளி"
 kWh="kwh"
 Wh/km="Wh/km"
+Wh/mi=Wh/mi
 km/h="கிமீ/மணி"
-Sleeping=
+Sleeping="தூக்கம்"
 kW="கிலோவாட்"
 OK="சரி"
 No="இல்லை"
@@ -231,6 +241,13 @@ Abetterrouteplanner="Abetterவழிதிட்டமிடுபவர்"
 #password.php
 Teslalogger Tesla Credentials="டெச்லலோகர் டெச்லா நற்சான்றிதழ்கள்"
 Please enter your Tesla account credentials="உங்கள் டெச்லா கணக்கு நற்சான்றிதழ்களை உள்ளிடவும்"
+New Tesla=புதிய Tesla
+New Lucid=புதிய Lucid
+Teslalogger Lucid Credentials=Teslalogger Lucid நுழைவு விவரங்கள்
+Please enter your Lucid Motors account credentials=உங்கள் Lucid Motors கணக்கு நுழைவு விவரங்களை உள்ளிடவும்
+Region=பகுதி
+Get Cars=வாகனங்களைப் பெறுக
+Wrong credentials!=தவறான நுழைவு விவரங்கள்!
 Email="மின்னஞ்சல்"
 Password="கடவுச்சொல்"
 Repeat Password="கடவுச்சொல்லை மீண்டும் செய்யவும்"
@@ -314,6 +331,10 @@ Language="மொழி"
 Power="விசை"
 Temperatur="வெப்பநிலை"
 Unit of length="நீளம் அலகு"
+Pressure unit=அழுத்த அலகு
+bar=bar
+psi=psi
+MyLucid=MyLucid
 URL Admin Panel="நிர்வாக குழு முகவரி"
 All="அனைத்தும்"
 Stable="நிலையான"
@@ -355,9 +376,12 @@ Fahrzeit [h]="இயக்கி நேரம் [ம]"
 Strecke [km]="தூரம் [கி.மீ]"
 Strecke [mi]="தூரம் [மை]"
 Verbrauch [kWh]="கிலோவாட் நுகரப்பட்டது"
+Verbraucht [kWh]=செலவான [kWh]
 Ø Verbrauch [kWh]="ஏ.வி.சி. நுகர்வு கிலோவாட்"
 Anzahl Trips="பயணங்கள் எண்ணப்படுகின்றன"
 Trip Monatsstatistik="பயணம் மாத புள்ளிவிவரங்கள்"
+Ø Verbrauch Wh/mi=Ø நுகர்வு Wh/mi
+Ø Verbrauch [Wh/mi]=நுகர்வு [Wh/mi]
 Trip Jahresstatistik="பயணம் ஆண்டு புள்ளிவிவரங்கள்"
 Jahr/Monat="ஆண்டு/மாதம்"
 Zellspannungen 01-20 - ScanMyTesla="செல் மின்னழுத்தம் 0120 - ச்கேன் டெச்லா"
@@ -410,6 +434,9 @@ Start address="முகவரியைத் தொடங்குங்கள�
 Target address="இலக்கு முகவரி"
 End="முடிவு"
 Consumed kWh="கிலோவாட் நுகரப்பட்டது"
+Verbrauch Monatsmittel [kWh]=மாத சராசரி நுகர்வு [kWh]
+Außentemperatur Monatsmittel [°F]=வெளி வெப்பநிலை மாத சராசரி [°F]
+Außentemperatur Tagesmittel [°F]=வெளி வெப்பநிலை அன்றாட சராசரி [°F]
 Charged kWh="சார்ச் செய்யப்பட்ட கிலோவாட்"
 Drive time [h]="இயக்கி நேரம் [ம]"
 Charge time [h]="சார்ச் நேரம் [ம]"
@@ -460,7 +487,7 @@ Enabled="இயக்கப்பட்டது"
 #wallbox.php
 Wallbox="வால்பாக்ச்"
 WallboxComment="கட்டணம் வசூலிக்கும் செயல்திறனைக் கணக்கிட அல்லது உங்கள் காரை சார்ச் செய்யப் பயன்படுத்தப்படும் ஒளிமின்னழுத்தங்களின் சதவீதத்தை கணக்கிட உங்கள் டெச்லலசரை உங்கள் வால்பாக்சுடன் இணைக்கலாம்."
-Host=
+Host="விருந்தோம்பி"
 Param="பரம்"
 Test="தேர்வு"
 Type="வகை"
@@ -471,6 +498,7 @@ Vehicle kWh="வண்டி கிலோவாட்"
 
 #mqtt.php
 MQTTSettings="MQTT அமைப்புகள்"
+MQTT Settings=MQTT அமைப்புகள்
 MQTTSettingsInfo="MQTT புரவலன் கட்டாயமாகும். மற்ற அனைத்து அமைப்புகளும் விருப்பமானவை."
 TopicStructure="தலைப்பு அமைப்பு:"
 MQTT1="ஒரு சாதொபொகு இல் உள்ள அனைத்து மதிப்புகளும் (இயக்கப்பட்டால்): "_QQ_"டெச்லலாகர்/JSON/CAR_VIN/CurrentJson"_QQ_""
@@ -495,6 +523,7 @@ AutoDiscoveryTopic="தன்னியக்க கண்டுபிடிப�
 
 #komoot.php
 KomootSettings="கோமூட் அமைப்புகள்"
+DisplayName=காட்சிப் பெயர்
 KomootSettingsInfo="உங்கள் கொமூட் கணக்கிற்கான பயனர்பெயர் (மின்னஞ்சல்) மற்றும் கடவுச்சொல்"
 
 #superchargebingo.php
@@ -562,6 +591,7 @@ Efficiency="திறன்"
 Currency="நாணயம்"
 kWh according to meter/invoice="மீட்டர்/விலைப்பட்டியல் படி kwh"
 Cost per kWh="கிலோவாட் செலவு"
+Calculation=கணக்கீடு
 Cost per charge="கட்டணத்திற்கு செலவு"
 Cost per minute="நிமிடத்திற்கு செலவு"
 Idle cost per minute="நிமிடத்திற்கு செயலற்ற செலவு"
@@ -575,6 +605,7 @@ Sleep Attempt="தூக்க முயற்சி"
 
 #ovms.php
 Please enter your dexters-web.de account credentials="உங்கள் டெக்ச்டர்கள்-Web.de கணக்கு நற்சான்றிதழ்களை உள்ளிடவும்"
+Tesla Credentials=Tesla நுழைவு விவரங்கள்
 Dexter Login="டெக்ச்டர் உள்நுழைவு"
 Dexter Password="டெக்ச்டர் கடவுச்சொல்"
 
@@ -640,3 +671,4 @@ Vehicle=வாகனம்
 New Geofence=புதிய ஜியோபேன்ஸ்
 Edit Geofence=ஜியோபேன்ஸ் திருத்த
 FatalErrorMaxConfigs=இந்த வாகனத்துடன் அதிகமான மூன்றாம் தரப்பு செயலிகள் இணைக்கப்பட்டுள்ளன!<br>வாகனத்திலிருந்து ஒரு செயலியை அகற்றி டெச்லலசரை மறுதொடக்கம் செய்யுங்கள்.
+Ziel=இலக்கு
