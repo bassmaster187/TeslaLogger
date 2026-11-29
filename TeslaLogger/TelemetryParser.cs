@@ -244,7 +244,22 @@ namespace TeslaLogger
 
                         foreach (dynamic ji in jData)
                         {
-                            InsertAlertAsync(ji, resultContent);
+                            // await, like every other Insert*Async here: before, exceptions were lost as
+                            // unobserved task exceptions (only DB errors reached Exceptionless via
+                            // ExecuteSQLQueryAsync, everything else silently disappeared).
+                            // catch per alert: one broken alert must not skip the rest of the batch
+                            try
+                            {
+                                await InsertAlertAsync(ji, resultContent);
+                            }
+                            catch (Exception ex)
+                            {
+                                // report to Exceptionless so problems stay visible fleet-wide. MySqlExceptions
+                                // are skipped: DBHelper.ExecuteSQLQueryAsync already submitted them, don't double report.
+                                if (!(ex is MySqlException))
+                                    ex.ToExceptionless().FirstCarUserID().AddObject(ji.ToString(), "alert_json").Submit();
+                                Log("InsertAlert failed: " + ex.ToString());
+                            }
                         }
                     }
                 }
@@ -1525,7 +1540,13 @@ namespace TeslaLogger
                                 break;
                         }
 
-                        await DBHelper.ExecuteSQLQueryAsync($"insert into alert_audiences (alertsID,audienceID) values ({id}, {aid})");
+                        if (aid < 0)
+                            continue; // unknown audience was already reported above - do not store -1
+
+                        // the same audience can appear twice in one alert payload (or the same alert
+                        // is processed again) - "insert ignore" keeps this idempotent instead of
+                        // throwing "Duplicate entry '<alertID>-<audienceID>' for key 'PRIMARY'"
+                        await DBHelper.ExecuteSQLQueryAsync($"insert ignore into alert_audiences (alertsID,audienceID) values ({id}, {aid})");
                     }
                 }
             }

@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -885,6 +886,129 @@ namespace UnitTestsTeslalogger
             telemetry.handleMessageAsync(json).Wait();
 
             Assert.AreEqual("Telemetry Login Error!!! Check Logfile!", c.CurrentJSON.FatalError);
+        }
+
+        [TestMethod]
+        public void InsertAlert_DuplicateAudience_DoesNotThrowDuplicateKey()
+        {
+            // Exceptionless stack 6499faa20e376c000f08274e: a telemetry alert payload whose "audiences"
+            // array contains the same audience twice ("Service" x2) - the second plain insert threw
+            // "Duplicate entry '<alertID>-2' for key 'PRIMARY'" on alert_audiences (PK alertsID+audienceID).
+            RequireAlertSchema();
+
+            Car c = new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "5YJ3E7EA3LF700000", "", null, false);
+            var telemetry = new TelemetryParser(c);
+
+            string alertName = "UnitTest_DuplicateAudience";
+            ClearUnitTestAlerts(alertName);
+
+            string jsonAlert = "{"
+                + "\"name\": \"" + alertName + "\","
+                + "\"startedAt\": \"" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\","
+                + "\"audiences\": [\"Customer\", \"Service\", \"Service\", \"Garage\"]"
+                + "}";
+            object ji = Newtonsoft.Json.Linq.JObject.Parse(jsonAlert);
+
+            System.Reflection.MethodInfo insertAlertAsync = typeof(TelemetryParser).GetMethod("InsertAlertAsync",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Assert.IsNotNull(insertAlertAsync, "InsertAlertAsync not found - method renamed?");
+
+            // must not throw: before the fix the second "Service" raised MySqlException 1062 here
+            Task task = (Task)insertAlertAsync.Invoke(telemetry, new object[] { ji, "" });
+            task.Wait();
+
+            // process the same alert again - delete + insert has to stay idempotent
+            task = (Task)insertAlertAsync.Invoke(telemetry, new object[] { ji, "" });
+            task.Wait();
+
+            List<int> audienceIDs = GetUnitTestAlertAudienceIDs(alertName);
+
+            // Customer(1) and Service(2) exactly once, duplicate suppressed,
+            // unknown audience "Garage" must not end up as audienceID -1
+            CollectionAssert.AreEquivalent(new List<int> { 1, 2 }, audienceIDs,
+                "expected exactly Customer(1) and Service(2), got: " + string.Join(",", audienceIDs));
+
+            ClearUnitTestAlerts(alertName);
+        }
+
+        [TestMethod]
+        public void AlertBatch_MalformedAlertDoesNotStopRestOfBatch()
+        {
+            // handleMessageAsync processes the alerts batch: a malformed alert must neither throw out
+            // of handleMessageAsync (kills the receive loop) nor skip the remaining alerts of the batch.
+            RequireAlertSchema();
+
+            Car c = new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "5YJ3E7EA3LF700000", "", null, false);
+            var telemetry = new TelemetryParser(c);
+
+            string alertName = "UnitTest_AlertBatch";
+            ClearUnitTestAlerts(alertName);
+
+            string msg = "{"
+                + "\"vin\": \"5YJ3E7EA3LF700000\","
+                + "\"createdAt\": \"" + DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ") + "\","
+                + "\"alerts\": ["
+                + "{ \"name\": \"" + alertName + "\", \"startedAt\": \"broken\" }," // malformed: no audiences, bad startedAt
+                + "{ \"name\": \"" + alertName + "\", \"startedAt\": \"" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\", \"audiences\": [\"Customer\", \"Service\", \"Service\"] }"
+                + "]"
+                + "}";
+
+            // must not throw (InsertAlertAsync is awaited with a per-alert catch since the await fix)
+            telemetry.handleMessageAsync(msg).Wait();
+
+            List<int> audienceIDs = GetUnitTestAlertAudienceIDs(alertName);
+            CollectionAssert.AreEquivalent(new List<int> { 1, 2 }, audienceIDs,
+                "the valid alert after the malformed one must still be stored, got: " + string.Join(",", audienceIDs));
+
+            ClearUnitTestAlerts(alertName);
+        }
+
+        private static void RequireAlertSchema()
+        {
+            try
+            {
+                if (!DBHelper.TableExists("alert_audiences"))
+                {
+                    // fresh test database: create only the alert related tables
+                    typeof(UpdateTeslalogger)
+                        .GetMethod("CheckDBSchema_Alerts", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                        .Invoke(null, null);
+                }
+            }
+            catch (Exception ex)
+            {
+                Assert.Inconclusive("Database not reachable (" + DBHelper.GetDBConnectionstring(true) + "): " + ex.Message);
+            }
+        }
+
+        private static List<int> GetUnitTestAlertAudienceIDs(string alertName)
+        {
+            List<int> audienceIDs = new List<int>();
+            using (MySqlConnection con = new MySqlConnection(DBHelper.DBConnectionstring))
+            {
+                con.Open();
+                using (MySqlCommand cmd = new MySqlCommand(@"select aa.audienceID
+                        from alert_audiences aa
+                        join alerts a on aa.alertsID = a.ID
+                        join alert_names n on a.nameID = n.ID
+                        where n.Name = @name", con))
+                {
+                    cmd.Parameters.AddWithValue("@name", alertName);
+                    using (MySqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                            audienceIDs.Add(reader.GetInt32(0));
+                    }
+                }
+            }
+            return audienceIDs;
+        }
+
+        private static void ClearUnitTestAlerts(string alertName)
+        {
+            DBHelper.ExecuteSQLQuery($"delete aa from alert_audiences aa join alerts a on aa.alertsID = a.ID join alert_names n on a.nameID = n.ID where n.Name = '{alertName}'");
+            DBHelper.ExecuteSQLQuery($"delete a from alerts a join alert_names n on a.nameID = n.ID where n.Name = '{alertName}'");
+            DBHelper.ExecuteSQLQuery($"delete from alert_names where Name = '{alertName}'");
         }
 
         List<string> LoadData(string path)

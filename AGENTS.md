@@ -1,5 +1,14 @@
 # Development Context
 
+## ⚠️ ABSOLUTE RULE: Never commit or push
+
+**NEVER run `git add`/`git commit`/`git push` (any form of checkin or push) in this repository — ever.**
+A push to the `NET8` branch automatically triggers `.github/workflows/RPI_dotnet8-Beta.yml`, which builds and uploads `RPI-NET8-beta.zip` to teslalogger.de and raises the beta version — i.e. it **directly updates ~8000 live Teslalogger installations**. A bad commit can brick all of them.
+
+- Leave all changes uncommitted in the working tree; the user reviews, commits and pushes personally.
+- This also forbids: `git push --tags`, triggering GitHub Actions workflows (workflow_dispatch), uploading zips/version files to teslalogger.de, and pushing Docker images.
+- Local builds (`dotnet build`) and local testing are fine; anything that reaches the fleet requires explicit per-action user approval.
+
 ## Build & Run
 
 - **Solution**: `TeslaLoggerNET8.sln` (the active .NET 8 solution). `TeslaFi-Import.sln` is legacy.
