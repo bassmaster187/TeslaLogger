@@ -1661,7 +1661,13 @@ PRIMARY KEY(id)
                 try
                 {
                     Tools.CopyFile("/etc/teslalogger/git/TeslaLogger/bin/geofence.csv", "/etc/teslalogger/geofence.csv");
-                    Tools.CopyFile("/etc/teslalogger/git/TeslaLogger/GrafanaConfig/sample.yaml", "/etc/grafana/provisioning/dashboards/sample.yaml");
+                    // in the Docker setup Grafana runs in its own container - the provisioning
+                    // folder does not exist inside the teslalogger container, so skip the copy
+                    // instead of throwing (spammed an Exceptionless error on every Docker update)
+                    if (Directory.Exists("/etc/grafana/provisioning/dashboards"))
+                        Tools.CopyFile("/etc/teslalogger/git/TeslaLogger/GrafanaConfig/sample.yaml", "/etc/grafana/provisioning/dashboards/sample.yaml");
+                    else
+                        Logfile.Log("sample.yaml not copied: /etc/grafana/provisioning/dashboards does not exist");
                 }
                 catch (Exception ex)
                 {

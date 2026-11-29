@@ -1,4 +1,7 @@
 # Version 1.63.25
+- Update: every update step is now reported to teslalogger.de, crashes between "start" and "download" show up as an error with the phase that failed
+- Update: fixed crash in CleanupBackupFolder when the backup folder is empty but less than 1 GB is free (prevented updates and DB migrations)
+- Update: no more exception on docker when copying grafana sample.yaml (grafana runs in its own container there)
 - New UI for the whole admin panel
 - Lucid: preconditioning and battery heater support (new icons in the dashboard)
 - Maps: Leaflet updated to 1.9.4, fixed OpenStreetMap "403 Referer required" tile error, scroll wheel zoom is enabled again
