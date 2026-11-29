@@ -38,6 +38,9 @@ namespace TeslaLogger
         private static Task ComfortingMessages; // defaults to null;
         private static CancellationTokenSource comfortingMessagesCTS = new CancellationTokenSource();
         public static bool DownloadUpdateAndInstallStarted; // defaults to false;
+        // current phase of the running update - reported with the "error" step, if the update
+        // thread throws between "start" and "download" (see DownloadUpdateAndInstall catch)
+        private static string currentUpdatePhase = "";
 
         public static void StopComfortingMessagesThread()
         {
@@ -1285,6 +1288,14 @@ PRIMARY KEY(id)
                 ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("Error in DownloadUpdateAndInstall: " + ex.ToString());
                 Logfile.ExceptionWriter(ex, "Error in DownloadUpdateAndInstall");
+
+                // close the gap in the central update log: without this, an exception between the
+                // "start" step and "download" (backup/optipng/certupdate/housekeeping) left a start
+                // row without any error information - the device looked silently dead
+                if (File.Exists(FileManager.GetCmdUpdatedTxt()))
+                {
+                    ReportUpdateStep("error", "error", currentUpdatePhase + ": " + ex.GetType().Name + ": " + ex.Message);
+                }
             }
         }
 
@@ -1446,6 +1457,7 @@ PRIMARY KEY(id)
             catch (Exception) { }
             startDetail += ", to " + WebHelper.GetOnlineTeslaloggerVersion();
             ReportUpdateStep("start", "start", startDetail);
+            currentUpdatePhase = "backup";
 
            if (Tools.IsDockerNET8())
             {
@@ -1474,6 +1486,7 @@ PRIMARY KEY(id)
                     }
                 }
 
+                currentUpdatePhase = "optipng";
                 if (!File.Exists("/usr/bin/optipng") || !Tools.ExecMono("optipng", "-version", false).Contains("OptiPNG version"))
                 {
                     Logfile.Log("Try to install optipng");
@@ -1493,13 +1506,15 @@ PRIMARY KEY(id)
                     }
                 }
 
+                currentUpdatePhase = "certupdate";
                 CertUpdate();
 
                 // run housekeeping to make sure there is enough free disk space
-
+                currentUpdatePhase = "housekeeping";
                 Tools.Housekeeping();
 
                 // download update package from teslalogger.de
+                currentUpdatePhase = "download";
                 bool httpDownloadSuccessful = false;
                 bool zipExtractSuccessful = false;
                 string updateURL = Environment.GetEnvironmentVariable("TESLALOGGER_UPDATE_URL");
@@ -1552,6 +1567,7 @@ PRIMARY KEY(id)
                 }
 
                 // unzip downloaded update package, the zip contains folder "TeslaLogger" at its root
+                currentUpdatePhase = "unzip";
                 if (httpDownloadSuccessful)
                 {
                     try
@@ -1623,6 +1639,7 @@ PRIMARY KEY(id)
 
                 // each copy is protected on its own: one failing copy (e.g. locked file, missing
                 // source) must not abort the whole update and prevent TLUpdate.exe from starting
+                currentUpdatePhase = "copy";
                 try
                 {
                     Tools.CopyFilesRecursively(new DirectoryInfo("/etc/teslalogger/git/TeslaLogger/GrafanaPlugins"), new DirectoryInfo("/var/lib/grafana/plugins"));
@@ -1711,6 +1728,7 @@ PRIMARY KEY(id)
                         Logfile.Log("Exception in CurrentJSON.ToKVS: " + ex.ToString());
                     }
 
+                    currentUpdatePhase = "tlupdate";
                     try
                     {
                         Tools.CopyFile("/etc/teslalogger/git/TeslaLogger/bin/TLUpdate.exe", "/etc/teslalogger/TLUpdate.exe");

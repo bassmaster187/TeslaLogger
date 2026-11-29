@@ -1851,7 +1851,11 @@ namespace TeslaLogger
                     while (FreeDiskSpaceMB() < 1024 && retries < 32)
                     {
                         retries++;
-                        FileInfo fi = di.GetFiles().OrderBy(p => p.LastWriteTime).First<FileInfo>();
+                        // the loop above may already have deleted every backup file - without a file
+                        // left there is nothing to delete and First() would throw "Sequence contains no elements"
+                        FileInfo fi = di.GetFiles().OrderBy(p => p.LastWriteTime).FirstOrDefault();
+                        if (fi == null)
+                            break;
                         try
                         {
                             Logfile.Log("Housekeeping: (rule: at least 1024mb free) delete file " + fi.Name);
