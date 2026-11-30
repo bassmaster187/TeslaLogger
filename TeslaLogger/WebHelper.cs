@@ -1839,6 +1839,16 @@ namespace TeslaLogger
 
                 dynamic jsonResult = JsonConvert.DeserializeObject(resultContent);
 
+                // JsonConvert returns null for empty or "null" bodies (Tesla sends those on rate limits /
+                // gateway errors) — indexing the dynamic then throws
+                // "Cannot perform runtime binding on a null reference" (top spam error in Exceptionless)
+                if (jsonResult == null)
+                {
+                    Log("IsOnline: response not parsable: " + resultContent);
+                    car.CreateExeptionlessLog("WebHelper", "IsOnline: response not parsable", Exceptionless.Logging.LogLevel.Warn).AddObject(resultContent, "resultContent").Submit();
+                    return "NULL";
+                }
+
                 JArray response = jsonResult["response"];
 
 

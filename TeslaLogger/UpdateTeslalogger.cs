@@ -2355,6 +2355,31 @@ PRIMARY KEY(id)
                                 s = s.Replace("as avg_outside_temp", "* 9/5 + 32 as avg_outside_temp");
                                 s = s.Replace("Ø °C", "Ø °F");
                             }
+                            else if (f.EndsWith("Speed and Temperature.json", StringComparison.Ordinal))
+                            {
+                                s = s.Replace("AVG(p.outside_temp/($temperature_step*1.0))", "AVG((p.outside_temp * 9/5 + 32)/($temperature_step*1.0))");
+                                s = s.Replace("ROUND(outside_temp_avg/($temperature_step*1.0))", "ROUND((outside_temp_avg * 9/5 + 32)/($temperature_step*1.0))");
+                                s = s.Replace("AVG(outside_temp_avg) AS temperature", "AVG(outside_temp_avg * 9/5 + 32) AS temperature");
+                                s = s.Replace("celsius", "fahrenheit");
+
+                                s = s.Replace("\"min\": -25", "\"min\": -13");
+                                s = s.Replace("\"max\": 35", "\"max\": 95");
+
+                                // color by temperature thresholds -> fahrenheit
+                                s = s.Replace("\"color\": \"#3a63fe\",\n                \"value\": -25", "\"color\": \"#3a63fe\",\n                \"value\": -13");
+                                s = s.Replace("\"color\": \"#2c77f6\",\n                \"value\": -20", "\"color\": \"#2c77f6\",\n                \"value\": -4");
+                                s = s.Replace("\"color\": \"#3b88e9\",\n                \"value\": -15", "\"color\": \"#3b88e9\",\n                \"value\": 5");
+                                s = s.Replace("\"color\": \"#5696da\",\n                \"value\": -10", "\"color\": \"#5696da\",\n                \"value\": 14");
+                                s = s.Replace("\"color\": \"#76a1c9\",\n                \"value\": -5", "\"color\": \"#76a1c9\",\n                \"value\": 23");
+                                s = s.Replace("\"color\": \"#9facb0\",\n                \"value\": 0", "\"color\": \"#9facb0\",\n                \"value\": 32");
+                                s = s.Replace("\"color\": \"#c3b584\",\n                \"value\": 5", "\"color\": \"#c3b584\",\n                \"value\": 41");
+                                s = s.Replace("\"color\": \"#c09945\",\n                \"value\": 10", "\"color\": \"#c09945\",\n                \"value\": 50");
+                                s = s.Replace("\"color\": \"#bd8533\",\n                \"value\": 15", "\"color\": \"#bd8533\",\n                \"value\": 59");
+                                s = s.Replace("\"color\": \"#bb7025\",\n                \"value\": 20", "\"color\": \"#bb7025\",\n                \"value\": 68");
+                                s = s.Replace("\"color\": \"#b8591b\",\n                \"value\": 25", "\"color\": \"#b8591b\",\n                \"value\": 77");
+                                s = s.Replace("\"color\": \"#b53f18\",\n                \"value\": 30", "\"color\": \"#b53f18\",\n                \"value\": 86");
+                                s = s.Replace("\"color\": \"#b01919\",\n                \"value\": 35", "\"color\": \"#b01919\",\n                \"value\": 95");
+                            }
                         }
 
                         if (length == "mile")
@@ -2522,6 +2547,72 @@ PRIMARY KEY(id)
                                 s = s.Replace("AS avg_km_diff", "/ 1.609344 AS avg_km_diff");
                                 s = s.Replace("AS avg_kmh", "/ 1.609344 AS avg_kmh");
                                 s = s.Replace("AS avg_consumption_kWh_100km", "* 16.09344 AS avg_consumption_kWh_100km");
+                            }
+                            else if (f.EndsWith("Speed and Temperature.json", StringComparison.Ordinal))
+                            {
+                                // speed bins -> mph (CASE ratio converted completely, the >= 75 threshold stays km/h)
+                                s = s.Replace("CASE WHEN p.speed >= 75 THEN (p.power/1.35962)*(ROUND(p.speed/($speed_step*1.0))*$speed_step/p.speed) ELSE p.power/1.35962 END AS power",
+                                    "CASE WHEN p.speed >= 75 THEN (p.power/1.35962)*(ROUND((p.speed / 1.609344)/($speed_step*1.0))*$speed_step/(p.speed / 1.609344)) ELSE p.power/1.35962 END AS power");
+                                s = s.Replace("ROUND(p.speed/($speed_step*1.0))*$speed_step AS speed", "ROUND((p.speed / 1.609344)/($speed_step*1.0))*$speed_step AS speed");
+
+                                s = s.Replace("km_diff BETWEEN 1 AND 10", "km_diff / 1.609344 BETWEEN 1 AND 10");
+                                s = s.Replace("km_diff > 20", "km_diff / 1.609344 > 20");
+                                s = s.Replace("AVG(avg_consumption_kWh_100km) AS", "AVG(avg_consumption_kWh_100km) * 1.609344 AS");
+                                s = s.Replace("avg_consumption_kWh_100km AS consumption", "avg_consumption_kWh_100km * 1.609344 AS consumption");
+                                s = s.Replace("avg_consumption_kWh_100km < 100", "avg_consumption_kWh_100km < 160");
+
+                                s = s.Replace("velocitykmh", "velocitymph");
+                                s = s.Replace("lengthkm", "lengthmi");
+                                s = s.Replace("\"kWh/100 km\"", "\"kWh/100 mi\"");
+                                s = s.Replace("[kWh/100km]", "[kWh/100mi]");
+                                s = s.Replace("Temperatur [km]", "Temperatur [mi]");
+                                s = s.Replace("(1-10 km)", "(1-10 mi)");
+                                s = s.Replace("(> 20 km)", "(> 20 mi)");
+                                s = s.Replace("\"axisSoftMax\": 30", "\"axisSoftMax\": 48");
+
+                                // range color thresholds km -> mi
+                                s = s.Replace("\"color\": \"#7a0056\",\n                \"value\": 10", "\"color\": \"#7a0056\",\n                \"value\": 6");
+                                s = s.Replace("\"color\": \"#85004a\",\n                \"value\": 140", "\"color\": \"#85004a\",\n                \"value\": 87");
+                                s = s.Replace("\"color\": \"#8f003f\",\n                \"value\": 175", "\"color\": \"#8f003f\",\n                \"value\": 109");
+                                s = s.Replace("\"color\": \"#990032\",\n                \"value\": 200", "\"color\": \"#990032\",\n                \"value\": 124");
+                                s = s.Replace("\"color\": \"#9d0223\",\n                \"value\": 215", "\"color\": \"#9d0223\",\n                \"value\": 134");
+                                s = s.Replace("\"color\": \"#9d2312\",\n                \"value\": 230", "\"color\": \"#9d2312\",\n                \"value\": 143");
+                                s = s.Replace("\"color\": \"#a13908\",\n                \"value\": 245", "\"color\": \"#a13908\",\n                \"value\": 152");
+                                s = s.Replace("\"color\": \"#a34b00\",\n                \"value\": 255", "\"color\": \"#a34b00\",\n                \"value\": 158");
+                                s = s.Replace("\"color\": \"#a45c00\",\n                \"value\": 265", "\"color\": \"#a45c00\",\n                \"value\": 165");
+                                s = s.Replace("\"color\": \"#a46c00\",\n                \"value\": 280", "\"color\": \"#a46c00\",\n                \"value\": 174");
+                                s = s.Replace("\"color\": \"#a27c00\",\n                \"value\": 295", "\"color\": \"#a27c00\",\n                \"value\": 183");
+                                s = s.Replace("\"color\": \"#a08b00\",\n                \"value\": 310", "\"color\": \"#a08b00\",\n                \"value\": 193");
+                                s = s.Replace("\"color\": \"#9c9a12\",\n                \"value\": 330", "\"color\": \"#9c9a12\",\n                \"value\": 205");
+                                s = s.Replace("\"color\": \"#919a10\",\n                \"value\": 350", "\"color\": \"#919a10\",\n                \"value\": 217");
+                                s = s.Replace("\"color\": \"#859c12\",\n                \"value\": 370", "\"color\": \"#859c12\",\n                \"value\": 230");
+                                s = s.Replace("\"color\": \"#799d15\",\n                \"value\": 400", "\"color\": \"#799d15\",\n                \"value\": 249");
+                                s = s.Replace("\"color\": \"#6b9d1a\",\n                \"value\": 430", "\"color\": \"#6b9d1a\",\n                \"value\": 267");
+                                s = s.Replace("\"color\": \"#5d9e21\",\n                \"value\": 470", "\"color\": \"#5d9e21\",\n                \"value\": 292");
+                                s = s.Replace("\"color\": \"#4d9e28\",\n                \"value\": 510", "\"color\": \"#4d9e28\",\n                \"value\": 317");
+                                s = s.Replace("\"color\": \"#399e2f\",\n                \"value\": 1000", "\"color\": \"#399e2f\",\n                \"value\": 621");
+
+                                // consumption color thresholds kWh/100km -> kWh/100mi
+                                s = s.Replace("\"color\": \"#399e2f\",\n                \"value\": 5", "\"color\": \"#399e2f\",\n                \"value\": 8");
+                                s = s.Replace("\"color\": \"#4d9e28\",\n                \"value\": 11", "\"color\": \"#4d9e28\",\n                \"value\": 18");
+                                s = s.Replace("\"color\": \"#5d9e21\",\n                \"value\": 12", "\"color\": \"#5d9e21\",\n                \"value\": 19");
+                                s = s.Replace("\"color\": \"#6b9d1a\",\n                \"value\": 13", "\"color\": \"#6b9d1a\",\n                \"value\": 21");
+                                s = s.Replace("\"color\": \"#799d15\",\n                \"value\": 14", "\"color\": \"#799d15\",\n                \"value\": 23");
+                                s = s.Replace("\"color\": \"#859c12\",\n                \"value\": 15", "\"color\": \"#859c12\",\n                \"value\": 24");
+                                s = s.Replace("\"color\": \"#919a10\",\n                \"value\": 16", "\"color\": \"#919a10\",\n                \"value\": 26");
+                                s = s.Replace("\"color\": \"#9c9a12\",\n                \"value\": 17", "\"color\": \"#9c9a12\",\n                \"value\": 27");
+                                s = s.Replace("\"color\": \"#a08b00\",\n                \"value\": 18", "\"color\": \"#a08b00\",\n                \"value\": 29");
+                                s = s.Replace("\"color\": \"#a27c00\",\n                \"value\": 19", "\"color\": \"#a27c00\",\n                \"value\": 31");
+                                s = s.Replace("\"color\": \"#a46c00\",\n                \"value\": 20", "\"color\": \"#a46c00\",\n                \"value\": 32");
+                                s = s.Replace("\"color\": \"#a45c00\",\n                \"value\": 21", "\"color\": \"#a45c00\",\n                \"value\": 34");
+                                s = s.Replace("\"color\": \"#a34b00\",\n                \"value\": 22", "\"color\": \"#a34b00\",\n                \"value\": 35");
+                                s = s.Replace("\"color\": \"#a13908\",\n                \"value\": 23", "\"color\": \"#a13908\",\n                \"value\": 37");
+                                s = s.Replace("\"color\": \"#9d2312\",\n                \"value\": 24", "\"color\": \"#9d2312\",\n                \"value\": 39");
+                                s = s.Replace("\"color\": \"#9d0223\",\n                \"value\": 26", "\"color\": \"#9d0223\",\n                \"value\": 42");
+                                s = s.Replace("\"color\": \"#990032\",\n                \"value\": 28", "\"color\": \"#990032\",\n                \"value\": 45");
+                                s = s.Replace("\"color\": \"#8f003f\",\n                \"value\": 32", "\"color\": \"#8f003f\",\n                \"value\": 51");
+                                s = s.Replace("\"color\": \"#85004a\",\n                \"value\": 40", "\"color\": \"#85004a\",\n                \"value\": 64");
+                                s = s.Replace("\"color\": \"#7a0056\",\n                \"value\": 50", "\"color\": \"#7a0056\",\n                \"value\": 80");
                             }
                         }
 
@@ -2779,6 +2870,38 @@ PRIMARY KEY(id)
                                 s = ReplaceTitleTag(s, "Fahrzeug Fehler", dictLanguage);
                                 s = ReplaceLanguageTags(s, new string[] {
                                     "Fehler", "Häufigkeit"
+                                }, dictLanguage, true);
+                            }
+                            else if (f.EndsWith("Speed and Temperature.json", StringComparison.Ordinal))
+                            {
+                                s = ReplaceTitleTag(s, "Geschwindigkeit und Temperatur", dictLanguage);
+                                s = ReplaceLanguageTags(s, new string[] {
+                                    "Verbrauchsdaten",
+                                    "Rohdaten aller Panels: Verbrauch pro Geschwindigkeits- und Temperaturintervall, geschätzte Reichweite und Anteil der gefahrenen Strecke.",
+                                    "Geschwindigkeits- und Temperaturstatistik",
+                                    "Verbrauch bei Geschwindigkeit und Temperatur [kWh/100km]",
+                                    "Verbrauch bei Geschwindigkeit und Temperatur [kWh/100mi]",
+                                    "Reichweite bei Geschwindigkeit und Temperatur [km]",
+                                    "Reichweite bei Geschwindigkeit und Temperatur [mi]",
+                                    "Reichweite basierend auf der aus den letzten Ladevorgängen geschätzten Batteriekapazität.",
+                                    "Anteil der gefahrenen Strecke bei Geschwindigkeit und Temperatur [%]",
+                                    "Verbrauch bei Temperatur",
+                                    "Reichweite bei Temperatur",
+                                    "Statistik zur gefahrenen Strecke",
+                                    "Anteil der gefahrenen Strecke bei Temperatur",
+                                    "Anteil der gefahrenen Strecke bei Geschwindigkeit",
+                                    "Weitere Statistiken",
+                                    "Verbrauch von Kurz- und Langstrecken bei Temperatur",
+                                    "Kurzstrecke (1-10 km)",
+                                    "Kurzstrecke (1-10 mi)",
+                                    "Langstrecke (> 20 km)",
+                                    "Langstrecke (> 20 mi)",
+                                    "Verbrauch und Temperatur nach Datum",
+                                    "Temperatur",
+                                    "Verwendete Datenpunkte",
+                                    "Geschwindigkeitsschritt",
+                                    "Temperaturschritt",
+                                    "Geschw./Temp."
                                 }, dictLanguage, true);
                             }
                             else
