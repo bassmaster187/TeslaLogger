@@ -260,6 +260,7 @@ Supercharger-V3 AU-Traralgon VIC,-38.1928,146.52684
 Supercharger-V3 AU-Tuggeranong ACT,-35.41762,149.06702
 Supercharger-V4 AU-Tully QLD,-17.93486,145.92433
 Supercharger-V3 AU-Tweed Heads NSW,-28.17392,153.5451
+Supercharger-V4 AU-Tweed Heads South NSW,-28.1962,153.54406
 Supercharger-V4 AU-Upper Mount Gravatt QLD,-27.55692,153.08056
 Supercharger-V4 AU-Wagga Wagga NSW,-35.131,147.33977
 Supercharger-V4 AU-Wallan VIC,-37.41265,144.9807
@@ -7139,6 +7140,7 @@ Supercharger-V3 US-Kenedy TX,28.81133,-97.8572
 Supercharger US-Kingsville TX,27.4936,-97.845
 Supercharger-V4 US-Kingsville TX E Corral Ave,27.53093,-97.8418
 Supercharger-V3 US-Kyle TX,30.01283,-97.8628
+Supercharger-V4 US-Lampasas TX,31.06375,-98.1622
 Supercharger US-Laredo TX,27.55464,-99.49493
 Supercharger US-Leon Springs TX,29.66628,-98.63322
 Supercharger-V4 US-Lewisville TX,33.0105,-96.97016
@@ -12993,7 +12995,7 @@ EDEKA DE-Blankenburg (Harz) Lerchenbreite,51.80646,10.94174,25
 EDEKA DE-Bocholt Dinxperloerstraße,51.85394,6.5938
 EDEKA DE-Bocholt Wigger Straße,51.86016,6.49928
 EDEKA DE-Bochum Wasserstraße,51.46386,7.23712
-EDEKA DE-Bonn Basketring,50.70666,7.05997
+EDEKA DE-Bonn Basketring,50.70633,7.05945
 EDEKA DE-Bremen Heidlerchenstraße,53.19207,8.55861
 EDEKA DE-Bremen Rockwinkeler Heerstraße,53.08916,8.9333
 EDEKA DE-Bremen Stockholmer Straße,53.17708,8.71741
@@ -13474,7 +13476,7 @@ Electrify-America US-Altamonte Springs FL West State Road 436,28.66394,-81.41802
 Electrify-America US-Altoona PA Frankstown Rd,40.47646,-78.3907,32
 Electrify-America US-Amarillo TX Westgate Pkwy.,35.18517,-101.94083,32
 Electrify-America US-Anaheim CA E Katella Ave,33.80387,-117.8916,32
-Electrify-America US-Anaheim CA N. Euclid St.,33.83683,-117.93954,32
+Electrify-America US-Anaheim CA N. Euclid St,33.8368,-117.9389
 Electrify-America US-Anderson CA Balls Ferry Rd,40.45348,-122.28917,32
 Electrify-America US-Angelica NY Peacock Hill,42.3038,-78.01212,32
 Electrify-America US-Ann Arbor MI Waters Rd,42.2436,-83.7682,32
@@ -17557,6 +17559,7 @@ Energa PL-Koszalin Jana Pawła II,54.2065,16.18583
 Energa PL-Słupsk plac Zwycięstwa,54.46441,17.0281
 
 Energie AT-Gmunden Dr.-Franz-Thomas-Straße,47.91353,13.78808
+Energie AT-Gmunden Toscanapark,47.91133,13.7864
 Energie AT-Vöcklabruck Robert Kunz-Straße,48.0023,13.64898
 
 Energie-Architektur DE-Leipzig Gießerstraße,51.32458,12.32733,30
@@ -19861,6 +19864,7 @@ EVSC US-Cannon Beach OR Elk Creek Rd,45.88923,-123.95582
 evway IT-Moso In Passiria Timmelsjochstrasse,46.8311,11.16787
 
 evyve GB-Burton-on-Trent Second Ave,52.79575,-1.66826
+evyve GB-Cardiff Dunleavy Dr,51.45452,-3.185
 
 EVzen FR-Béziers Rue Zenobe Gramme,43.34748,3.25572,25
 EVzen FR-Laragne-Montéglin Av. de Provence,44.31307,5.82756
@@ -25716,6 +25720,7 @@ Linz AT-Freistadt Promenade,48.51337,14.50295
 Linz AT-Gmunden Druckereistraße,47.92534,13.78839
 Linz AT-Hagenberg im Mühlkreis Softwarepark,48.36832,14.51187
 Linz AT-Haselbach Erlachweg,48.25092,13.04697
+Linz AT-Laakirchen Gmundner Straße,47.97463,13.81964
 Linz AT-Leonding Kornstraße,48.25847,14.25449
 Linz AT-Linz Bahnhofplatz,48.29014,14.28962
 Linz AT-Linz Derfflingerstraße,48.30807,14.3104
@@ -27066,6 +27071,7 @@ OK DK-Hvide Sande Parallelvej,56.01775,8.1238
 OK DK-Højby Stationsvej,55.90937,11.60065
 OK DK-Juelsminde Rousthøjs Alle,55.70952,10.0102
 OK DK-Kliplev Industripark,54.94003,9.38028,20
+OK DK-København Englandsvej,55.63816,12.59934
 OK DK-Langeskov Hvedetoften,55.35218,10.56403
 OK DK-Løkken Industrivej,57.37333,9.72812,15
 OK DK-Løkken Jyllandsgade,57.36906,9.71458
@@ -30358,6 +30364,7 @@ SW-Klagenfurt AT-Linden Höhe,46.60924,14.14439
 SW-Klagenfurt AT-Linden Pyramidenkogel,47.06746,14.87888
 SW-Klagenfurt AT-Spittal an der Drau Bernhardtgasse,46.79905,13.4973
 SW-Konstanz DE-Konstanz Bruder-Klaus-Straße,47.67319,9.17357
+SW-Konstanz DE-Konstanz Insel Mainau,47.7003,9.18374
 SW-Konstanz DE-Konstanz Max-Stromeyer-Straße,47.67506,9.16375
 SW-Konstanz DE-Konstanz Obere Laube,47.66058,9.1716
 SW-Konstanz DE-Konstanz Rheingutstraße,47.66737,9.16623
@@ -30481,6 +30488,7 @@ SW-Reichenbach DE-Reichenbach Rotschauer Straße,50.61884,12.30149
 SW-Rheine DE-Rheine Heiliggeistplatz,52.27942,7.43992
 SW-Rheine DE-Rheine Schultenstraße,52.29624,7.41971
 SW-Riesa DE-Riesa Dr.-Schneider-Straße,51.30157,13.30979
+SW-Rosenheim DE-Rosenheim Bayerstraße,47.85575,12.13337
 SW-Rostock DE-Graal-Müritz Zarnesweg,54.25036,12.2271
 SW-Rostock DE-Rostock August-Bebel-Straße,54.08566,12.13455
 SW-Rostock DE-Rostock Timmermannsstrat,54.08476,12.19241
@@ -31666,6 +31674,7 @@ Vattenfall DE-Greifswald Anklamer Str,54.0915,13.391
 Vattenfall DE-Greifswald Loitzer Landstraße,54.0814,13.35898
 Vattenfall DE-Greifswald Sandfuhr,54.07585,13.40666
 Vattenfall DE-Greifswald Warschauer Straße,54.091,13.42045
+Vattenfall DE-Großefehn Kanalstraße S,53.4024,7.6011
 Vattenfall DE-Großröhrsdorf Bandweberstraße,51.1453,14.02882
 Vattenfall DE-Grömitz Neustädter Straße,54.1522,10.95527
 Vattenfall DE-Grünheide (Mark) Karl-Marx-Straße,52.42074,13.8228
