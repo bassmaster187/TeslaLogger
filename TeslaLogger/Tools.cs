@@ -1144,9 +1144,13 @@ namespace TeslaLogger
             length = "km";
             pressure = "bar";
             language = "de";
-            URL_Admin = "";
+            URL_Admin = Environment.GetEnvironmentVariable("TESLALOGGER_URL_ADMIN") ?? "";
             Range = "IR";
-            URL_Grafana = "http://raspberry:3000/";
+            string environmentGrafanaUrl = Environment.GetEnvironmentVariable("TESLALOGGER_URL_GRAFANA");
+            bool isHomeAssistant = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SUPERVISOR_TOKEN"));
+            URL_Grafana = !string.IsNullOrWhiteSpace(environmentGrafanaUrl)
+                ? environmentGrafanaUrl
+                : (isHomeAssistant ? "" : "http://raspberry:3000/");
             defaultcar = "";
             defaultcarid = "";
 
@@ -1229,6 +1233,26 @@ namespace TeslaLogger
                     {
                         defaultcarid = j["defaultcarid"];
                     }
+                }
+
+                // Home Assistant supplies browser-reachable relative ingress
+                // paths through the Supervisor. They take precedence over
+                // saved settings only when the add-on provides them.
+                string environmentAdminUrl = Environment.GetEnvironmentVariable("TESLALOGGER_URL_ADMIN");
+                if (!string.IsNullOrWhiteSpace(environmentAdminUrl))
+                {
+                    URL_Admin = environmentAdminUrl;
+                }
+
+                if (!string.IsNullOrWhiteSpace(environmentGrafanaUrl))
+                {
+                    URL_Grafana = environmentGrafanaUrl;
+                }
+                else if (isHomeAssistant && (URL_Grafana == "http://raspberry:3000/" || URL_Grafana == "http://localhost:3000/"))
+                {
+                    // Do not emit host/container-only defaults as browser links
+                    // when the Supervisor could not provide Grafana Ingress.
+                    URL_Grafana = "";
                 }
 
                 _power = power;

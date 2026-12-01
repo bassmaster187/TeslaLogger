@@ -45,6 +45,174 @@ function format_size($bytes)
     return round($bytes, 1) . " " . $units[$i];
 }
 
+// Split an ADO.NET connection string without breaking values that contain a
+// semicolon or an escaped quote. DBConnectionstring is shared with the .NET
+// service, so this is the source of truth for the restore client as well.
+function restore_parse_connection_string($connection_string)
+{
+    $parts = array();
+    $part = "";
+    $quote = "";
+    $braced = false;
+    $length = strlen($connection_string);
+
+    for ($i = 0; $i < $length; $i++)
+    {
+        $character = $connection_string[$i];
+        if ($quote !== "")
+        {
+            if ($character === $quote)
+            {
+                if ($i + 1 < $length && $connection_string[$i + 1] === $quote)
+                {
+                    $part .= $character . $character;
+                    $i++;
+                    continue;
+                }
+                $quote = "";
+            }
+            $part .= $character;
+        }
+        else if ($braced)
+        {
+            if ($character === "}" && $i + 1 < $length && $connection_string[$i + 1] === "}")
+            {
+                $part .= "}}";
+                $i++;
+                continue;
+            }
+            if ($character === "}")
+                $braced = false;
+            $part .= $character;
+        }
+        else if ($character === "'" || $character === '"')
+        {
+            $quote = $character;
+            $part .= $character;
+        }
+        else if ($character === "{" && trim($part) === "")
+        {
+            $braced = true;
+            $part .= $character;
+        }
+        else if ($character === ";")
+        {
+            $parts[] = $part;
+            $part = "";
+        }
+        else
+            $part .= $character;
+    }
+    $parts[] = $part;
+
+    $settings = array();
+    foreach ($parts as $part)
+    {
+        $equals = strpos($part, "=");
+        if ($equals === false)
+            continue;
+
+        $key = strtolower(trim(substr($part, 0, $equals)));
+        $value = trim(substr($part, $equals + 1));
+        if (strlen($value) >= 2 && (($value[0] === '"' && substr($value, -1) === '"') || ($value[0] === "'" && substr($value, -1) === "'")))
+        {
+            $quote = $value[0];
+            $value = str_replace($quote . $quote, $quote, substr($value, 1, -1));
+        }
+        else if (strlen($value) >= 2 && $value[0] === "{" && substr($value, -1) === "}")
+            $value = str_replace("}}", "}", substr($value, 1, -1));
+
+        $settings[$key] = $value;
+    }
+
+    return $settings;
+}
+
+function restore_mysql_option_value($value)
+{
+    return '"' . strtr((string)$value, array("\\" => "\\\\", '"' => '\\"', "\r" => "\\r", "\n" => "\\n")) . '"';
+}
+
+function restore_mysql_config_file()
+{
+    $connection_string = getenv("DBConnectionstring");
+    if ($connection_string === false || trim($connection_string) === "")
+    {
+        if (isDocker())
+            $connection_string = "Server=database;Database=teslalogger;Uid=root;Password=teslalogger;CharSet=utf8mb4;";
+        else
+            $connection_string = "Server=127.0.0.1;Database=teslalogger;Uid=root;Password=teslalogger;CharSet=utf8mb4;";
+    }
+
+    $settings = restore_parse_connection_string($connection_string);
+    $host = $settings["server"] ?? ($settings["host"] ?? ($settings["data source"] ?? "127.0.0.1"));
+    $database = $settings["database"] ?? ($settings["initial catalog"] ?? "teslalogger");
+    $user = $settings["uid"] ?? ($settings["user id"] ?? ($settings["user"] ?? "root"));
+    $password = $settings["password"] ?? ($settings["pwd"] ?? "");
+    $port = $settings["port"] ?? "3306";
+    $charset = $settings["charset"] ?? "utf8mb4";
+
+    // Log useful connection context without ever logging the connection string
+    // or password. The actual credentials stay in the mode-0600 client file.
+    restore_logger("Restore database target: host=" . $host . ", port=" . $port . ", database=" . $database . ", user=" . $user);
+
+    $config = "[client]\n";
+    $config .= "host=" . restore_mysql_option_value($host) . "\n";
+    if (ctype_digit((string)$port) && intval($port) > 0 && intval($port) <= 65535)
+        $config .= "port=" . intval($port) . "\n";
+    $config .= "database=" . restore_mysql_option_value($database) . "\n";
+    $config .= "user=" . restore_mysql_option_value($user) . "\n";
+    $config .= "password=" . restore_mysql_option_value($password) . "\n";
+    if ($charset !== "")
+        $config .= "default-character-set=" . restore_mysql_option_value($charset) . "\n";
+    $path = tempnam("/tmp", "teslalogger-mysql-");
+    if ($path === false || file_put_contents($path, $config, LOCK_EX) === false)
+    {
+        if ($path !== false && file_exists($path))
+            unlink($path);
+        return false;
+    }
+    chmod($path, 0600);
+    return $path;
+}
+
+// Remove MariaDB's sandbox-mode marker in place without creating a second copy
+// of a potentially multi-GB backup.
+function restore_prepare_dump($path)
+{
+    $reader = fopen($path, "rb");
+    $writer = fopen($path, "r+b");
+    if (!$reader || !$writer)
+    {
+        if ($reader)
+            fclose($reader);
+        if ($writer)
+            fclose($writer);
+        return false;
+    }
+
+    $write_offset = 0;
+    while (($line = fgets($reader)) !== false)
+    {
+        // MariaDB clients interpret this versioned comment as sandbox mode.
+        if (strpos($line, "/*M!999999\\-") !== false)
+            continue;
+
+        if (fseek($writer, $write_offset) !== 0 || fwrite($writer, $line) !== strlen($line))
+        {
+            fclose($reader);
+            fclose($writer);
+            return false;
+        }
+        $write_offset += strlen($line);
+    }
+
+    $result = feof($reader) && ftruncate($writer, $write_offset);
+    fclose($reader);
+    fclose($writer);
+    return $result;
+}
+
 // A translatable hint for the errors that appear over and over. The raw output of
 // the mysql command is shown below it, so the hint only has to say what to do.
 function restore_hint($output)
@@ -57,7 +225,7 @@ function restore_hint($output)
     if (strpos($text, "ERROR 1045") !== false)
         return get_text("The database rejected the login (wrong user or password).");
 
-    if (strpos($text, "ERROR 2002") !== false || strpos($text, "ERROR 2003") !== false)
+    if (strpos($text, "ERROR 2002") !== false || strpos($text, "ERROR 2003") !== false || strpos($text, "ERROR 2005") !== false)
         return get_text("The database server is not reachable. Please check whether the database container is running.");
 
     if (strpos($text, "ERROR 1064") !== false)
@@ -309,24 +477,35 @@ if ($status !== "error")
 
         $return_var = NULL;
 
-        if (isDocker())
+        if (!restore_prepare_dump($out_file_name))
         {
-            restore_logger("Docker detected, using database host 'database'");
-            $sed_result = exec("sed -i '/\\/\\*M!999999\\\\-/d' /tmp/mybackup.sql", $sed_output, $sed_return); // bug in mariaDB - removes special comment: enable sandbox mode
-            restore_logger("Sed command return: $sed_return");
-
-            restore_logger("start mysql restore");
-            // --skip-ssl is required since the webserver image is based on trixie: mariadb-client 11.x
-            // enables TLS (and server certificate verification) by default (MDEV-31857), but the
-            // mariadb server of the stack runs without TLS, which aborts the connection with
-            // "ERROR 2026 (HY000): TLS/SSL error: SSL is required, but the server does not support it".
-            // 2>&1 is required because exec() only returns stdout and would hide the mysql errors.
-            $command = exec("/usr/bin/mysql --skip-ssl -hdatabase -uroot -pteslalogger -Dteslalogger < /tmp/mybackup.sql 2>&1", $mysql_output, $return_var);
+            $status = "error";
+            $message = get_text("Restore failed");
+            $hint = "The SQL backup could not be prepared for import. See the TeslaLogger log for details.";
+            restore_logger("Restore error: failed to sanitize SQL dump");
         }
         else
         {
-            restore_logger("start mysql restore");
-            $command = exec("/usr/bin/mysql -uroot -pteslalogger -Dteslalogger < /tmp/mybackup.sql 2>&1", $mysql_output, $return_var);
+            $mysql_config = restore_mysql_config_file();
+            if ($mysql_config === false)
+            {
+                $status = "error";
+                $message = get_text("Restore failed");
+                $hint = "The database client configuration could not be created. See the TeslaLogger log for details.";
+                restore_logger("Restore error: failed to create protected database client configuration");
+            }
+            else
+            {
+                restore_logger("start mysql restore");
+                // The connection string is kept out of process arguments and logs.
+                // --defaults-extra-file must be the first mysql option.
+                $mysql_command = "/usr/bin/mysql --defaults-extra-file=" . escapeshellarg($mysql_config);
+                if (isDocker())
+                    $mysql_command .= " --skip-ssl";
+                $mysql_command .= " < " . escapeshellarg($out_file_name) . " 2>&1";
+                $command = exec($mysql_command, $mysql_output, $return_var);
+                unlink($mysql_config);
+            }
         }
 
         $duration = microtime(true) - $start;
@@ -335,7 +514,11 @@ if ($status !== "error")
         restore_logger("MySQL restore return var: $return_var");
         restore_logger("Output from mysql: " . var_export($mysql_output, true));
 
-        if ($return_var !== 0)
+        if ($status === "error")
+        {
+            // Preparation/configuration failed before the database client ran.
+        }
+        else if ($return_var !== 0)
         {
             $status = "error";
             $message = get_text("Restore failed");
