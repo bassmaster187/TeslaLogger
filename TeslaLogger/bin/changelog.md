@@ -1,4 +1,4 @@
-# Version 1.63.25
+# Version 1.64.0
 - Update: every update step is now reported to teslalogger.de, crashes between "start" and "download" show up as an error with the phase that failed
 - Update: fixed crash in CleanupBackupFolder when the backup folder is empty but less than 1 GB is free (prevented updates and DB migrations)
 - Update: no more exception on docker when copying grafana sample.yaml (grafana runs in its own container there)

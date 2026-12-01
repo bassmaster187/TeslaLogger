@@ -135,3 +135,4 @@ TeslaLogger/delete-REDIRECTDOCKERTOHOST.cmd
 /TeslaLogger/bin/Debug/net8.0
 /.playwright-mcp
 /TestResults/PlaywrightScreenshots
+/TeslaLogger/bin/Debug/net8.0
