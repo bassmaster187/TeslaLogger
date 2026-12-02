@@ -96,7 +96,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH CAP AS (\n  SELECT AVG(cap) AS capacity FROM (\n    SELECT cs.charge_energy_added * 100.0 / (ce.battery_level - cb.battery_level) AS cap\n    FROM chargingstate cs\n    JOIN charging cb ON cb.id = cs.StartChargingID\n    JOIN charging ce ON ce.id = cs.EndChargingID\n    WHERE cs.CarID = $Car AND cs.hidden = 0 AND cs.combined_into IS NULL\n      AND cs.charge_energy_added > 5 AND ce.battery_level - cb.battery_level >= 15\n    ORDER BY cs.StartDate DESC LIMIT 8\n  ) c\n  WHERE cap BETWEEN 20 AND 200\n),\nS3 AS (\n  SELECT speed, temperature, COUNT(*) AS samples,\n    ROUND(AVG((power/speed)*100), 1) AS consumption\n  FROM (\n    SELECT\n      ROUND(p.speed/($speed_step*1.0))*$speed_step AS speed,\n      ROUND(AVG(p.outside_temp/($temperature_step*1.0)) OVER(ORDER BY p.Datum ROWS BETWEEN 50 PRECEDING AND 50 FOLLOWING))*$temperature_step AS temperature,\n      CASE WHEN p.speed >= 75 THEN (p.power/1.35962)*(ROUND(p.speed/($speed_step*1.0))*$speed_step/p.speed) ELSE p.power/1.35962 END AS power\n    FROM pos p\n    WHERE p.CarID = $Car AND p.speed > 0 AND p.power IS NOT NULL AND p.outside_temp IS NOT NULL\n      AND MOD(p.id, 100/$datapoints) = 0 AND $__timeFilter(p.Datum)\n  ) S1\n  WHERE temperature IS NOT NULL AND speed > 0\n  GROUP BY temperature, speed\n)\nSELECT\n  speed, temperature, consumption,\n  ROUND(100*(capacity/consumption), 1) AS `range`,\n  ROUND(100*(samples*speed)/(SELECT SUM(speed*samples) FROM S3), 3) AS distance_percentage,\n  ROUND((samples*speed)/(SELECT SUM(speed*samples) FROM S3 S4 WHERE S4.temperature = S3.temperature), 3) AS at_temperature_percentage\nFROM S3 CROSS JOIN CAP\nWHERE consumption != 0 AND speed > 0 AND samples > (200*($datapoints/100.0))\nORDER BY temperature DESC, speed ASC",
+          "rawSql": "WITH CAP AS (\n  SELECT AVG(cap) AS capacity FROM (\n    SELECT cs.charge_energy_added * 100.0 / (ce.battery_level - cb.battery_level) AS cap\n    FROM chargingstate cs\n    JOIN charging cb ON cb.id = cs.StartChargingID\n    JOIN charging ce ON ce.id = cs.EndChargingID\n    WHERE cs.CarID = $Car AND cs.hidden = 0 AND cs.combined_into IS NULL\n      AND cs.charge_energy_added > 5 AND ce.battery_level - cb.battery_level >= 15\n    ORDER BY cs.StartDate DESC LIMIT 8\n  ) c\n  WHERE cap BETWEEN 20 AND 200\n),\nS3 AS (\n  SELECT speed, temperature, COUNT(*) AS samples,\n    ROUND(AVG((power/speed)*100), 1) AS consumption\n  FROM (\n    SELECT\n      ROUND(p.speed/($speed_step*1.0))*$speed_step AS speed,\n      ROUND(AVG(p.outside_temp/($temperature_step*1.0)) OVER(ORDER BY p.Datum ROWS BETWEEN 50 PRECEDING AND 50 FOLLOWING))*$temperature_step AS temperature,\n      CASE WHEN p.speed >= 75 THEN (p.power/1.35962)*(ROUND(p.speed/($speed_step*1.0))*$speed_step/p.speed) ELSE p.power/1.35962 END AS power\n    FROM pos p\n    WHERE p.CarID = $Car AND p.speed > 0 AND p.power IS NOT NULL AND p.outside_temp IS NOT NULL\n      AND MOD(p.id, 100/$datapoints) = 0 AND $__timeFilter(p.Datum)\n  ) S1\n  WHERE temperature IS NOT NULL AND speed > 0\n  GROUP BY temperature, speed\n)\nSELECT\n  speed, temperature, consumption,\n  ROUND(100*(capacity/consumption), 1) AS `range`,\n  ROUND(100*(samples*speed)/(SELECT SUM(speed*samples) FROM S3), 3) AS distance_percentage,\n  ROUND((samples*speed)/(SELECT SUM(speed*samples) FROM S3 S4 WHERE S4.temperature = S3.temperature), 3) AS at_temperature_percentage\nFROM S3 CROSS JOIN CAP\nWHERE consumption > 2 AND speed > 0 AND samples > ($min_samples*($datapoints/100.0))\nORDER BY temperature DESC, speed ASC",
           "refId": "A"
         }
       ],
@@ -2096,6 +2096,49 @@
           }
         ],
         "query": "100% : 100, 50% : 50, 20% : 20, 10% : 10",
+        "queryValue": "",
+        "skipUrlSync": false,
+        "type": "custom"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "200",
+          "value": "200"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Mindest-Samples",
+        "multi": false,
+        "name": "min_samples",
+        "options": [
+          {
+            "selected": false,
+            "text": "20",
+            "value": "20"
+          },
+          {
+            "selected": false,
+            "text": "50",
+            "value": "50"
+          },
+          {
+            "selected": false,
+            "text": "100",
+            "value": "100"
+          },
+          {
+            "selected": true,
+            "text": "200",
+            "value": "200"
+          },
+          {
+            "selected": false,
+            "text": "500",
+            "value": "500"
+          }
+        ],
+        "query": "20, 50, 100, 200, 500",
         "queryValue": "",
         "skipUrlSync": false,
         "type": "custom"

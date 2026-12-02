@@ -1327,6 +1327,14 @@ namespace UnitTestsTeslalogger
 
         private static string GetDashboardPath(string folder, string file)
         {
+            string path = GetDashboardPathIfExists(folder, file);
+            if (path == null)
+                throw new System.IO.FileNotFoundException("Dashboard not found: " + folder + "/" + file);
+            return path;
+        }
+
+        private static string GetDashboardPathIfExists(string folder, string file)
+        {
             // works from both bin\Debug (legacy) and bin\Debug\net8.0 (net8) output directories
             string dir = AppContext.BaseDirectory;
             for (int i = 0; i < 6 && dir != null; i++)
@@ -1336,7 +1344,7 @@ namespace UnitTestsTeslalogger
                     return candidate;
                 dir = System.IO.Path.GetDirectoryName(dir);
             }
-            throw new System.IO.FileNotFoundException("Dashboard not found: " + folder + "/" + file);
+            return null;
         }
 
         private static string GetLanguageFilePath(string language)
@@ -1425,6 +1433,11 @@ namespace UnitTestsTeslalogger
             UpdateTeslalogger.GrafanaGetTitleAndLink(dashboard, "http://raspberry:3000/", out title, out uid, out link);
             Assert.AreEqual("Geschwindigkeit und Temperatur", title);
             Assert.AreEqual("SpeedTemp22", uid);
+
+            // the old Speed Consumption dashboard was replaced by this one and must not be
+            // shipped for Grafana 13 any more (UpdateGrafana deletes it on existing installs)
+            Assert.IsNull(GetDashboardPathIfExists("GrafanaDashboards13", "Speed Consumption.json"),
+                "GrafanaDashboards13/Speed Consumption.json must be deleted, it is replaced by Speed and Temperature.json");
         }
 
         [TestMethod]
@@ -1457,6 +1470,7 @@ namespace UnitTestsTeslalogger
                 "Verbrauch und Temperatur nach Datum",
                 "Temperatur",
                 "Verwendete Datenpunkte",
+                "Mindest-Samples",
                 "Geschwindigkeitsschritt",
                 "Temperaturschritt",
                 "Geschw./Temp."

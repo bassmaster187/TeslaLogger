@@ -698,3 +698,4 @@ Verwendete Datenpunkte=Kullanılan veri noktaları
 Geschwindigkeitsschritt=Hız adımı
 Temperaturschritt=Sıcaklık adımı
 Geschw./Temp.=Hız/sıc.
+Mindest-Samples=Asgari örnek sayısı

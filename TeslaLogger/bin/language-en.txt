@@ -700,3 +700,4 @@ Verwendete Datenpunkte=Used datapoints
 Geschwindigkeitsschritt=Speed step
 Temperaturschritt=Temperature step
 Geschw./Temp.=Speed/temp
+Mindest-Samples=Minimum samples

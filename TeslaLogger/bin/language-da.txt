@@ -677,3 +677,4 @@ Verwendete Datenpunkte=Anvendte datapunkter
 Geschwindigkeitsschritt=Hastighedstrin
 Temperaturschritt=Temperaturtrin
 Geschw./Temp.=Hast./temp.
+Mindest-Samples=Færreste samples

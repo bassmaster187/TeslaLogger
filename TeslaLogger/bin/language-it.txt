@@ -696,3 +696,4 @@ Verwendete Datenpunkte=Punti dati usati
 Geschwindigkeitsschritt=Passo di velocità
 Temperaturschritt=Passo di temperatura
 Geschw./Temp.=Vel./temp.
+Mindest-Samples=Campioni minimi

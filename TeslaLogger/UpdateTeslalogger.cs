@@ -2899,6 +2899,7 @@ PRIMARY KEY(id)
                                     "Verbrauch und Temperatur nach Datum",
                                     "Temperatur",
                                     "Verwendete Datenpunkte",
+                                    "Mindest-Samples",
                                     "Geschwindigkeitsschritt",
                                     "Temperaturschritt",
                                     "Geschw./Temp."
@@ -2958,6 +2959,19 @@ PRIMARY KEY(id)
                     }
 
                     Tools.CopyFilesRecursively(new DirectoryInfo("/etc/teslalogger/tmp/Grafana"), new DirectoryInfo("/var/lib/grafana/dashboards"));
+
+                    // Grafana 13: the copy above only overwrites files, dashboards that were
+                    // removed from the repository stay provisioned on existing installations -
+                    // delete them here. "Speed Consumption" was replaced by "Speed and Temperature".
+                    if (grafanaDashboardsDir.EndsWith("GrafanaDashboards13", StringComparison.Ordinal))
+                    {
+                        string obsoleteDashboard = "/var/lib/grafana/dashboards/Speed Consumption.json";
+                        if (File.Exists(obsoleteDashboard))
+                        {
+                            File.Delete(obsoleteDashboard);
+                            Logfile.Log("deleted obsolete dashboard " + obsoleteDashboard);
+                        }
+                    }
 
                     if (!Tools.IsDocker())
                     {

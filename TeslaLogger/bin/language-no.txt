@@ -696,3 +696,4 @@ Verwendete Datenpunkte=Brukte datapunkter
 Geschwindigkeitsschritt=Fartstrinn
 Temperaturschritt=Temperaturtrinn
 Geschw./Temp.=Fart/temp.
+Mindest-Samples=Minste antall samples

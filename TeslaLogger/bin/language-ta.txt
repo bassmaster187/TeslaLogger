@@ -698,3 +698,4 @@ Verwendete Datenpunkte=பயன்படுத்திய தரவுப் �
 Geschwindigkeitsschritt=வேகப் படி
 Temperaturschritt=வெப்பநிலைப் படி
 Geschw./Temp.=வேகம்/வெப்பம்
+Mindest-Samples=குறைந்தபட்ச மாதிரிகள்

@@ -692,3 +692,4 @@ Verwendete Datenpunkte=Użyte punkty danych
 Geschwindigkeitsschritt=Krok prędkości
 Temperaturschritt=Krok temperatury
 Geschw./Temp.=Prędk./temp.
+Mindest-Samples=Minimalna liczba próbek

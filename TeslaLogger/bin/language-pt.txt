@@ -679,3 +679,4 @@ Verwendete Datenpunkte=Pontos de dados usados
 Geschwindigkeitsschritt=Intervalo de velocidade
 Temperaturschritt=Intervalo de temperatura
 Geschw./Temp.=Vel./temp.
+Mindest-Samples=Amostras mínimas

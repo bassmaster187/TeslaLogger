@@ -711,3 +711,4 @@ Verwendete Datenpunkte=Verwendete Datenpunkte
 Geschwindigkeitsschritt=Geschwindigkeitsschritt
 Temperaturschritt=Temperaturschritt
 Geschw./Temp.=Geschw./Temp.
+Mindest-Samples=Mindest-Samples

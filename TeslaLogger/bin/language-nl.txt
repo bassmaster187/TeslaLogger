@@ -685,3 +685,4 @@ Verwendete Datenpunkte=Gebruikte datapunten
 Geschwindigkeitsschritt=Snelheidsstap
 Temperaturschritt=Temperatuurstap
 Geschw./Temp.=Snelh./temp.
+Mindest-Samples=Minimale meetpunten

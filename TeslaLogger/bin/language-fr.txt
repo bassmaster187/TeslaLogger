@@ -690,3 +690,4 @@ Verwendete Datenpunkte=Points de données utilisés
 Geschwindigkeitsschritt=Pas de vitesse
 Temperaturschritt=Pas de température
 Geschw./Temp.=Vit./temp.
+Mindest-Samples=Points minimum

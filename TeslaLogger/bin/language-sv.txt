@@ -698,3 +698,4 @@ Verwendete Datenpunkte=Använda datapunkter
 Geschwindigkeitsschritt=Hastighetssteg
 Temperaturschritt=Temperatursteg
 Geschw./Temp.=Hast./temp.
+Mindest-Samples=Minsta antal mätningar

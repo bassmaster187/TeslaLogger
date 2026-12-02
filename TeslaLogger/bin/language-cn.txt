@@ -675,3 +675,4 @@ Verwendete Datenpunkte=使用的数据点
 Geschwindigkeitsschritt=速度步长
 Temperaturschritt=温度步长
 Geschw./Temp.=速度/温度
+Mindest-Samples=最小样本数

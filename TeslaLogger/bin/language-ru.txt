@@ -703,3 +703,4 @@ Verwendete Datenpunkte=Используемые точки данных
 Geschwindigkeitsschritt=Шаг скорости
 Temperaturschritt=Шаг температуры
 Geschw./Temp.=Скор./темп.
+Mindest-Samples=Минимальное число замеров
