@@ -49,6 +49,7 @@ Supercharger AT-Hall in Tirol,47.27689,11.46904
 Supercharger-V3 AT-Hartberg,47.281418,15.993699
 Supercharger-V4 AT-Heiterwang,47.43714,10.76609,30
 Supercharger-V4 AT-Imlau,47.461883,13.197916
+Supercharger-V4 AT-Imst,47.21803,10.7264,10
 Supercharger-V4 AT-Imst,47.21872,10.73178
 Supercharger-V4 AT-Inning,48.18274,15.41735,10
 Supercharger-V4 AT-Inning,48.18362,15.41792
@@ -545,6 +546,7 @@ Supercharger-V3 CA-Davidson SK,51.27329,-105.993176
 Supercharger-V3 CA-Estevan SK,49.14487,-102.97847
 Supercharger-V3 CA-Maple Creek SK,49.908418,-109.47246
 Supercharger-V3 CA-Moose Jaw SK,50.404235,-105.534104
+Supercharger-V4 CA-Nipawin SK,53.3479,-104.02585
 Supercharger-V3 CA-North Battleford SK,52.791766,-108.303232
 Supercharger-V3 CA-Prince Albert SK,53.19947,-105.732171
 Supercharger-V3 CA-Regina SK,50.442622,-104.532672
@@ -2008,6 +2010,8 @@ Supercharger-V4 DE-Bielefeld Hansestraße,51.951068,8.568194
 Supercharger DE-Bispingen,53.104326,9.981842
 Supercharger-V4 DE-Bispingen-Behringen,53.099305,9.977576
 Supercharger-V3 DE-Bissendorf,52.238354,8.162975
+Supercharger-V3 DE-Bitterfeld,51.6356,12.199,10
+Supercharger-V3 DE-Bitterfeld,51.63638,12.19994,10
 Supercharger-V3 DE-Bitterfeld,51.63644,12.2008
 Supercharger-V3 DE-Blankenfelde-Mahlow,52.3088,13.4443
 Supercharger-V4 DE-Bobenheim-Roxheim (Globus),49.58145,8.354
@@ -2077,6 +2081,7 @@ Supercharger-V4 DE-Eschweiler,50.818063,6.260647
 Supercharger-V4 DE-Essen Haedenkampstraße,51.457373,6.983408,20
 Supercharger-V4 DE-Essen Süd,51.421386,6.961
 Supercharger-V3 DE-Feucht,49.36498,11.20717,60
+Supercharger-V3 DE-Feucht,49.36594,11.20628,10
 Supercharger-V4 DE-Forchheim,49.70775,11.06985
 Supercharger-V4 DE-Frankenthal,49.55165,8.3479
 Supercharger-V4 DE-Frankfurt Am Flughafen,50.053239,8.5716
@@ -2131,10 +2136,16 @@ Supercharger-V4 DE-Heppenheim,49.63785,8.618
 Supercharger-V4 DE-Herbolzheim,48.22704,7.75368
 Supercharger-V4 DE-Herborn,50.67534,8.279983,40
 Supercharger-V4 DE-Herford,52.12684,8.67533
+Supercharger-V3 DE-Hermsdorf,50.88942,11.8723,10
+Supercharger-V3 DE-Hermsdorf,50.88943,11.872,10
 Supercharger-V3 DE-Hermsdorf,50.8899,11.8714,30
+Supercharger-V3 DE-Hermsdorf,50.8899,11.87317,10
+Supercharger-V3 DE-Hermsdorf,50.89076,11.87078,10
 Supercharger-V3 DE-Herne (Zurbrüggen),51.53134,7.20983
 Supercharger-V3 DE-Herrieden,49.25805,10.50213,60
+Supercharger-V3 DE-Herrieden,49.25978,10.50373,10
 Supercharger-V3 DE-Herzsprung,53.06744,12.53322
+Supercharger-V3 DE-Herzsprung,53.07043,12.5305,10
 Supercharger-V4 DE-Hessisch Lichtenau,51.19784,9.74687
 Supercharger DE-Hilden,51.1912,6.93666
 Supercharger-V3 DE-Hilden,51.1919,6.93536,80
@@ -2193,7 +2204,9 @@ Supercharger-V3 DE-Lehre,52.31318,10.63498,20
 Supercharger-V4 DE-Leipheim,48.43655,10.21295
 Supercharger-V4 DE-Leipzig Rosa-Luxemburg-Straße,51.34682,12.39433
 Supercharger-V4 DE-Leipzig Sachsenpark,51.40114,12.39782,17
+Supercharger-V3 DE-Leipzig-Flughafen,51.40046,12.1808,10
 Supercharger-V3 DE-Leipzig-Flughafen,51.40153,12.18123
+Supercharger-V3 DE-Leipzig-Flughafen,51.4016,12.18204,10
 Supercharger-V4 DE-Leonberg,48.78497,9.01732
 Supercharger-V3 DE-Leonberg Glemseck,48.78456,9.01918
 Supercharger-V4 DE-Leverkusen,51.03636,7.00485
@@ -2243,6 +2256,7 @@ Supercharger-V4 DE-München-Freiham,48.1353,11.4135
 Supercharger-V4 DE Münster,51.9922,7.57112,40
 Supercharger-V4 DE-Neckargemünd,49.3917,8.79687
 Supercharger-V4 DE-Nempitz,51.29005,12.1372,30
+Supercharger-V4 DE-Nempitz,51.2904,12.13774,10
 Supercharger-V4 DE-Neu-Ulm,48.376918,10.006533
 Supercharger-V4 DE-Neuberg,50.18196,9.00652
 Supercharger-V4 DE-Neudrossenfeld,50.03762,11.49095,10
@@ -2309,6 +2323,8 @@ Supercharger-V3 DE-Satteldorf,49.1811,10.06915,35
 Supercharger-V3 DE-Schierling,48.838255,12.119171,30
 Supercharger-V4 DE-Schipkau,51.53672,13.91027
 Supercharger-V3 DE-Schleiz,50.54614,11.8033,60
+Supercharger-V3 DE-Schleiz,50.54687,11.8057,10
+Supercharger-V3 DE-Schleiz,50.55104,11.80886,10
 Supercharger-V4 DE-Schorndorf,48.8169,9.5383
 Supercharger-V4 DE-Schwaig,49.48155,11.196833
 Supercharger-V4 DE-Schwandorf (Globus),49.31446,12.14706
@@ -2600,6 +2616,7 @@ Supercharger-V4 FI-Keminmaa,65.79995,24.50417,30
 Supercharger-V3 FI-Kempele,64.901803,25.535398
 Supercharger-V4 FI-Kesälahti,61.9047,29.81272
 Supercharger-V3 FI-Kokkola,63.82928,23.1485
+Supercharger-V4 FI-Kouvola,60.87887,26.65852
 Supercharger-V3 FI-Kuopio,62.820695,27.607985
 Supercharger-V4 FI-Kuopio IKEA,62.8238,27.60816
 Supercharger-V3 FI-Kuusamo,65.95893,29.1566
@@ -2972,6 +2989,7 @@ Supercharger-V3 GB-Birmingham - St Andrews,52.471621,-1.873908
 Supercharger-V4 GB-Blackburn,53.72755,-2.53576
 Supercharger-V4 GB-Blackburn Frontier,53.75348,-2.44035
 Supercharger-V3 GB-Blyth,53.386809,-1.059722
+Supercharger-V4 GB-Bolton Manchester Road EV OTM,53.5517,-2.50255
 Supercharger-V4 GB-Bradford,53.77045,-1.7505
 Supercharger-V3 GB-Braintree,51.852568,0.522422
 Supercharger-V4 GB-Bridgend,51.53251,-3.573568
@@ -3034,6 +3052,7 @@ Supercharger-V3 GB-Fort William,56.821521,-5.103637
 Supercharger-V4 GB-Frankley Northbound,52.429119,-2.018577
 Supercharger-V3 GB-Frankley Southbound,52.429853,-2.017158
 Supercharger-V3 GB-Gatwick - Gridserve Electric Forecourt,51.156117,-0.153673
+Supercharger-V4 GB-Girvan,55.29057,-4.83115
 Supercharger-V4 GB-Glasgow Airport,55.855955,-4.447827
 Supercharger GB-Glasgow Tesla Service Centre,55.867664,-4.239206
 Supercharger-V4 GB-Gloucester Northbound,51.81992,-2.22738
@@ -3188,6 +3207,7 @@ Supercharger-V4 GB-Stowmarket Gun Cotton Way,52.18252,1.0186
 Supercharger-V4 GB-Swansea,51.62068,-3.9135
 Supercharger-V3 GB-Swansea,51.67865,-3.9942
 Supercharger-V4 GB-Swindon,51.565,-1.79664
+Supercharger-V4 GB-Swindon Great Western Way EV OTM,51.5692,-1.78462
 Supercharger-V3 GB-Tebay Southbound,54.45347,-2.6061
 Supercharger GB-Telford,52.677334,-2.399552
 Supercharger-V4 GB-Telford,52.71772,-2.52476
@@ -3279,7 +3299,7 @@ Supercharger-V3 HU-Székesfehérvár,47.149632,18.431349
 Supercharger-V4 HU-Tatabánya,47.60354,18.38805
 Supercharger-V3 HU-Törökbálint,47.43944,18.88963
 Supercharger-V4 HU-Veszprém,47.08398,17.9258
-Supercharger-V4 HU-Zalaegerszeg,46.84185,16.8678
+Supercharger-V4 HU-Zalaegerszeg,46.8416,16.86766
 Supercharger-V4 HU-Érd,47.37693,18.93643
 
 Supercharger-V3 IE-Athenry,53.30141,-8.76203
@@ -3922,7 +3942,7 @@ Supercharger-V4 NO-Gardermoen,60.167301,11.152385
 Supercharger-V4 NO-Gjennestad,59.23039,10.27317
 Supercharger-V3 NO-Gjøvik,60.80091,10.69163,60
 Supercharger NO-Gol,60.70232,8.9862
-Supercharger-V3 NO-Gol West,60.69726,8.95355
+Supercharger-V4 NO-Gol Sentrumsvegen,60.7011,8.93852
 Supercharger-V3 NO-Gran,60.35444,10.5723
 Supercharger NO-Grong,64.464913,12.316532
 Supercharger-V3 NO-Grålum,59.297635,11.062809
@@ -3941,7 +3961,7 @@ Supercharger-V3 NO-Hjerkinn,62.22113,9.5449
 Supercharger NO-Hokksund,59.761033,9.905583
 Supercharger-V4 NO-Holmestrand,59.49017,10.29457
 Supercharger-V3 NO-Honningsvåg,70.99964,25.96713
-Supercharger NO-Hovden,59.561243,7.356849
+Supercharger-V4 NO-Hovden,59.56124,7.35685
 Supercharger-V4 NO-Hønefoss,60.145,10.24908
 Supercharger NO-Innhavet,67.96235,15.92963,30
 Supercharger-V3 NO-Innlandsporten,60.631051,11.302078
@@ -4332,7 +4352,7 @@ Supercharger-V4 SE-Ödeshög,58.22717,14.66855
 Supercharger-V3 SE-Örebro,59.29758,15.20636
 Supercharger-V4 SE-Örnsköldsvik,63.29132,18.70648
 Supercharger-V3 SE-Örnsköldsvik South,63.29038,18.704428,40
-Supercharger-V4 SE-Östersund,63.170327,14.69059
+Supercharger-V4 SE-Östersund,63.1758,14.69225
 Supercharger-V4 SE-Överkalix,66.323032,22.8479
 Supercharger-V3 SE-Övertorneå,66.3832,23.65512
 
@@ -4697,6 +4717,8 @@ Supercharger-V3 US-Elk Grove CA - 7119 Elk Grove Blvd,38.40917,-121.41886
 Supercharger-V3 US-Elk Grove CA - Elk Grove Blvd,38.40944,-121.39094
 Supercharger-V3 US-Emeryville CA,37.84044,-122.29403
 Supercharger-V3 US-Emeryville CA - Christie Ave,37.83752,-122.29514
+Supercharger-V4 US-Emigrant Gap CA,39.29184,-120.67807
+Supercharger-V4 US-Encinitas CA,33.05057,-117.2616
 Supercharger-V4 US-Encinitas CA Birmingham Dr,33.02586,-117.27322
 Supercharger-V4 US-Encinitas CA N El Camino Real,33.0682,-117.26707
 Supercharger-V3 US-Escondido CA,33.12948,-117.08758
@@ -4779,6 +4801,7 @@ Supercharger-V3 US-La Mesa CA,32.78104,-117.01346
 Supercharger-V4 US-La Quinta CA CA-111,33.7072,-116.2813
 Supercharger-V4 US-La Verne CA,34.12127,-117.78727
 Supercharger-V3 US-Laguna Hills CA,33.59533,-117.67555
+Supercharger-V4 US-Laguna Niguel CA,33.55625,-117.68668
 Supercharger-V3 US-Lake Arrowhead CA,34.2515,-117.19024
 Supercharger US-Lake Elsinore CA,33.69863,-117.34927
 Supercharger-V3 US-Lake Elsinore CA - Grape Street,33.65947,-117.29453
@@ -6502,6 +6525,7 @@ Supercharger-V3 US-Mesquite NV Mesa Boulevard,36.8159,-114.06476
 Supercharger-V4 US-Minden NV,38.96228,-119.7801
 Supercharger-V4 US-Moapa NV,36.6655,-114.56894
 Supercharger-V4 US-North Las Vegas NV E Lake Mead S Blvd,36.19615,-115.1326
+Supercharger-V4 US-North Las Vegas NV Las Vegas Blvd N,36.20238,-115.1211
 Supercharger-V3 US-Pahrump NV,36.21112,-115.98593
 Supercharger US-Primm NV,35.61075,-115.3878
 Supercharger US-Reno NV,39.48974,-119.79413
@@ -7562,6 +7586,7 @@ Supercharger-V4 US-Thermopolis WY,43.65102,-108.211
 Supercharger US-Wheatland WY,42.07245,-104.96308
 
 Supercharger-V4 US-Hamilton ON,43.21674,-79.86314
+Supercharger-V4 US-Mississauga ON Hurontario St,43.6255,-79.67992
 
 Urbancharger US-Chicago IL North Broadway,41.93749,-87.64492
 Urbancharger US-Downey CA - Lakewood Boulevard,33.9535,-118.11281
@@ -7611,6 +7636,7 @@ Tesla Service Center DE-Erfurt,50.9734,11.05225
 Tesla Service Center DE-Feldkirchen,48.14558,11.74176
 Tesla Service Center DE-Frankfurt am Main,50.11315,8.71812
 Tesla Service Center DE-Frankfurt am Main,50.13312,8.76548,56
+Tesla Service Center DE-Fürth,49.48454,10.94876
 Tesla Service Center DE-Gettorf,54.40935,9.98353
 Tesla Service Center DE-Gießen,50.5733,8.70852
 Tesla Service Center DE-Hamburg,53.66861,9.99489
@@ -10169,6 +10195,7 @@ Belib FR-Paris Rue Changarnier,48.84534,2.41142,30
 Berger DE-Dannstadt-Schauernheim Industriestraße,48.63547,8.05422
 
 Berliner-SW DE-Berlin Ackerstraße,52.5329,13.39545
+Berliner-SW DE-Berlin Beeskowdamm,52.40885,13.26907
 Berliner-SW DE-Berlin Breite Straße,52.45378,13.3277,30
 Berliner-SW DE-Berlin Bänschstraße,52.51865,13.4624
 Berliner-SW DE-Berlin Dresdener Straße,52.50097,13.41696
@@ -10180,6 +10207,7 @@ Berliner-SW DE-Berlin Markgrafendamm,52.49863,13.4654
 Berliner-SW DE-Berlin Marzahner Promenade,52.5426,13.54763
 Berliner-SW DE-Berlin Potsdamer Platz,52.51,13.3757
 Berliner-SW DE-Berlin Rankestraße,52.5029,13.33415
+Berliner-SW DE-Berlin Sakrower Landstraße,52.45294,13.14246
 Berliner-SW DE-Berlin Schlüterstraße,52.50568,13.31752
 Berliner-SW DE-Berlin Schöneberger Straße,52.46425,13.3301,30
 Berliner-SW DE-Berlin Tile-Brügge-Weg,52.5916,13.29266
@@ -11904,6 +11932,7 @@ Comfortcharge DE-München Cosimastraße,48.16984,11.63473
 Comfortcharge DE-München Elisabeth-Selbert-Str,48.19345,11.59289
 Comfortcharge DE-München Feldmochinger Str,48.19527,11.52366
 Comfortcharge DE-München Spiridon-Louis-Ring,48.17498,11.55337
+Comfortcharge DE-Münster (Hessen) Erzbergerstraße,49.92065,8.8562
 Comfortcharge DE-Münster Wolbecker Straße,51.9499,7.66718
 Comfortcharge DE-Naunhof Wiesenstraße,51.27616,12.58597
 Comfortcharge DE-Neumarkt in der Oberpfalz Milchhofstraße,49.2865,11.46312
@@ -12255,6 +12284,7 @@ Duferco IT-Albissola Marina Via Faraggiana,44.33432,8.50436
 Duferco IT-Genova Corso Andrea Podesta,44.40314,8.93908
 Duferco IT-Genova Via Filippo Turati,44.40833,8.92881
 Duferco IT-Modena Via Carlo Casalegno,44.62047,10.92477
+Duferco IT-Pietra Ligure Viale 25 Aprile,44.1412,8.27072
 Duferco IT-Rapallo Via Bartolomeo Maggiocco,44.35148,9.23364
 Duferco IT-Torino Via Parenzo,45.10306,7.64613
 Duferco IT-Uscio Via Crocetta,44.41144,9.16827
@@ -12782,12 +12812,14 @@ E.ON DK-Tønder Skibbroen,54.93428,8.86517
 E.ON DK-Vejle Skærup Øst,55.64045,9.56306
 E.ON DK-Væggerløse Væggerløsevej,54.70973,11.91961
 E.ON HU-Debrecen Kishatár utca,47.54231,21.58161
+E.ON HU-Keszthely Csapás út,46.77734,17.245
 E.ON HU-Siófok Attila u.,46.89198,18.05822
 E.ON HU-Zalaegerszeg Balatoni út,46.84285,16.86776,25
 E.ON NO-Evje Verksvegen,58.58311,7.79784
 E.ON NO-Kløfta Kongsvingervegen,60.07771,11.14611
 E.ON NO-Lillesand Legdene,58.23974,8.29801,15
 E.ON NO-Vinterbro Sjøskogenveien,59.7378,10.76395
+E.ON PL-Warszawa Rondo Ignacego Daszyńskiego,52.22855,20.98457
 E.ON RO-Brașov Str. Lebedei,45.66758,25.55973
 E.ON RO-Constanța Str. Azuro,44.19846,28.60674
 E.ON RO-Craiova Bulevardul 1 Mai,44.30259,23.7967
@@ -12980,13 +13012,14 @@ EDEKA DE-Berlin Britzer Straße,52.43953,13.40868
 EDEKA DE-Berlin Drakestraße,52.4418,13.29904
 EDEKA DE-Berlin Eichborndamm,52.57519,13.31438
 EDEKA DE-Berlin Heerstraße,52.51538,13.18756
-EDEKA DE-Berlin Königin-Elisabeth-Straße,52.51196,13.27965
-EDEKA DE-Berlin Potsdamer Chaussee,52.42715,13.21534
+EDEKA DE-Berlin Königin-Elisabeth-Straße,52.51152,13.2799
+EDEKA DE-Berlin Potsdamer Chaussee,52.42733,13.2163
 EDEKA DE-Berlin Rixdorfer Straße,52.44774,13.40392
 EDEKA DE-Berlin Schnellerstraße,52.45748,13.50961
 EDEKA DE-Berlin Siemensstraße,52.44362,13.33623
 EDEKA DE-Berlin Streitstraße,52.55827,13.20998
 EDEKA DE-Berlin Wiesbadener Straße,52.47399,13.30158
+EDEKA DE-Berlin Zabel-Krüger-Damm,52.60924,13.32816
 EDEKA DE-Bernburg Gröbziger Straße,51.78841,11.75377
 EDEKA DE-Binz Vierte Straße,54.44227,13.56848
 EDEKA DE-Bissendorf Mindener Straße,52.26136,8.21206
@@ -13309,6 +13342,7 @@ ELE DE-Gelsenkirchen Husemannstraße,51.50603,7.09896,20
 ELE DE-Gelsenkirchen Kurt-Schumacher-Straße,51.52347,7.08865
 ELE DE-Gelsenkirchen Königswiese,51.58197,7.05148
 ELE DE-Gladbeck Karl-Schneider-Straße,51.57298,6.97147,30
+ELE DE-Gladbeck Marktstraße,51.57115,6.99502
 ELE DE-Gladbeck Schillerstraße,51.57495,6.9929
 
 Electra AT-Amstetten Oiden,48.13345,14.83784
@@ -15025,6 +15059,8 @@ EnBW DE-Aurich Dreekamp,53.4704,7.4594
 EnBW DE-Autohof Bitterfeld,51.6363,12.19907
 EnBW DE-Autohof Burghaslach,49.73938,10.63744
 EnBW DE-Autohof Grabow,53.2982,11.53302,25
+EnBW DE-Autohof Hirschberg,50.4272,11.79613
+EnBW DE-Autohof Hirschberg,50.42787,11.7957
 EnBW DE-Autohof Härtensdorf,50.68048,12.59072,25
 EnBW DE-Autohof Kappel-Grafenhausen,48.28093,7.7769,25
 EnBW DE-Autohof Koblenz Metternich,50.34714,7.50752,12
@@ -15166,8 +15202,6 @@ EnBW DE-Berlin Malteserstraße,52.42093,13.3597
 EnBW DE-Berlin Nahmitzer Damm,52.40866,13.3723
 EnBW DE-Berlin Nahmitzer Damm,52.40903,13.37036
 EnBW DE-Berlin Neuenhagener Straße,52.50534,13.60702
-EnBW DE-Berlin Nordmeile,52.60735,13.3255,65
-EnBW DE-Berlin Oraniendamm,52.60758,13.32617
 EnBW DE-Berlin Ostpreußendamm,52.4225,13.3121
 EnBW DE-Berlin Rennbahnstraße,52.56227,13.45676
 EnBW DE-Berlin Rhinstraße,52.54433,13.51007
@@ -15177,7 +15211,7 @@ EnBW DE-Berlin Schnellerstraße,52.46285,13.50342
 EnBW DE-Berlin Tempelhofer Damm,52.4804,13.38457
 EnBW DE-Berlin Trebbiner Straße,52.4982,13.37602
 EnBW DE-Berlin Yorckstraße,52.49308,13.37068
-EnBW DE-Berlin Zabel-Krüger-Damm,52.60773,13.3254
+EnBW DE-Berlin Zabel-Krüger-Damm,52.60735,13.3255,65
 EnBW DE-Bermatingen Bahnhofstraße,47.73053,9.3452
 EnBW DE-Beselich Hauptstraße,50.46343,8.13137
 EnBW DE-Besigheim Auf dem Kies,49.00186,9.14227
@@ -16560,7 +16594,7 @@ EnBW DE-Peine Wilhelm-Rausch-Straße,52.33956,10.24793
 EnBW DE-Penig Chemnitzer Straße,50.9217,12.7146
 EnBW DE-Pentling Ammerholz,48.97292,12.06534
 EnBW DE-Perl In der Dörrwiese,49.47452,6.37322
-EnBW DE-Petersberg Eichenweg,50.96862,11.85498
+EnBW DE-Petersberg Eichenweg,50.9684,11.85498
 EnBW DE-Petershagen Meßlinger Straße,52.37657,8.95493
 EnBW DE-Pfaffenhofen an der Ilm Joseph-Fraunhofer-Straße,48.53575,11.5137
 EnBW DE-Pfalzgrafenweiler Burgstraße,48.5249,8.56363
@@ -16655,7 +16689,6 @@ EnBW DE-Raststätte Hasselhöhe West,53.33073,10.04298
 EnBW DE-Raststätte Heidenfahrt Nord,50.0019,8.10796
 EnBW DE-Raststätte Heiligenroth,50.4544,7.87324
 EnBW DE-Raststätte Hellweg Süd,51.59356,8.48744
-EnBW DE-Raststätte Hirschberg,50.42787,11.7957
 EnBW DE-Raststätte Hochwald Ost,49.6906,6.89947
 EnBW DE-Raststätte Hochwald West,49.69018,6.89697
 EnBW DE-Raststätte Hofoldinger Forst Süd,47.99715,11.67605
@@ -17864,6 +17897,7 @@ EQUANS NL-Amsterdam Staalmeesterslaan,52.36775,4.84434
 EQUANS NL-Emmen Weerdingerstraat,52.7887,6.89292
 EQUANS NL-Nieuwegein Arsenaaldok,52.01317,5.1148
 EQUANS NL-Noordwijk Keplerlaan,52.21712,4.41993
+EQUANS NL-Rotterdam Scheepmakershaven,51.91577,4.48704
 EQUANS NL-Westkapelle De Bucksweg,51.51192,3.46253
 
 EQUAY PL-Gdańsk mjr. Henryka Sucharskiego,54.40323,18.68079
@@ -19865,6 +19899,7 @@ evway IT-Moso In Passiria Timmelsjochstrasse,46.8311,11.16787
 
 evyve GB-Burton-on-Trent Second Ave,52.79575,-1.66826
 evyve GB-Cardiff Dunleavy Dr,51.45452,-3.185
+evyve GB-Penarth Terra Nova Way,51.44602,-3.18486
 
 EVzen FR-Béziers Rue Zenobe Gramme,43.34748,3.25572,25
 EVzen FR-Laragne-Montéglin Av. de Provence,44.31307,5.82756
@@ -19953,6 +19988,7 @@ EWE-GO DE-Bad Salzdetfurth Ahnepaule,52.04706,10.00816
 EWE-GO DE-Bad Saulgau Herbertinger Straße,48.02102,9.48835
 EWE-GO DE-Bad Tölz Demmeljochstraße,47.74839,11.56584
 EWE-GO DE-Bad Urach Stuttgarter Straße,48.49763,9.38193
+EWE-GO DE-Bad Waldsee Biberacher Straße,47.93335,9.76254
 EWE-GO DE-Bad Zwischenahn Am Badepark,53.18657,8.0004
 EWE-GO DE-Bad Zwischenahn Am Hogen Hagen,53.18273,8.0151
 EWE-GO DE-Bad Zwischenahn Brüderstraße,53.13844,8.10737
@@ -22529,7 +22565,7 @@ incharge GR-Αριστερα A/D Korinthou Tripoleos,37.8627,22.84217
 incharge GR-Λαγος Ξάνθης Κομοτηνής Ethniki Odos Xanthis Komotinis,41.12566,24.9043
 incharge GR-Μάρμαρα Μύλος Εμπορικό Κέντρο,40.08784,23.80285
 
-infra-fürth DE-Fürth Am Grünen Weg,49.484,10.94937
+infra-fürth DE-Fürth Am Grünen Weg,49.484,10.94937,25
 infra-fürth DE-Fürth Europaallee,49.453,11.00065,30
 infra-fürth DE-Fürth Fronmüllerstraße,49.45872,11.00136
 infra-fürth DE-Fürth Hintere Straße,49.49244,10.94087
@@ -24322,6 +24358,7 @@ Kuopion-Energia FI-Kuopio Vitostie,62.83696,27.60801
 
 KW-Main-Kinzig DE-Bad Orb Würzburger Straße,50.22753,9.34927
 kW-Solutions AT-Eibiswald Radipass Straße,46.68086,15.23012
+kW-Solutions AT-Untertauern Untertauern,47.08095,12.8427
 
 kWatt SE-Kiruna Österleden,67.84465,20.25528
 
@@ -26350,6 +26387,7 @@ MOL SK-Senec Bratislavská,48.2133,17.38219
 MONACO-ON MC-Monaco Av. Crovetto Frères,43.73306,7.41613
 MONACO-ON MC-Monaco Av. de la Madone,43.74066,7.42695
 MONACO-ON MC-Monaco Av. Princesse Grâce,43.74568,7.43203
+MONACO-ON MC-Monaco Bd d’Italie,43.74837,7.43348
 
 Monta AT-Berwang,47.40924,10.7445
 Monta AT-Burgfried Böhmer Straße,48.52589,14.29368
@@ -26731,6 +26769,7 @@ Neogy IT-Chiusa Schindergries,46.6389,11.56476
 Neogy IT-Dobbiaco Pustertaler Straße,46.72931,12.21911
 Neogy IT-Dorf Tirol Aichweg,46.68868,11.15756
 Neogy IT-Eppan an der Weinstraße Kalterer Straße,46.44028,11.25971
+Neogy IT-Kastelruth Dr.-G.-Fontana-Straße,46.5647,11.55835
 Neogy IT-Kurtinig Weinstraße,46.26909,11.22297
 Neogy IT-Laces Via Centrale,46.6213,10.86706
 Neogy IT-Laces Via Nazionale,46.62225,10.86343
@@ -28007,6 +28046,7 @@ Plugit FI-Kokkola Kahvitie,63.82586,23.16312
 Plugpoint RO-Abrud Strada Republicii,46.2692,23.07498
 Plugpoint RO-Arpașu de Sus Str. Prundul Arpasului,45.69848,24.61097
 Plugpoint RO-București Bulevardul 1 Mai,44.41776,26.03796,25
+Plugpoint RO-Deva Strada Ion Luca Caragiale,45.87958,22.90888
 Plugpoint RO-Piatra Neamț Bulevardul Decebal,46.93415,26.34845
 Plugpoint RO-Sighișoara Strada Nicolae Filipescu,46.22494,24.77605
 Plugpoint RO-Târgu Mureș Strada Gheorghe Doja,46.5099,24.51094
@@ -28221,6 +28261,7 @@ Powy IT-San Donà di Piave Via dei Laghi 38 Pittarello,45.64244,12.59396
 Powy IT-Silea Via Str. della Serenissima,45.64874,12.31085
 
 PPC-blue RO-Agigea Strada Dragoș Vodă,44.10462,28.6057
+PPC-blue RO-Arad Strada Roșiorilor,46.193,21.3143
 PPC-blue RO-Brașov Bulevardul Griviței,45.68488,25.5858
 PPC-blue RO-Brașov Centura Brașov,45.6941,25.58637
 PPC-blue RO-Călugăreni DN5,44.09264,25.985
@@ -28228,6 +28269,7 @@ PPC-blue RO-Deva Calea Zarandului,45.86127,22.92905
 PPC-blue RO-Deva Calea Zarandului,45.86793,22.92215
 PPC-blue RO-Miercurea Ciuc Strada Harghita,46.36307,25.79284
 PPC-blue RO-Miercurea Ciuc Strada Harghita,46.36767,25.77728
+PPC-blue RO-Miercurea Sibiului Str. Victoriei,45.88326,23.79778
 PPC-blue RO-Orțișoara DJ693,45.9697,21.29804
 PPC-blue RO-Otopeni Calea Bucureștilor,44.5544,26.06954
 PPC-blue RO-Otopeni Calea Bucureștilor,44.57314,26.07754
