@@ -634,6 +634,7 @@ No file was uploaded.=Hiç dosya yüklenmedi.
 The file upload failed.=Dosya yükleme başarısız oldu.
 The uploaded file is larger than the maximum allowed upload size.=Yüklenen dosya, izin verilen en büyük boyuttan daha büyük.
 The limit is set in php.ini (upload_max_filesize and post_max_size).=Sınır php.ini içinde belirlenir (upload_max_filesize ve post_max_size).
+Maximum upload size=Azami yükleme boyutu
 The uploaded file could not be read.=Yüklenen dosya okunamadı.
 Not enough free disk space in /tmp.=/tmp içinde yeterli boş disk alanı yok.
 Free disk space in /tmp=/tmp içindeki boş disk alanı

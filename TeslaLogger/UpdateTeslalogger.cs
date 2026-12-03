@@ -1986,26 +1986,32 @@ PRIMARY KEY(id)
             }
         }
 
+        // Upload limit for the restore page. 300M was too small: a mysqldump of a long standing
+        // Teslalogger is bigger, and Apache then throws away the whole POST body before PHP runs
+        // ("POST Content-Length of ... exceeds the limit of ... bytes").
+        const string PHPUploadLimit = "1G";
+
         private static void UpdatePHPini()
         {
             try
             {
-                string phpinipath = "/etc/php/7.0/apache2/php.ini";
-
-                if (!File.Exists(phpinipath))
-                    phpinipath = "/etc/php/7.3/apache2/php.ini";
-
-                if (File.Exists(phpinipath))
+                // The path contains the PHP version: 7.0 on the old images, 7.3 on buster, 8.x on
+                // newer ones, so update every installed version instead of two hard coded paths.
+                foreach (string phpinipath in GetPHPiniPaths())
                 {
                     string phpini = File.ReadAllText(phpinipath);
-                    string newphpini = Regex.Replace(phpini, "(post_max_size\\s*=)(.*)", "$1 300M");
-                    newphpini = Regex.Replace(newphpini, "(upload_max_filesize\\s*=)(.*)", "$1 300M");
+                    string newphpini = phpini;
 
-                    File.WriteAllText(phpinipath, newphpini);
+                    newphpini = SetPHPiniSize(newphpini, "post_max_size", PHPUploadLimit);
+                    newphpini = SetPHPiniSize(newphpini, "upload_max_filesize", PHPUploadLimit);
+                    // Uploading some hundred megabytes takes longer than the 60 s default and PHP
+                    // counts that time as input parsing, which aborts the upload.
+                    newphpini = SetPHPiniTime(newphpini, "max_input_time", "-1");
 
                     if (newphpini != phpini)
                     {
-                        Logfile.Log("PHP.ini changed!");
+                        File.WriteAllText(phpinipath, newphpini);
+                        Logfile.Log("PHP.ini changed: " + phpinipath);
                     }
                 }
             }
@@ -2014,6 +2020,71 @@ PRIMARY KEY(id)
                 ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
+        }
+
+        private static IEnumerable<string> GetPHPiniPaths()
+        {
+            if (!Directory.Exists("/etc/php"))
+                yield break;
+
+            foreach (string version in Directory.GetDirectories("/etc/php"))
+            {
+                foreach (string sapi in new string[] { "apache2", "fpm" })
+                {
+                    string phpinipath = Path.Combine(version, sapi, "php.ini");
+                    if (File.Exists(phpinipath))
+                        yield return phpinipath;
+                }
+            }
+        }
+
+        // Sets a php.ini size option, but only raises it: a value the user raised by hand must
+        // never be lowered again by an update.
+        private static string SetPHPiniSize(string phpini, string name, string minimum)
+        {
+            Match match = Regex.Match(phpini, "^[ \t]*;?[ \t]*" + name + "[ \t]*=[ \t]*(\\S*)", RegexOptions.Multiline);
+            if (!match.Success)
+                return phpini;
+
+            if (PHPSizeToBytes(match.Groups[1].Value) >= PHPSizeToBytes(minimum))
+                return phpini;
+
+            return Regex.Replace(phpini, "^[ \t]*;?[ \t]*" + name + "[ \t]*=.*$", name + " = " + minimum, RegexOptions.Multiline);
+        }
+
+        // Same for a timeout option: -1 means unlimited, everything below that is raised.
+        private static string SetPHPiniTime(string phpini, string name, string seconds)
+        {
+            Match match = Regex.Match(phpini, "^[ \t]*;?[ \t]*" + name + "[ \t]*=[ \t]*(\\S*)", RegexOptions.Multiline);
+            if (!match.Success)
+                return phpini;
+
+            if (!long.TryParse(match.Groups[1].Value, out long current) || current < 0)
+                return phpini;
+
+            return Regex.Replace(phpini, "^[ \t]*;?[ \t]*" + name + "[ \t]*=.*$", name + " = " + seconds, RegexOptions.Multiline);
+        }
+
+        // php.ini sizes are written with a K/M/G suffix, a plain number is bytes.
+        private static long PHPSizeToBytes(string value)
+        {
+            value = value.Trim();
+
+            if (!long.TryParse(value, out long bytes))
+            {
+                if (value.Length < 2 || !long.TryParse(value.Substring(0, value.Length - 1), out bytes))
+                    return 0;
+
+                switch (value.Substring(value.Length - 1).ToLowerInvariant())
+                {
+                    case "k": bytes *= 1024; break;
+                    case "m": bytes *= 1024 * 1024; break;
+                    case "g": bytes *= 1024 * 1024 * 1024; break;
+                    default: return 0;
+                }
+            }
+
+            return bytes;
         }
 
         private static async Task FileCheckerAsync(object state)

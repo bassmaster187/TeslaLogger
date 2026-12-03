@@ -599,6 +599,7 @@ No file was uploaded.=Der blev ikke uploadet nogen fil.
 The file upload failed.=Filuploaden mislykkedes.
 The uploaded file is larger than the maximum allowed upload size.=Den uploadede fil er større end den maksimalt tilladte filstørrelse.
 The limit is set in php.ini (upload_max_filesize and post_max_size).=Grænsen fastsættes i php.ini (upload_max_filesize og post_max_size).
+Maximum upload size=Maksimal uploadstørrelse
 The uploaded file could not be read.=Den uploadede fil kunne ikke læses.
 Not enough free disk space in /tmp.=Der er ikke nok ledig diskplads i /tmp.
 Free disk space in /tmp=Ledig diskplads i /tmp

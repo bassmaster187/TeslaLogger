@@ -537,6 +537,7 @@ No file was uploaded.=未上传任何文件。
 The file upload failed.=文件上传失败。
 The uploaded file is larger than the maximum allowed upload size.=上传的文件大于允许的最大上传大小。
 The limit is set in php.ini (upload_max_filesize and post_max_size).=该限制在 php.ini 中设置（upload_max_filesize 和 post_max_size）。
+Maximum upload size=最大上传大小
 The uploaded file could not be read.=无法读取上传的文件。
 Not enough free disk space in /tmp.=/tmp 中没有足够的可用空间。
 Free disk space in /tmp=/tmp 中的可用空间

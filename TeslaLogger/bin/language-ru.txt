@@ -632,6 +632,7 @@ No file was uploaded.=Файл не был загружен.
 The file upload failed.=Не удалось загрузить файл.
 The uploaded file is larger than the maximum allowed upload size.=Загруженный файл больше максимально допустимого размера.
 The limit is set in php.ini (upload_max_filesize and post_max_size).=Ограничение задаётся в php.ini (upload_max_filesize и post_max_size).
+Maximum upload size=Максимальный размер загружаемого файла
 The uploaded file could not be read.=Не удалось прочитать загруженный файл.
 Not enough free disk space in /tmp.=В каталоге /tmp недостаточно свободного места.
 Free disk space in /tmp=Свободное место в /tmp

@@ -615,6 +615,7 @@ No file was uploaded.=Aucun fichier n'a été téléversé.
 The file upload failed.=Le téléversement du fichier a échoué.
 The uploaded file is larger than the maximum allowed upload size.=Le fichier téléversé est plus volumineux que la taille maximale autorisée.
 The limit is set in php.ini (upload_max_filesize and post_max_size).=La limite est définie dans php.ini (upload_max_filesize et post_max_size).
+Maximum upload size=Taille maximale d'envoi
 The uploaded file could not be read.=Le fichier téléversé n'a pas pu être lu.
 Not enough free disk space in /tmp.=Espace disque insuffisant dans /tmp.
 Free disk space in /tmp=Espace disque disponible dans /tmp

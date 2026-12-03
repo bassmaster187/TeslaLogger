@@ -543,6 +543,7 @@ No file was uploaded.=No se ha subido ningún archivo.
 The file upload failed.=La subida del archivo ha fallado.
 The uploaded file is larger than the maximum allowed upload size.=El archivo subido es más grande que el tamaño máximo permitido.
 The limit is set in php.ini (upload_max_filesize and post_max_size).=El límite se establece en php.ini (upload_max_filesize y post_max_size).
+Maximum upload size=Tamaño máximo de subida
 The uploaded file could not be read.=No se ha podido leer el archivo subido.
 Not enough free disk space in /tmp.=No hay suficiente espacio libre en /tmp.
 Free disk space in /tmp=Espacio libre en /tmp

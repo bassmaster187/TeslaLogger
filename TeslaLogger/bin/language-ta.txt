@@ -635,6 +635,7 @@ No file was uploaded.=எந்தக் கோப்பும் பதிவ�
 The file upload failed.=கோப்பு பதிவேற்றம் தோல்வியடைந்தது.
 The uploaded file is larger than the maximum allowed upload size.=பதிவேற்றிய கோப்பு அனுமதிக்கப்பட்ட அதிகபட்ச அளவை விடப் பெரியது.
 The limit is set in php.ini (upload_max_filesize and post_max_size).=வரம்பு php.ini-ல் அமைக்கப்படுகிறது (upload_max_filesize மற்றும் post_max_size).
+Maximum upload size=பதிவேற்றத்தின் அதிகபட்ச அளவு
 The uploaded file could not be read.=பதிவேற்றிய கோப்பைப் படிக்க முடியவில்லை.
 Not enough free disk space in /tmp.=/tmp-ல் போதுமான இடம் இல்லை.
 Free disk space in /tmp=/tmp-ல் உள்ள காலி இடம்

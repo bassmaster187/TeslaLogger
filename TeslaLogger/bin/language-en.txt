@@ -639,6 +639,7 @@ No file was uploaded.=No file was uploaded.
 The file upload failed.=The file upload failed.
 The uploaded file is larger than the maximum allowed upload size.=The uploaded file is larger than the maximum allowed upload size.
 The limit is set in php.ini (upload_max_filesize and post_max_size).=The limit is set in php.ini (upload_max_filesize and post_max_size).
+Maximum upload size=Maximum upload size
 The uploaded file could not be read.=The uploaded file could not be read.
 Not enough free disk space in /tmp.=Not enough free disk space in /tmp.
 Free disk space in /tmp=Free disk space in /tmp

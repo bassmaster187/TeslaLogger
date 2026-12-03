@@ -1,6 +1,7 @@
 <?php
 require("language.php");
 require_once("tools.php");
+require_once("restore_limits.php");
 
 // The restore uncompresses more than a gigabyte into /tmp and the mysql import runs
 // for minutes: neither the PHP time limit nor a closed browser tab may stop it.
@@ -27,22 +28,6 @@ function restore_flush()
     while (ob_get_level() > 0)
         ob_end_flush();
     flush();
-}
-
-function format_size($bytes)
-{
-    if (!is_numeric($bytes))
-        return "";
-
-    $units = array("B", "KB", "MB", "GB", "TB");
-    $i = 0;
-    while ($bytes >= 1024 && $i < count($units) - 1)
-    {
-        $bytes /= 1024;
-        $i++;
-    }
-
-    return round($bytes, 1) . " " . $units[$i];
 }
 
 // A translatable hint for the errors that appear over and over. The raw output of
@@ -98,7 +83,8 @@ if (!isset($_FILES["fileToUpload"]))
         $status = "error";
         $message = get_text("The uploaded file is larger than the maximum allowed upload size.");
         $hint = get_text("The limit is set in php.ini (upload_max_filesize and post_max_size).");
-        restore_logger("Restore error: POST body larger than post_max_size");
+        $details[get_text("Maximum upload size")] = format_size(max_upload_size());
+        restore_logger("Restore error: POST body larger than post_max_size, content-length " . $_SERVER["CONTENT_LENGTH"] . ", limit " . max_upload_size());
     }
     else
     {
@@ -123,7 +109,8 @@ else if ($_FILES["fileToUpload"]["error"] !== UPLOAD_ERR_OK)
     $status = "error";
     $message = get_text("The file upload failed.");
     $hint = $err_msg;
-    restore_logger("Restore error: File upload failed - $err_msg");
+    $details[get_text("Maximum upload size")] = format_size(max_upload_size());
+    restore_logger("Restore error: File upload failed - $err_msg, limit " . max_upload_size());
 }
 else
 {
@@ -309,11 +296,15 @@ if ($status !== "error")
 
         $return_var = NULL;
 
+        // bug in mariaDB - removes special comment: enable sandbox mode. A dump written by a newer
+        // database client contains it and an older server fails on it with ERROR 1064, so it is
+        // removed on the Raspberry Pi image as well as in Docker.
+        $sed_result = exec("sed -i '/\\/\\*M!999999\\\\-/d' /tmp/mybackup.sql", $sed_output, $sed_return);
+        restore_logger("Sed command return: $sed_return");
+
         if (isDocker())
         {
             restore_logger("Docker detected, using database host 'database'");
-            $sed_result = exec("sed -i '/\\/\\*M!999999\\\\-/d' /tmp/mybackup.sql", $sed_output, $sed_return); // bug in mariaDB - removes special comment: enable sandbox mode
-            restore_logger("Sed command return: $sed_return");
 
             restore_logger("start mysql restore");
             // --skip-ssl is required since the webserver image is based on trixie: mariadb-client 11.x

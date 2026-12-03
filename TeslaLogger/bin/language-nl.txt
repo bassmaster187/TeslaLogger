@@ -564,6 +564,7 @@ No file was uploaded.=Er is geen bestand geüpload.
 The file upload failed.=Het uploaden van het bestand is mislukt.
 The uploaded file is larger than the maximum allowed upload size.=Het geüploade bestand is groter dan de maximaal toegestane omvang.
 The limit is set in php.ini (upload_max_filesize and post_max_size).=Het limiet wordt in php.ini ingesteld (upload_max_filesize en post_max_size).
+Maximum upload size=Maximale uploadgrootte
 The uploaded file could not be read.=Het geüploade bestand kon niet worden gelezen.
 Not enough free disk space in /tmp.=Er is te weinig vrije schijfruimte in /tmp.
 Free disk space in /tmp=Vrije schijfruimte in /tmp
