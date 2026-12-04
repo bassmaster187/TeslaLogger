@@ -135,10 +135,10 @@ body {
 	gap: var(--tl-gap);
 	grid-template-columns: minmax(0, 1fr);
 	grid-template-areas:
-		"hero"
-		"details"
-		"trip"
-		"map";
+        "hero"
+        "map"
+        "details"
+        "trip";
 	transition: opacity 0.2s ease;
 }
 
@@ -247,6 +247,7 @@ body {
 
 .tl-page .tl-hero-name {
 	clear: none;
+	flex: 1 1 auto;
 	font-size: 22px;
 	font-weight: 700;
 	line-height: 1.3;
@@ -276,9 +277,12 @@ body {
 .tl-hero-status {
 	align-items: flex-start;
 	display: flex;
+	flex: 0 1 auto;
 	flex-wrap: wrap;
 	gap: 6px 12px;
-	margin-top: 8px;
+	justify-content: flex-end;
+	margin-left: auto;
+	max-width: 55%;
 }
 
 .tl-badge {
@@ -627,11 +631,18 @@ body {
 
 @media (min-width: 900px) {
 	.tl-grid {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
 		grid-template-areas:
-			"hero hero"
+			"hero map"
 			"details map"
 			"trip map";
+	}
+
+	.tl-hero-status {
+		justify-content: flex-end;
+		margin-left: auto;
+		order: 1;
+		text-align: right;
 	}
 
 	#map {

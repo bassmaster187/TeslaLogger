@@ -41,7 +41,7 @@ else
 	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
 	<link rel="stylesheet" href="static/teslalogger_style.css?v=5">
 	<link rel="stylesheet" href="static/teslalogger_ui.css?v=30">
-	<link rel="stylesheet" href="static/teslalogger_index.css?v=4">
+	<link rel="stylesheet" href="static/teslalogger_index.css?v=7">
 	<script src="static/jquery/jquery-1.12.4.js"></script>
 	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
 	<script src="static/jquery/jquery-migrate-1.4.1.min.js"></script>
@@ -669,6 +669,7 @@ else
 		}
 	
 	  ?>
+		
 		<div class="tl-hero-head">
 			<h2 class="tl-hero-name"><?= htmlspecialchars($display_name ?? "") ?></h2>
 			<div class="tl-caricons">
@@ -681,10 +682,10 @@ else
 				<img id="unlocked" class="caricons" src="img/unlocked.png" alt="Unlocked" title="Unlocked">
 				<img id="flat_tire" class="caricons" src="img/flat_tire.png" alt="Low Tire Pressure" title="Low Tire Pressure">
 			</div>
-		</div>
-		<div class="tl-hero-status">
-			<span id="car_statusLabel" class="tl-badge"></span>
-			<span id="car_status" class="tl-status-text"></span>
+			<div class="tl-hero-status">
+				<span id="car_statusLabel" class="tl-badge"></span>
+				<span id="car_status" class="tl-status-text"></span>
+			</div>
 		</div>
 		<div class="tl-hero-numbers">
 			<div class="tl-soc"><span id="battery_level">---</span><span class="tl-soc-unit">%</span></div>
