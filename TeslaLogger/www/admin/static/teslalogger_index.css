@@ -631,11 +631,18 @@ body {
 
 @media (min-width: 900px) {
 	.tl-grid {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
 		grid-template-areas:
-			"hero hero"
+			"hero map"
 			"details map"
 			"trip map";
+	}
+
+	.tl-hero-status {
+		justify-content: flex-end;
+		margin-left: auto;
+		order: 1;
+		text-align: right;
 	}
 
 	#map {
