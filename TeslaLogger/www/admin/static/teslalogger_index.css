@@ -240,6 +240,7 @@ body {
 .tl-hero-head {
 	align-items: center;
 	display: flex;
+	flex-wrap: wrap;
 	gap: 12px;
 	justify-content: space-between;
 	min-height: 32px;

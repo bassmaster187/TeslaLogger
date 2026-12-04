@@ -138,6 +138,7 @@ namespace UnitTestsTeslalogger
                 try
                 {
                     carId = await GetActiveCarIdAsync(client);
+                    await PlaywrightTestSetup.EnsureRenamedAsync(client);
                     await client.GetAsync(AdminUrl + "index.php?carid=" + carId);
                 }
                 catch (Exception)
@@ -150,12 +151,7 @@ namespace UnitTestsTeslalogger
 
             playwright = await Microsoft.Playwright.Playwright.CreateAsync();
             browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = headless, Channel = "chrome" });
-            // DeviceScaleFactor 3 renders the 28px icons crisp and large enough to judge line weight.
-            context = await browser.NewContextAsync(new BrowserNewContextOptions
-            {
-                ViewportSize = new ViewportSize { Width = 1400, Height = 900 },
-                DeviceScaleFactor = 3
-            });
+            context = await browser.NewContextAsync(new BrowserNewContextOptions { ViewportSize = new ViewportSize { Width = 1400, Height = 900 } });
             page = await context.NewPageAsync();
         }
 
@@ -212,10 +208,28 @@ namespace UnitTestsTeslalogger
             ILocator hero = page.Locator(".tl-hero");
             await hero.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 10000 });
 
+            await PlaywrightTestSetup.WaitForMapTilesAsync(page);
             Directory.CreateDirectory(ScreenshotDirectory);
             string screenshotPath = Path.Combine(ScreenshotDirectory, $"{TestContext.TestName}_{theme}.png");
-            await hero.ScreenshotAsync(new LocatorScreenshotOptions { Path = screenshotPath });
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = screenshotPath, FullPage = true });
             TestContext.WriteLine("Screenshot: " + screenshotPath);
+
+            // additional Galaxy S25+ shot of the same state
+            await PlaywrightTestSetup.CaptureMobileScreenshotAsync(browser,
+                AdminUrl + "index.php?carid=" + carId,
+                Path.Combine(ScreenshotDirectory, $"{TestContext.TestName}_{theme}_s25plus.png"),
+                theme,
+                preparePage: async p => await p.RouteAsync("**/current_json.php*", route => route.FulfillAsync(new RouteFulfillOptions
+                {
+                    Status = 200,
+                    ContentType = "application/json",
+                    Body = AllIconsJson
+                })),
+                afterLoad: async p =>
+                {
+                    await p.WaitForSelectorAsync(".tl-caricons", new PageWaitForSelectorOptions { Timeout = 10000 });
+                    await p.EvaluateAsync(@"document.querySelectorAll('.caricons').forEach(function(e){ e.style.display = 'inline-block'; });");
+                });
         }
 
         [TestMethod]
@@ -257,10 +271,23 @@ namespace UnitTestsTeslalogger
             ILocator hero = page.Locator(".tl-hero");
             await hero.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 10000 });
 
+            await PlaywrightTestSetup.WaitForMapTilesAsync(page);
             Directory.CreateDirectory(ScreenshotDirectory);
             string screenshotPath = Path.Combine(ScreenshotDirectory, $"{TestContext.TestName}_{theme}.png");
-            await hero.ScreenshotAsync(new LocatorScreenshotOptions { Path = screenshotPath });
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = screenshotPath, FullPage = true });
             TestContext.WriteLine("Screenshot: " + screenshotPath);
+
+            // additional Galaxy S25+ shot of the final (icons hidden) state
+            await PlaywrightTestSetup.CaptureMobileScreenshotAsync(browser,
+                AdminUrl + "index.php?carid=" + carId,
+                Path.Combine(ScreenshotDirectory, $"{TestContext.TestName}_{theme}_s25plus.png"),
+                theme,
+                preparePage: async p => await p.RouteAsync("**/current_json.php*", route => route.FulfillAsync(new RouteFulfillOptions
+                {
+                    Status = 200,
+                    ContentType = "application/json",
+                    Body = NoIconsJson
+                })));
         }
 
         // Builds a minimal currentjson payload with the given tire pressures (bar) and every other status flag off.

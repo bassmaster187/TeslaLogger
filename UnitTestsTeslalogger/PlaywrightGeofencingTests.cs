@@ -31,6 +31,7 @@ namespace UnitTestsTeslalogger
         private IBrowserContext context;
         private IPage page;
         private string geofenceBackup;
+        private HttpCredentials adminCredentials;
         private readonly List<string> alertMessages = new List<string>();
 
         [TestInitialize]
@@ -54,6 +55,8 @@ namespace UnitTestsTeslalogger
 
                 string testdata = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "testdata", GeofenceFilename));
                 await client.PostAsync(ApiUrl + "writefile/" + GeofenceFilename, new StringContent(testdata, Encoding.UTF8, "text/plain"));
+
+                await PlaywrightTestSetup.EnsureRenamedAsync(client);
             }
 
             bool headless = Environment.GetEnvironmentVariable("PLAYWRIGHT_HEADLESS") == "1";
@@ -62,7 +65,10 @@ namespace UnitTestsTeslalogger
             browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = headless, Channel = "chrome" });
             BrowserNewContextOptions contextOptions = new BrowserNewContextOptions { ViewportSize = new ViewportSize { Width = 1400, Height = 900 } };
             if (!string.IsNullOrEmpty(AdminUser))
-                contextOptions.HttpCredentials = new HttpCredentials { Username = AdminUser, Password = AdminPassword };
+            {
+                adminCredentials = new HttpCredentials { Username = AdminUser, Password = AdminPassword };
+                contextOptions.HttpCredentials = adminCredentials;
+            }
 
             context = await browser.NewContextAsync(contextOptions);
             page = await context.NewPageAsync();
@@ -82,6 +88,14 @@ namespace UnitTestsTeslalogger
                 {
                     await TakeScreenshotAsync(TestContext.TestName, ColorScheme.Light);
                     await TakeScreenshotAsync(TestContext.TestName + "_dark", ColorScheme.Dark);
+
+                    // additional Galaxy S25+ shots of the same geofence list
+                    await PlaywrightTestSetup.CaptureMobileScreenshotAsync(browser, AdminUrl + "geofencing.php",
+                        Path.Combine(ScreenshotDirectory, TestContext.TestName + "_s25plus.png"), "light",
+                        credentials: adminCredentials);
+                    await PlaywrightTestSetup.CaptureMobileScreenshotAsync(browser, AdminUrl + "geofencing.php",
+                        Path.Combine(ScreenshotDirectory, TestContext.TestName + "_dark_s25plus.png"), "dark",
+                        credentials: adminCredentials);
                 }
                 catch (Exception ex)
                 {
@@ -113,6 +127,7 @@ namespace UnitTestsTeslalogger
             string screenshotPath = Path.Combine(ScreenshotDirectory, screenshotName + ".png");
 
             await page.EmulateMediaAsync(new PageEmulateMediaOptions { ColorScheme = colorScheme });
+            await PlaywrightTestSetup.WaitForMapTilesAsync(page);
             await page.ScreenshotAsync(new PageScreenshotOptions { Path = screenshotPath, FullPage = true });
             TestContext.WriteLine("Screenshot: " + screenshotPath);
         }
@@ -144,8 +159,11 @@ namespace UnitTestsTeslalogger
             await page.Locator("#radius").DispatchEventAsync("change");
             await SaveAsync();
 
-            // the dialog navigates back to the list
-            await page.WaitForURLAsync("**/geofencing.php", new PageWaitForURLOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+            // The dialog navigates back to the list. Waiting for a navigation event
+            // is racy: the toast read may return only after the navigation already
+            // completed, and then WaitForURL waits for a next navigation that never
+            // comes. Waiting for the list itself works either way.
+            await Expect(page.Locator(".tl-geo-items > li").First).ToBeVisibleAsync();
             items[ikeaIndex] = "Ikea Ulm Ladestation";
             await AssertGeofenceItemsAsync(items);
 
@@ -191,7 +209,22 @@ namespace UnitTestsTeslalogger
 
         private async Task OpenGeofencingAsync()
         {
-            await page.GotoAsync(AdminUrl + "geofencing.php", new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+            // After a save the page navigates to document.referrer — or reloads itself
+            // when the referrer is empty (geoadd.php opened directly, e.g. via GotoAsync).
+            // That navigation can interrupt this one, so retry until the list is up.
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    await page.GotoAsync(AdminUrl + "geofencing.php", new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+                    break;
+                }
+                catch (PlaywrightException ex) when (attempt < 4 && (ex.Message.Contains("interrupted") || ex.Message.Contains("Execution context was destroyed")))
+                {
+                    await Task.Delay(500);
+                }
+            }
+
             await WaitForJsConditionAsync("window.map != null");
         }
 
@@ -228,10 +261,27 @@ namespace UnitTestsTeslalogger
         {
             // save() confirms with the .tl-geo-toast banner, delete() and the old
             // versions used a dialog; the toast is removed by the following navigation
-            string toast = await page.EvaluateAsync<string>(
-                "() => { var t = document.querySelector('.tl-geo-toast:not(.inactive)'); return t ? t.textContent : ''; }");
-            if (regex.IsMatch(toast))
-                return toast;
+            for (int i = 0; i < 100; i++)
+            {
+                string toast;
+                try
+                {
+                    toast = await page.EvaluateAsync<string>(
+                        "() => { var t = document.querySelector('.tl-geo-toast:not(.inactive)'); return t ? t.textContent : ''; }");
+                }
+                catch (PlaywrightException ex) when (ex.Message.Contains("Execution context was destroyed") || ex.Message.Contains("Navigation"))
+                {
+                    // save() navigates to the referrer right after showing the toast;
+                    // if the navigation wins the race the toast can no longer be read.
+                    // The geofence list assertions afterwards verify the save instead.
+                    return "navigated away";
+                }
+
+                if (regex.IsMatch(toast))
+                    return toast;
+
+                await Task.Delay(100);
+            }
 
             return await WaitForAlertMessageAsync(regex);
         }
