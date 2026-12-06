@@ -308,7 +308,8 @@ SET
     cost_per_kwh = @cost_per_kwh,
     cost_per_session = @cost_per_session,
     cost_per_minute = @cost_per_minute,
-    cost_idle_fee_total = @cost_idle_fee_total
+    cost_idle_fee_total = @cost_idle_fee_total,
+    cost_edited = 1
 WHERE
     id = @id", con))
                     {
@@ -339,6 +340,58 @@ WHERE
                 ex.ToExceptionless().FirstCarUserID().Submit();
 
                 Logfile.Log(ex.ToString());
+            }
+        }
+
+        /// <summary>
+        /// Speichert eine vom User korrigierte Laderechnung (chargingcost.php -> /setcost).
+        /// Die Ladezustand wird mit cost_edited=1 markiert, damit GetChargingHistoryV2Service
+        /// (Tesla Charging-History-API Download) die User-Werte nicht mehr überschreibt.
+        /// </summary>
+        internal static int SetChargingCosts(string json)
+        {
+            dynamic j = JsonConvert.DeserializeObject(json);
+
+            using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
+            {
+                con.Open();
+                using (MySqlCommand cmd = new MySqlCommand(@"
+UPDATE
+    chargingstate
+SET
+    cost_total = @cost_total,
+    cost_currency = @cost_currency,
+    cost_per_kwh = @cost_per_kwh,
+    cost_per_session = @cost_per_session,
+    cost_per_minute = @cost_per_minute,
+    cost_idle_fee_total = @cost_idle_fee_total,
+    cost_kwh_meter_invoice = @cost_kwh_meter_invoice,
+    cost_edited = 1
+WHERE
+    id = @id", con))
+                {
+                    if (DBNullIfEmptyOrZero(j["cost_total"].Value) is DBNull && IsZero(j["cost_per_session"].Value))
+                    {
+                        cmd.Parameters.AddWithValue("@cost_total", 0);
+                    }
+                    else
+                    {
+                        cmd.Parameters.AddWithValue("@cost_total", DBNullIfEmptyOrZero(j["cost_total"].Value));
+                    }
+
+                    cmd.Parameters.AddWithValue("@cost_currency", DBNullIfEmpty(j["cost_currency"].Value));
+                    cmd.Parameters.AddWithValue("@cost_per_kwh", DBNullIfEmpty(j["cost_per_kwh"].Value));
+                    cmd.Parameters.AddWithValue("@cost_per_session", DBNullIfEmpty(j["cost_per_session"].Value));
+                    cmd.Parameters.AddWithValue("@cost_per_minute", DBNullIfEmpty(j["cost_per_minute"].Value));
+                    cmd.Parameters.AddWithValue("@cost_idle_fee_total", DBNullIfEmpty(j["cost_idle_fee_total"].Value));
+                    cmd.Parameters.AddWithValue("@cost_kwh_meter_invoice", DBNullIfEmpty(j["cost_kwh_meter_invoice"].Value));
+
+                    cmd.Parameters.AddWithValue("@id", j["id"].Value);
+                    int done = SQLTracer.TraceNQ(cmd, out _);
+
+                    Logfile.Log("SetCost OK: " + done);
+                    return done;
+                }
             }
         }
 

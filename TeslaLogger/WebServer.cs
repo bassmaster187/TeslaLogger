@@ -3315,37 +3315,11 @@ FROM
 
                 Logfile.Log("JSON: " + json);
 
-                dynamic j = JsonConvert.DeserializeObject(json);
+                // speichert die Laderechnung und markiert sie als User-Edit (cost_edited=1),
+                // damit GetChargingHistoryV2Service die Werte nicht wieder überschreibt
+                _ = DBHelper.SetChargingCosts(json);
 
-                using (MySqlConnection con = new MySqlConnection(DBHelper.DBConnectionstring))
-                {
-                    con.Open();
-                    using (MySqlCommand cmd = new MySqlCommand("update chargingstate set cost_total = @cost_total, cost_currency=@cost_currency, cost_per_kwh=@cost_per_kwh, cost_per_session=@cost_per_session, cost_per_minute=@cost_per_minute, cost_idle_fee_total=@cost_idle_fee_total, cost_kwh_meter_invoice=@cost_kwh_meter_invoice  where id= @id", con))
-                    {
-
-                        if (DBHelper.DBNullIfEmptyOrZero(j["cost_total"].Value) is DBNull && DBHelper.IsZero(j["cost_per_session"].Value))
-                        {
-                            cmd.Parameters.AddWithValue("@cost_total", 0);
-                        }
-                        else
-                        {
-                            cmd.Parameters.AddWithValue("@cost_total", DBHelper.DBNullIfEmptyOrZero(j["cost_total"].Value));
-                        }
-
-                        cmd.Parameters.AddWithValue("@cost_currency", DBHelper.DBNullIfEmpty(j["cost_currency"].Value));
-                        cmd.Parameters.AddWithValue("@cost_per_kwh", DBHelper.DBNullIfEmpty(j["cost_per_kwh"].Value));
-                        cmd.Parameters.AddWithValue("@cost_per_session", DBHelper.DBNullIfEmpty(j["cost_per_session"].Value));
-                        cmd.Parameters.AddWithValue("@cost_per_minute", DBHelper.DBNullIfEmpty(j["cost_per_minute"].Value));
-                        cmd.Parameters.AddWithValue("@cost_idle_fee_total", DBHelper.DBNullIfEmpty(j["cost_idle_fee_total"].Value));
-                        cmd.Parameters.AddWithValue("@cost_kwh_meter_invoice", DBHelper.DBNullIfEmpty(j["cost_kwh_meter_invoice"].Value));
-
-                        cmd.Parameters.AddWithValue("@id", j["id"].Value);
-                        int done = _ = SQLTracer.TraceNQ(cmd, out _);
-
-                        Logfile.Log("SetCost OK: " + done);
-                        WriteString(response, "OK");
-                    }
-                }
+                WriteString(response, "OK");
             }
             catch (Exception ex)
             {

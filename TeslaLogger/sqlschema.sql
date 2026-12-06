@@ -207,6 +207,7 @@ CREATE TABLE `chargingstate` (
   `cost_per_minute` double DEFAULT NULL,
   `cost_idle_fee_total` double DEFAULT NULL,
   `cost_kwh_meter_invoice` double DEFAULT NULL,
+  `cost_edited` tinyint(1) NOT NULL DEFAULT 0,
   `meter_vehicle_kwh_start` double DEFAULT NULL,
   `meter_vehicle_kwh_end` double DEFAULT NULL,
   `meter_utility_kwh_start` double DEFAULT NULL,
