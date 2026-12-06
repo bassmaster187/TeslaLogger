@@ -10,8 +10,7 @@
 packages
 *.user
 /-container
-teslalogger-*
-!teslalogger-timeline-panel
+/teslalogger-*
 TeslaLogger/bin/car_settings.xml
 TeslaLogger/bin/cmd_updated.txt
 TeslaLogger/bin/git/
@@ -29,7 +28,6 @@ TeslaLogger/bin/nohup.out
 TeslaLogger/GrafanaDashboards/*
 TeslaLogger/bin/VERSION
 TeslaLogger/bin/geofence-private.csv
-TeslaLogger/bin/nohup.out
 TeslaLogger/bin/SRTM-Data/*
 TeslaLogger/bin/settings.json
 .DS_Store
@@ -65,10 +63,10 @@ TeslaLogger/GrafanaPlugins/pR0Ps-grafana-trackmap-panel/*
 TeslaLogger/CaptchaSolverKey.cs
 UnitTestsTeslalogger/grafana.ini
 OVMS/.vs
-TeslaLogger/CaptchaSolverKey.cs
 UnitTestsTeslalogger/CheckJsonString.txt
 
 TeslaLogger/mysql/*
+!TeslaLogger/mysql/README.md
 TeslaLogger/www/admin/REDIRECTDOCKERTOHOST*
 TeslaLogger/www/admin/debug-datasource.php
 TeslaLogger/bin/geofence-private.csv.backup
@@ -98,41 +96,27 @@ TeslaLogger/copyto.net8docker.cmd
 TeslaLogger/bin/encryption.txt
 /TeslaLogger/bin/tesla_invoices
 
-!/TeslaLogger/bin/Debug/net8.0
-/TeslaLogger/bin/Debug/net8.0/cmd_updated.txt
-/TeslaLogger/bin/Debug/net8.0/geofence-private.csv
-/TeslaLogger/bin/Debug/net8.0/VERSION
-/TeslaLogger/bin/Debug/net8.0/weather.ini
-/TeslaLogger/bin/Debug/net8.0/MAP-Data
-/TeslaLogger/bin/Debug/net8.0/maps
-TeslaLogger/bin/Debug/net8.0/encryption.txt
-/TeslaLogger/bin/Debug/net8.0/SRTM-Data
-TeslaLogger/bin/Debug/net8.0/settings.json
-TeslaLogger/bin/Debug/net8.0/TeslaLogger.deps.json
-TeslaLogger/bin/Debug/net8.0/TeslaLogger.dll.config
+# Buildausgabe: wird von dotnet build/publish erzeugt und enthaelt nichts, was ins Repo gehoert.
+# dotnet8.yml baut vor dem Docker-Build, RPI_dotnet8*.yml loescht den Ordner vor dem publish
+# ("never the stale checked-in binaries") - die fruehere Negation '!/TeslaLogger/bin/Debug/net8.0'
+# war der Fehler, der genau diese Binaries eingecheckt hat.
+/TeslaLogger/bin/Debug/
+
+# von Tasker/TaskerWakeupfile erzeugte Dateien, unabhängig vom Ordner
 cmd_updated.txt
-/TeslaLogger/bin/Debug/net8.0/tesla_invoices
 /Logfile/.vs
 /MQTTClient/.vs
 /OSMMapGenerator/.vs
 /TeslaLogger/.vs
 .vscode/settings.json
-TeslaLogger/bin/Debug/net8.0/TeslaLoggerNET8.dll
-TeslaLogger/bin/Debug/net8.0/TeslaLoggerNET8.exe
-TeslaLogger/bin/Debug/net8.0/TeslaLoggerNET8.pdb
 TeslaLogger/copy_release_to_main_branch.cmd
-/TeslaLogger/bin/Debug/net8.0/lucid
 TeslaLogger/create-REDIRECTDOCKERTOHOST.cmd
 TeslaLogger/copy-bin-to.net8docker.cmd
-TeslaLogger/bin/Debug/net8.0/logfile.zip
-TeslaLogger/bin/Debug/net8.0/nohup.out
 TeslaLogger/copy-bin-to-release(main).cmd
 TeslaLogger/delete-REDIRECTDOCKERTOHOST.cmd
 /mysql
 /invoices
 /TLUpdate/.vs
 /UnitTestsTeslalogger/.vs
-/TeslaLogger/bin/Debug/net8.0
+/TestResults/
 /.playwright-mcp
-/TestResults/PlaywrightScreenshots
-/TeslaLogger/bin/Debug/net8.0
