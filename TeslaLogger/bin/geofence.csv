@@ -61,7 +61,7 @@ Supercharger AT-Kitzbühel,47.459205,12.386105
 Supercharger-V4 AT-Klagenfurt,46.627228,14.344443
 Supercharger-V3 AT-Langkampfen,47.5258,12.07442,10
 Supercharger-V3 AT-Langkampfen,47.5347,12.09288
-Supercharger AT-Laßnitzhöhe,47.070925,15.578139
+Supercharger-V4 AT-Laßnitzhöhe,47.07095,15.57813
 Supercharger-V4 AT-Lermoos,47.39496,10.88752
 Supercharger-V4 AT-Lermoos,47.39597,10.88722
 Supercharger AT-Liezen,47.55937,14.2526
@@ -4482,6 +4482,7 @@ Supercharger-V3 US-Mountain Brook AL,33.48487,-86.77206
 Supercharger-V3 US-Orange Beach AL,30.29223,-87.6271
 Supercharger US-Oxford AL,33.61043,-85.7832
 Supercharger-V4 US-Pell City AL,33.6111,-86.27933
+Supercharger-V4 US-Prattville AL Business Park Dr,32.48916,-86.41134
 Supercharger-V4 US-Prattville AL Hwy 31 N Lakh Enterprises,32.54747,-86.45698
 Supercharger-V3 US-Robertsdale AL,30.6336,-87.6756
 Supercharger-V4 US-Spanish Fort AL,30.66473,-87.85084
@@ -7160,6 +7161,7 @@ Supercharger-V3 US-Johnson City TX,30.2699,-98.39806
 Supercharger US-Junction TX,30.50928,-99.77468
 Supercharger US-Katy TX,29.7744,-95.82147
 Supercharger-V3 US-Katy TX - Katy Freeway,29.779,-95.8488
+Supercharger-V4 US-Katy TX Spring Green Blvd EVGo,29.7,-95.8086
 Supercharger-V3 US-Kenedy TX,28.81133,-97.8572
 Supercharger US-Kingsville TX,27.4936,-97.845
 Supercharger-V4 US-Kingsville TX E Corral Ave,27.53093,-97.8418
@@ -7249,6 +7251,7 @@ Supercharger US-Waco TX,31.5822,-97.10905
 Supercharger-V4 US-Waller TX,30.0707,-95.93043
 Supercharger-V3 US-Waller TX,30.07075,-95.93084
 Supercharger-V3 US-Waxahachie TX,32.42868,-96.8745
+Supercharger-V4 US-Waxahachie TX N Hwy 77,32.42187,-96.83854
 Supercharger US-Webster TX,29.5193,-95.12205
 Supercharger-V4 US-Weimar TX,29.6929,-96.7774
 Supercharger-V3 US-West Lake Hills TX,30.28977,-97.82747
@@ -13306,6 +13309,8 @@ eins-energie DE-Zschopau Launer Ring,50.75472,13.06859
 eins-energie DE-Zschopau Straubeweg,50.75683,13.06982
 eins-energie DE-Zwickau Georgenstraße,50.71893,12.49008
 
+ejoin SK-Diaľničné odpočívadlo Červeník,48.46563,17.742
+
 EKO ME-Kotor Котор Put prvoborca,42.41934,18.76965
 
 Eko360 IT-Alcamo Via Ingham,37.98422,12.96453
@@ -14360,7 +14365,7 @@ Electrify-America US-Riverside CA Valley Springs Parkway,33.93972,-117.2856,32
 Electrify-America US-Rock Springs WY Foothill Blvd,41.58198,-109.26102,32
 Electrify-America US-Rockaway Park NY Beach 116th Street,40.58113,-73.8374,32
 Electrify-America US-Rockford IL Walton St,42.26657,-88.9783,32
-Electrify-America US-Rocklin CA Commons Drive,38.805,-121.20763,32
+Electrify-America US-Rocklin CA Commons Drive,38.805,-121.20763
 Electrify-America US-Rocky Hill CT Silas Deane Hwy,41.67497,-72.6502
 Electrify-America US-Rocky Mount NC N Old Carriage Rd,35.97208,-77.89565,32
 Electrify-America US-Rogers AR S Pleasant Crossing Blvd.,36.28078,-94.15126,32
@@ -19726,6 +19731,7 @@ EVN AT-Weigelsdorf Wiener Straße,47.9502,16.40797,38
 EVN AT-Weitra Bahnhofstraße,48.70086,14.8977
 EVN AT-Wien Albert-Schweitzer-Gasse,48.2075,16.222
 EVN AT-Wien Bergsteiggasse,48.21846,16.3357,38
+EVN AT-Wien Daumegasse,48.16437,16.37584
 EVN AT-Wien Dommesgasse,48.1723,16.41517
 EVN AT-Wien Donaufelder Straße,48.25245,16.42662,38
 EVN AT-Wien Florian-Hedorfer-Straße,48.16643,16.43117,38
@@ -24938,7 +24944,7 @@ Lidl DE-Duisburg Duisburger Straße,51.49508,6.77042
 Lidl DE-Duisburg Friedrich-Ebert-Straße,51.47155,6.7337
 Lidl DE-Duisburg Koloniestraße,51.42277,6.7811,20
 Lidl DE-Duisburg Schulte-Marxloh-Straße,51.504,6.76512
-Lidl DE-Düren Monschauer Straße,50.79483,6.47085
+Lidl DE-Düren Monschauer Straße,50.7947,6.472
 Lidl DE-Eberbach Neuer Weg-Nord,49.4718,8.98533
 Lidl DE-Ebersdorf b. Coburg Kellergasse,50.2143,11.0885
 Lidl DE-Eching Dieselstraße,48.31114,11.64662
@@ -29033,6 +29039,7 @@ Salzburg AT-Mattsee Passauer Straße,47.9739,13.10234
 Salzburg AT-Mittersill Gerlos Straße,47.279,12.47695
 Salzburg AT-Mittersill Kirchgasse,47.28046,12.48178
 Salzburg AT-Neu-Anif Alpenstraße,47.73771,13.05132
+Salzburg AT-Obertauern Pionierstraße,47.24842,13.5596
 Salzburg AT-Obertrum am See Reintalstraße,47.9322,13.0799
 Salzburg AT-Plainfeld Salzburgring,47.82341,13.1688,80
 Salzburg AT-Radstadt Schernbergstraße,47.38502,13.46537
@@ -29054,6 +29061,7 @@ Salzburg AT-Salzburg Franz-Josef-Straße,47.80712,13.04352
 Salzburg AT-Salzburg Josef-Preis-Allee,47.7946,13.0561
 Salzburg AT-Salzburg Julius-Raab-Platz,47.80832,13.04413
 Salzburg AT-Salzburg Kleßheimer Allee,47.80944,13.0116
+Salzburg AT-Salzburg Marie-Andeßner-Platz,47.80904,13.02117
 Salzburg AT-Salzburg Moosstraße,47.79747,13.03084
 Salzburg AT-Salzburg Münchner Bundesstraße,47.8293,13.00316
 Salzburg AT-Salzburg Oberndorferstraße,47.8333,13.02897
@@ -29074,6 +29082,7 @@ Salzburg AT-Tamsweg Sauerfelder Straße,47.12661,13.81435
 Salzburg AT-Uttendorf Seeweg,47.28129,12.57948
 Salzburg AT-Wald im Pinzgau Wald,47.24507,12.2303
 Salzburg AT-Werfenweng Weng,47.4588,13.2746
+Salzburg AT-Werfenweng Weng,47.4616,13.2577
 Salzburg AT-Wildshut Wildshuter Straße,48.00855,12.8662
 Salzburg AT-Zell am See Salzachtal-Bundesstraße,47.29976,12.78889
 
@@ -29221,6 +29230,7 @@ Shell DE-Berlin Hohenzollerndamm,52.48856,13.30673,30
 Shell DE-Berlin Hultschiner Damm,52.48624,13.60406
 Shell DE-Berlin Jülicher Straße,52.55278,13.3918
 Shell DE-Berlin Jülicher Straße,52.55472,13.39202
+Shell DE-Berlin Kaiserdamm,52.5102,13.2769
 Shell DE-Berlin Konrad-Wolf-Straße,52.5434,13.49052
 Shell DE-Berlin Kulmseestraße,52.51335,13.55372,25
 Shell DE-Berlin Königsberger Straße,52.42963,13.32225
@@ -30784,6 +30794,7 @@ SWM DE-München Maillingerstraße,48.1473,11.54332
 SWM DE-München Marklandstraße,48.09253,11.60448
 SWM DE-München Maximiliansplatz,48.1421,11.5733
 SWM DE-München Maximilianstraße,48.13917,11.58133
+SWM DE-München Meraner Straße,48.10195,11.57016
 SWM DE-München Nordendstraße,48.15548,11.57523
 SWM DE-München Nymphenburger Straße,48.15408,11.53367
 SWM DE-München Occamstraße,48.16313,11.5904
@@ -30829,6 +30840,7 @@ SYDEEL66 FR-Canet-en-Roussillon Quai de Barcelone,42.70182,3.0371,30
 Sähkötalo FI-Helsinki Runeberginkatu,60.16774,24.93063
 
 SÜC DE-Coburg Bamberger Straße,50.25293,10.9623
+SÜC DE-Coburg Lauterer Straße,50.28426,10.97914
 SÜC DE-Coburg Mauer,50.25913,10.9625
 SÜC DE-Coburg Max-Böhme-Ring,50.2798,10.9739
 SÜC DE-Coburg Neuer Weg,50.25556,10.95808
@@ -33218,7 +33230,6 @@ DE Gütersloh Arvato,51.88405,8.44351
 DE Halle (Saale) Triad Business Park,51.4819,12.00427
 DE Hamburg Airport,53.63239,10.00647
 DE Hamburg Airport,53.63349,10.00702
-DE Hamburg Bargteheider Straße,53.60367,10.1456,15
 DE Hamburg Drehbahn,53.55704,9.98615
 DE Hamburg Hotel NH Hamburg Altona,53.56444,9.92108
 DE Hamburg Messe und Congress,53.5607,9.9731
