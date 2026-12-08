@@ -695,6 +695,7 @@ Kurzstrecke (1-10 mi)=Kortresor (1-10 mi)
 Langstrecke (> 20 km)=Långresor (> 20 km)
 Langstrecke (> 20 mi)=Långresor (> 20 mi)
 Verbrauch und Temperatur nach Datum=Förbrukning och temperatur per datum
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=Utetemperaturen registreras endast för fordon med ett aktivt telemetriabonnemang. Den gratis telemetrinivån innehåller inga temperaturfält. Utan abonnemang avbryts temperaturkurvan eller saknas helt.
 Verwendete Datenpunkte=Använda datapunkter
 Geschwindigkeitsschritt=Hastighetssteg
 Temperaturschritt=Temperatursteg

@@ -674,6 +674,7 @@ Kurzstrecke (1-10 mi)=Korte ture (1-10 mi)
 Langstrecke (> 20 km)=Lange ture (> 20 km)
 Langstrecke (> 20 mi)=Lange ture (> 20 mi)
 Verbrauch und Temperatur nach Datum=Forbrug og temperatur efter dato
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=Udetemperaturen registreres kun for køretøjer med et aktivt telemetri-abonnement. Det gratis telemtriniveau indeholder ingen temperaturfelter. Uden abonnement afsluttes temperaturkurven eller mangler helt.
 Verwendete Datenpunkte=Anvendte datapunkter
 Geschwindigkeitsschritt=Hastighedstrin
 Temperaturschritt=Temperaturtrin

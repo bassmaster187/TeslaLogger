@@ -672,6 +672,7 @@ Kurzstrecke (1-10 mi)=短途行程 (1-10 mi)
 Langstrecke (> 20 km)=长途行程 (> 20 km)
 Langstrecke (> 20 mi)=长途行程 (> 20 mi)
 Verbrauch und Temperatur nach Datum=按日期的能耗与温度
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=仅当车辆拥有有效的遥测订阅时，才会记录车外温度。免费遥测版本不包含温度字段。没有订阅时，温度曲线会终止或完全缺失。
 Verwendete Datenpunkte=使用的数据点
 Geschwindigkeitsschritt=速度步长
 Temperaturschritt=温度步长

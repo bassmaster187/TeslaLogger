@@ -682,6 +682,7 @@ Kurzstrecke (1-10 mi)=Korte ritten (1-10 mi)
 Langstrecke (> 20 km)=Lange ritten (> 20 km)
 Langstrecke (> 20 mi)=Lange ritten (> 20 mi)
 Verbrauch und Temperatur nach Datum=Verbruik en temperatuur per datum
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=De buitentemperatuur wordt alleen geregistreerd voor voertuigen met een actief telemetrie-abonnement. Het gratis telemetrieniveau bevat geen temperatuurvelden. Zonder abonnement eindigt de temperatuurlijn of ontbreekt deze helemaal.
 Verwendete Datenpunkte=Gebruikte datapunten
 Geschwindigkeitsschritt=Snelheidsstap
 Temperaturschritt=Temperatuurstap

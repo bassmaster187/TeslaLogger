@@ -697,6 +697,7 @@ Kurzstrecke (1-10 mi)=Short trips (1-10 mi)
 Langstrecke (> 20 km)=Long trips (> 20 km)
 Langstrecke (> 20 mi)=Long trips (> 20 mi)
 Verbrauch und Temperatur nach Datum=Consumption and temperature by date
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=The outside temperature is only recorded for vehicles with an active telemetry subscription. The free telemetry tier does not include temperature fields. Without a subscription, the temperature line ends or is missing entirely.
 Verwendete Datenpunkte=Used datapoints
 Geschwindigkeitsschritt=Speed step
 Temperaturschritt=Temperature step

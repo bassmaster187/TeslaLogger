@@ -2968,6 +2968,7 @@ PRIMARY KEY(id)
                                     "Langstrecke (> 20 km)",
                                     "Langstrecke (> 20 mi)",
                                     "Verbrauch und Temperatur nach Datum",
+                                    "Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.",
                                     "Temperatur",
                                     "Verwendete Datenpunkte",
                                     "Mindest-Samples",

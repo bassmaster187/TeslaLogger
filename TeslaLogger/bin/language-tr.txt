@@ -695,6 +695,7 @@ Kurzstrecke (1-10 mi)=Kısa yolculuklar (1-10 mi)
 Langstrecke (> 20 km)=Uzun yolculuklar (> 20 km)
 Langstrecke (> 20 mi)=Uzun yolculuklar (> 20 mi)
 Verbrauch und Temperatur nach Datum=Tarihe göre tüketim ve sıcaklık
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=Dış sıcaklık yalnızca etkin bir telemetri aboneliği olan araçlar için kaydedilir. Ücretsiz telemetri seviyesi sıcaklık alanları içermez. Abonelik olmadan sıcaklık çizgisi biter veya tamamen eksik olur.
 Verwendete Datenpunkte=Kullanılan veri noktaları
 Geschwindigkeitsschritt=Hız adımı
 Temperaturschritt=Sıcaklık adımı

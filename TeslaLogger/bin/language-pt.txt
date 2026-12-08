@@ -676,6 +676,7 @@ Kurzstrecke (1-10 mi)=Viagens curtas (1-10 mi)
 Langstrecke (> 20 km)=Viagens longas (> 20 km)
 Langstrecke (> 20 mi)=Viagens longas (> 20 mi)
 Verbrauch und Temperatur nach Datum=Consumo e temperatura por data
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=A temperatura externa é registada apenas para veículos com uma subscrição de telemetria ativa. O nível gratuito de telemetria não inclui campos de temperatura. Sem subscrição, a linha de temperatura termina ou está completamente ausente.
 Verwendete Datenpunkte=Pontos de dados usados
 Geschwindigkeitsschritt=Intervalo de velocidade
 Temperaturschritt=Intervalo de temperatura

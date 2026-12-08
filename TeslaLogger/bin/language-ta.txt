@@ -695,6 +695,7 @@ Kurzstrecke (1-10 mi)=குறுகிய பயணங்கள் (1-10 mi)
 Langstrecke (> 20 km)=நீண்ட பயணங்கள் (> 20 km)
 Langstrecke (> 20 mi)=நீண்ட பயணங்கள் (> 20 mi)
 Verbrauch und Temperatur nach Datum=தேதிக்கேற்ப நுகர்வு மற்றும் வெப்பநிலை
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=செயலில் உள்ள தொலைத்தொடர்பு சந்தா உள்ள வாகனங்களுக்கு மட்டுமே வெளி வெப்பநிலை பதிவு செய்யப்படும். இலவச தொலைத்தொடர்பு அடுக்கில் வெப்பநிலைப் புலங்கள் இருக்காது. சந்தா இல்லாமல், வெப்பநிலைக் கோடு முடிவடையும் அல்லது முழுவதுமாக விடுபடும்.
 Verwendete Datenpunkte=பயன்படுத்திய தரவுப் புள்ளிகள்
 Geschwindigkeitsschritt=வேகப் படி
 Temperaturschritt=வெப்பநிலைப் படி

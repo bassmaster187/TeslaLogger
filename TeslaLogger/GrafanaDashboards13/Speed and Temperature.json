@@ -2028,6 +2028,7 @@
           "refId": "B"
         }
       ],
+      "description": "Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.",
       "title": "Verbrauch und Temperatur nach Datum",
       "type": "timeseries"
     }

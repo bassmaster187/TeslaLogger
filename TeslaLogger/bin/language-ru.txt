@@ -700,6 +700,7 @@ Kurzstrecke (1-10 mi)=Короткие поездки (1-10 mi)
 Langstrecke (> 20 km)=Длинные поездки (> 20 km)
 Langstrecke (> 20 mi)=Длинные поездки (> 20 mi)
 Verbrauch und Temperatur nach Datum=Потребление и температура по датам
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=Наружная температура записывается только для автомобилей с активной подпиской на телеметрию. Бесплатный уровень телеметрии не содержит полей температуры. Без подписки линия температуры обрывается или полностью отсутствует.
 Verwendete Datenpunkte=Используемые точки данных
 Geschwindigkeitsschritt=Шаг скорости
 Temperaturschritt=Шаг температуры

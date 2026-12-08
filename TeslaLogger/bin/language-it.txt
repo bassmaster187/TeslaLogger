@@ -693,6 +693,7 @@ Kurzstrecke (1-10 mi)=Traitti brevi (1-10 mi)
 Langstrecke (> 20 km)=Traitti lunghi (> 20 km)
 Langstrecke (> 20 mi)=Traitti lunghi (> 20 mi)
 Verbrauch und Temperatur nach Datum=Consumo e temperatura per data
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=La temperatura esterna viene registrata solo per i veicoli con un abbonamento di telemetria attivo. Il livello di telemetria gratuito non include campi di temperatura. Senza abbonamento, la linea della temperatura si interrompe o manca completamente.
 Verwendete Datenpunkte=Punti dati usati
 Geschwindigkeitsschritt=Passo di velocità
 Temperaturschritt=Passo di temperatura
