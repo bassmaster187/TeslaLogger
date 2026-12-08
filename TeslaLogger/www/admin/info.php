@@ -89,7 +89,7 @@ function ShowInfo()
 		$("#NegativeButton").hide();
 	<?php
 	}
-	else if(isDocker() && GrafanaVersion() != "10.0.1" && !startsWith(GrafanaVersion(), "13."))
+	else if(isDocker() && GrafanaVersionIsOutdated())
 	{?>
 		<?php
 		$t1=get_text("Please update to latest docker-compose.yml file. Check: {LINK}");
