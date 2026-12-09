@@ -1,4 +1,12 @@
 
+# Version 1.64.2
+- BF: expired subscriptions (5 day grace period like the teslalogger.de whitelist) now show the subscription warning in the admin panel and offer to buy a new one instead of "manage subscription"
+- BF: the "please update docker-compose.yml" message was shown while Grafana was still starting; it is now only shown when an outdated Grafana version really answers
+- Speed and Temperature Dashboard: explains that the outside temperature is only recorded with an active telemetry subscription (the free tier has no temperature fields)
+- Charging costs edited by the user are no longer overwritten by the next download of the Tesla charging history
+- Admin panel: better mobile view and a bigger map on desktop
+- Restore: the maximum upload size is raised to 1 GB (php.ini) and shown on the restore pages
+
 # Version 1.64.1
 - New Dashboard: Speed and Temperature inspired by: [tero-jarvinen](https://github.com/tero-jarvinen/teslamate-speed-temperature)
 
