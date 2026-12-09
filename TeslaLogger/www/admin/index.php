@@ -657,13 +657,32 @@ else
 					$.ajax({
 						url: "subscription-check.php?vin=<?=$carVIN?>",
 					}).done(function(data) {
-						if (data == "No subscription") {
+						if (data == "No subscription" || subscriptionExpired(data)) {
 							$("#subscriptioninfo").show();
 						} 
                     }).fail(function(jqXHR, textStatus, errorThrown) {
                         console.error("Error: " + textStatus, errorThrown);
                     });
                 });
+
+				// As long as a subscription record exists, even an expired one,
+				// the server answers {"current_period_end":"..."}. An expired
+				// subscription restricts the functions like no subscription at
+				// all, so the warning is shown for it too. 5 day grace period,
+				// same as the teslalogger.de whitelist (stripe/subscription-all.php).
+				function subscriptionExpired(data) {
+					try {
+						var sub = (typeof data == "string") ? JSON.parse(data) : data;
+						if (!sub || !sub.current_period_end)
+							return false;
+						var end = new Date(String(sub.current_period_end).replace(" ", "T"));
+						if (isNaN(end.getTime()))
+							return false;
+						return end.getTime() + 5 * 24 * 60 * 60 * 1000 < Date.now();
+					} catch (e) {
+						return false;
+					}
+				}
             </script>
 			<?php
 		}

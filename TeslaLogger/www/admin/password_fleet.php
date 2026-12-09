@@ -65,15 +65,17 @@ $rt = isset($_GET["RT"]) ? $_GET["RT"] : "";
 				window.location.href = "index.php?carid=" + dbid;
 		}
 
-		// Ask (1 minute cache) whether the vin already has a subscription, so a
-		// second one is not offered. If one exists the step shows as done.
+		// Ask (1 minute cache) whether the vin already has an active
+		// subscription, so a second one is not offered. If one exists the step
+		// shows as done. An expired subscription counts as none: the step offers
+		// a renewal instead.
 		function checkSubscription(checkvin) {
 			$.ajax({
 				url: "subscription-check.php?vin=" + encodeURIComponent(checkvin)
 			}).done(function(data) {
 				$("#aborow").removeClass("tl-pf-sub");
 				$("#checkabo").removeClass("tl-pf-hidden");
-				if (data == "No subscription") {
+				if (data == "No subscription" || subscriptionExpired(data)) {
 					$("#abolink").removeClass("tl-pf-hidden");
 				} else {
 					// A subscription exists: show the step as done, no second one
@@ -85,6 +87,25 @@ $rt = isset($_GET["RT"]) ? $_GET["RT"] : "";
 				$("#checkabo").removeClass("tl-pf-hidden");
 				$("#abolink").removeClass("tl-pf-hidden");
 			});
+		}
+
+		// As long as a subscription record exists, even an expired one, the
+		// server answers {"current_period_end":"..."}. An expired subscription
+		// restricts the functions like no subscription at all, so it counts as
+		// none. 5 day grace period, same as the teslalogger.de whitelist
+		// (stripe/subscription-all.php).
+		function subscriptionExpired(data) {
+			try {
+				var sub = (typeof data == "string") ? JSON.parse(data) : data;
+				if (!sub || !sub.current_period_end)
+					return false;
+				var end = new Date(String(sub.current_period_end).replace(" ", "T"));
+				if (isNaN(end.getTime()))
+					return false;
+				return end.getTime() + 5 * 24 * 60 * 60 * 1000 < Date.now();
+			} catch (e) {
+				return false;
+			}
 		}
 
 		// after window is loaded

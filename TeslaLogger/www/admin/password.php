@@ -494,7 +494,21 @@ else
 				{
 					$subscription = file_get_contents("https://teslalogger.de/stripe/subscription-check.php?vin=$vin");
 
+					// The server answers with current_period_end for expired
+					// subscriptions too. An expired subscription (5 day grace
+					// period like the teslalogger.de whitelist in
+					// stripe/subscription-all.php) restricts the functions like
+					// no subscription at all: offer a new one instead of
+					// "manage subscription".
+					$hasActiveSubscription = false;
 					if (strpos($subscription, "current_period_end") > 0)
+					{
+						$j = json_decode($subscription, true);
+						$periodEnd = isset($j["current_period_end"]) ? strtotime($j["current_period_end"]) : false;
+						$hasActiveSubscription = ($periodEnd !== false && $periodEnd > time() - 5 * 24 * 60 * 60);
+					}
+
+					if ($hasActiveSubscription)
 					{
 						echo(GetCheckbox("1"));
 						echo("&nbsp;<a target='_blank' href='https://billing.stripe.com/p/login/8wMaGogxma56fGUdQQ'>". get_text("SubscribeManage") ."</a>");
