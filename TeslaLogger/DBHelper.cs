@@ -3105,7 +3105,8 @@ SELECT
 FROM
     information_schema.statistics
 WHERE
-    table_name = '{table}'
+    TABLE_SCHEMA = '{Database}'
+    AND table_name = '{table}'
     AND INDEX_NAME ='{index}'", con))
                 {
                     MySqlDataReader dr = SQLTracer.TraceDR(cmd);
