@@ -204,6 +204,20 @@ namespace TeslaLogger
                         DBHelper.ExecuteSQLQuery("ALTER TABLE chargingstate ADD INDEX ixAnalyzeChargingStates1 (id, CarID, StartChargingID, EndChargingID)", 6000);
                     }
 
+                    if (!DBHelper.IndexExists("ix_chargingstate_carid_pos", "chargingstate"))
+                    {
+                        Logfile.Log("ALTER TABLE chargingstate ADD INDEX ix_chargingstate_carid_pos (CarID, Pos)");   // used for: FindSimilarChargingStates, chargingstate joined to pos by CarID
+                        AssertAlterDB();
+                        DBHelper.ExecuteSQLQuery("ALTER TABLE chargingstate ADD INDEX ix_chargingstate_carid_pos (CarID, Pos)", 6000);
+                    }
+
+                    if (!DBHelper.IndexExists("ix_chargingstate_carend", "chargingstate"))
+                    {
+                        Logfile.Log("ALTER TABLE chargingstate ADD INDEX ix_chargingstate_carend (CarID, EndDate)");   // used for: FindOpenChargingStates - select id from chargingstate where CarID=? and EndDate is null
+                        AssertAlterDB();
+                        DBHelper.ExecuteSQLQuery("ALTER TABLE chargingstate ADD INDEX ix_chargingstate_carend (CarID, EndDate)", 6000);
+                    }
+
                     if (!DBHelper.IndexExists("idx_pos_CarID_id", "pos"))
                     {
                         Logfile.Log("alter table pos add index idx_pos_CarID_id (CarID, id)");      // used for: select max(id) from pos where CarID=?
@@ -268,6 +282,13 @@ namespace TeslaLogger
                             Logfile.Log("ALTER TABLE drivestate ADD ix_endpos2(EndPos)");
                             AssertAlterDB();
                             DBHelper.ExecuteSQLQuery("ALTER TABLE drivestate ADD INDEX ix_endpos2(EndPos)", 600);
+                        }
+
+                        if (!DBHelper.IndexExists("ix_drivestate_carend", "drivestate"))
+                        {
+                            Logfile.Log("ALTER TABLE drivestate ADD INDEX ix_drivestate_carend (CarID, EndDate)");   // used for: CloseDriveState - select/update drivestate where EndDate is null and CarID=?
+                            AssertAlterDB();
+                            DBHelper.ExecuteSQLQuery("ALTER TABLE drivestate ADD INDEX ix_drivestate_carend (CarID, EndDate)", 600);
                         }
                     }
                     catch (Exception ex)

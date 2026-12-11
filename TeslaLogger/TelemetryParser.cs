@@ -72,6 +72,13 @@ namespace TeslaLogger
         internal int tokenRefreshFailedBackoffMaxMs = 10 * 60 * 1000;
         int tokenRefreshFailedRetryCount = 0;
 
+        // Abgelehnter Telemetrie-Login ("token expired"): auch mit frisch geholtem Token kann die
+        // Antwort gleich bleiben (Scope-/Account-Problem). Ohne Pause reconnectet der Client im
+        // Sekundentakt und hängt damit Telemetrie-Server und Tesla-API zu.
+        internal int telemetryLoginRejectedBackoffMs = 60 * 1000;
+        internal int telemetryLoginRejectedBackoffMaxMs = 30 * 60 * 1000;
+        int telemetryLoginRejectedCount = 0;
+
         internal TelemetryParser(Car c)
         {
             car = c;
@@ -274,6 +281,7 @@ namespace TeslaLogger
                         case "ConfigAlreadySent":
                             string Config = j["Config"];
                             Log("Config Already Sent: " + Config);
+                            ResetTelemetryLoginBackoff();
                             break;
                         default:
                             Log("Unhandled Teslalogger MSG: " + resultContent);
@@ -1425,7 +1433,7 @@ namespace TeslaLogger
                 
                 if (updated_vehicles == "1")
                 {
-                    tokenRefreshFailedRetryCount = 0;
+                    ResetTelemetryLoginBackoff();
                     string cfg = j["Config"];
                     Log("LoginRespone: OK / Config: " + cfg);
                     return;
@@ -1463,14 +1471,13 @@ namespace TeslaLogger
                 else if (response.ToString().Contains("token expired"))
                 {
                     Log("Login Error: token expired!");
+                    string oldToken = car.Tesla_Token;
                     string newToken = car.webhelper.GetToken();
 
-                    if (String.IsNullOrEmpty(newToken) || newToken == "NULL")
+                    if (!IsUsableNewToken(newToken, oldToken))
                     {
                         tokenRefreshFailedRetryCount++;
-                        int backoffMs = tokenRefreshFailedBackoffMs;
-                        for (int i = 1; i < tokenRefreshFailedRetryCount && backoffMs < tokenRefreshFailedBackoffMaxMs; i++)
-                            backoffMs = Math.Min(backoffMs * 2, tokenRefreshFailedBackoffMaxMs);
+                        int backoffMs = BackoffMs(tokenRefreshFailedRetryCount, tokenRefreshFailedBackoffMs, tokenRefreshFailedBackoffMaxMs);
 
                         Log("Token refresh failed! No relogin. Backoff " + backoffMs / 1000 + "s (retry " + tokenRefreshFailedRetryCount + ")");
                         Thread.Sleep(backoffMs);
@@ -1478,6 +1485,18 @@ namespace TeslaLogger
                     else
                     {
                         tokenRefreshFailedRetryCount = 0;
+
+                        // Neues Token, gleiche Ablehnung: das Problem ist nicht das Token selbst.
+                        // Ab dem zweiten Fall vor dem Relogin pausieren, sonst entsteht ein
+                        // Reconnect-Loop (im Feld gemessen: 2,7 Verbindungen pro Sekunde).
+                        telemetryLoginRejectedCount++;
+                        if (telemetryLoginRejectedCount > 1)
+                        {
+                            int backoffMs = BackoffMs(telemetryLoginRejectedCount, telemetryLoginRejectedBackoffMs, telemetryLoginRejectedBackoffMaxMs);
+                            Log("Telemetry Login rejected (count " + telemetryLoginRejectedCount + "). Relogin backoff " + backoffMs / 1000 + "s");
+                            Thread.Sleep(backoffMs);
+                        }
+
                         handleTokenRefreshed?.Invoke(this, EventArgs.Empty);
                     }
                 }
@@ -1486,6 +1505,33 @@ namespace TeslaLogger
             {
                 Log(ex.ToString());
             }
+        }
+
+        /// <summary>
+        /// Hat der Token-Refresh etwas gebracht? Ein Token, das gerade mit 401 abgelehnt wurde, führt
+        /// beim nächsten Login nur zur selben Antwort - also kein Grund für einen sofortigen Relogin.
+        /// </summary>
+        internal static bool IsUsableNewToken(string newToken, string oldToken)
+        {
+            return !String.IsNullOrEmpty(newToken) && newToken != "NULL" && newToken != oldToken;
+        }
+
+        /// <summary>Exponentielle Pause: attempt 1 = initialMs, dann verdoppelt, begrenzt auf maxMs.</summary>
+        internal static int BackoffMs(int attempt, int initialMs, int maxMs)
+        {
+            int backoffMs = initialMs;
+
+            for (int i = 1; i < attempt && backoffMs < maxMs; i++)
+                backoffMs = Math.Min(backoffMs * 2, maxMs);
+
+            return Math.Min(backoffMs, maxMs);
+        }
+
+        /// <summary>Der Telemetrie-Login läuft wieder - die Relogin-Pausen vergessen.</summary>
+        internal void ResetTelemetryLoginBackoff()
+        {
+            tokenRefreshFailedRetryCount = 0;
+            telemetryLoginRejectedCount = 0;
         }
 
 

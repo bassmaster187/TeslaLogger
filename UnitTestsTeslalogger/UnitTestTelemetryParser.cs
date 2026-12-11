@@ -889,6 +889,103 @@ namespace UnitTestsTeslalogger
         }
 
         [TestMethod]
+        public void LoginRespone_TokenExpired_RepeatedRejection_PausesBeforeRelogin()
+        {
+            // Ein frisches Token hilft nicht, wenn Tesla die Config trotzdem ablehnt: ab dem zweiten
+            // Fall muss vor dem Relogin pausiert werden, sonst reconnectet der Client im Sekundentakt.
+            Car c = new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "5YJ3E7EA3LF700000", "", null, false);
+
+            var telemetry = new TelemetryParser(c);
+            telemetry.databaseCalls = false;
+            telemetry.telemetryLoginRejectedBackoffMs = 500;
+            telemetry.telemetryLoginRejectedBackoffMaxMs = 500;
+
+            var testWebHelper = new TestWebHelper(c);
+            c.webhelper = testWebHelper;
+
+            bool tokenRefreshedEventFired = false;
+            telemetry.handleTokenRefreshed += (sender, e) => { tokenRefreshedEventFired = true; };
+
+            string json = @"{ ""Teslalogger"": ""LoginRespone"", ""Response"": { ""updated_vehicles"": 0, ""error"": ""token expired (401)"" } }";
+
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            telemetry.handleMessageAsync(json).Wait();
+            long firstMs = watch.ElapsedMilliseconds;
+
+            Assert.IsTrue(tokenRefreshedEventFired, "beim ersten Fall sofort wieder connecten - Token war ja erneuert");
+
+            tokenRefreshedEventFired = false;
+            watch.Restart();
+            telemetry.handleMessageAsync(json).Wait();
+            long secondMs = watch.ElapsedMilliseconds;
+
+            Assert.IsTrue(tokenRefreshedEventFired, "nach der Pause darf weiter neu verbunden werden!");
+            Assert.IsTrue(secondMs >= 400, $"zweiter Fall muss pausieren, gemessen {secondMs} ms (erster: {firstMs} ms)");
+        }
+
+        [TestMethod]
+        public void LoginRespone_Ok_ClearsTheRepeatedRejectionPause()
+        {
+            Car c = new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "5YJ3E7EA3LF700000", "", null, false);
+
+            var telemetry = new TelemetryParser(c);
+            telemetry.databaseCalls = false;
+            telemetry.telemetryLoginRejectedBackoffMs = 500;
+            telemetry.telemetryLoginRejectedBackoffMaxMs = 500;
+
+            var testWebHelper = new TestWebHelper(c);
+            c.webhelper = testWebHelper;
+
+            string rejected = @"{ ""Teslalogger"": ""LoginRespone"", ""Response"": { ""updated_vehicles"": 0, ""error"": ""token expired (401)"" } }";
+            string ok = @"{ ""Teslalogger"": ""LoginRespone"", ""Config"": ""paid3"", ""Response"": { ""updated_vehicles"": ""1"" } }";
+
+            telemetry.handleMessageAsync(rejected).Wait();   // Fall 1: ohne Pause
+            telemetry.handleMessageAsync(rejected).Wait();   // Fall 2: mit Pause
+            telemetry.handleMessageAsync(ok).Wait();         // Config läuft wieder -> Zähler zurück
+
+            // Der nächste Ablehnungsfall ist wieder der erste nach dem Reset: ohne Pause.
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            telemetry.handleMessageAsync(rejected).Wait();
+            long ms = watch.ElapsedMilliseconds;
+
+            Assert.IsTrue(ms < 400, $"nach erfolgreichem Login darf keine Pause mehr liegen, gemessen {ms} ms");
+        }
+
+        [TestMethod]
+        public void IsUsableNewToken_AcceptsOnlyADifferentRealToken()
+        {
+            Assert.IsTrue(TelemetryParser.IsUsableNewToken("new_token", "old_token"));
+
+            Assert.IsFalse(TelemetryParser.IsUsableNewToken("old_token", "old_token"), "gleiches Token = Refresh fehlgeschlagen");
+            Assert.IsFalse(TelemetryParser.IsUsableNewToken("", "old_token"));
+            Assert.IsFalse(TelemetryParser.IsUsableNewToken(null, "old_token"));
+            Assert.IsFalse(TelemetryParser.IsUsableNewToken("NULL", "old_token"));
+        }
+
+        [TestMethod]
+        public void BackoffMs_DoublesAndStaysCapped()
+        {
+            Assert.AreEqual(1000, TelemetryParser.BackoffMs(1, 1000, 10000));
+            Assert.AreEqual(2000, TelemetryParser.BackoffMs(2, 1000, 10000));
+            Assert.AreEqual(4000, TelemetryParser.BackoffMs(3, 1000, 10000));
+            Assert.AreEqual(8000, TelemetryParser.BackoffMs(4, 1000, 10000));
+            Assert.AreEqual(10000, TelemetryParser.BackoffMs(5, 1000, 10000));
+            Assert.AreEqual(10000, TelemetryParser.BackoffMs(50, 1000, 10000));
+            Assert.AreEqual(0, TelemetryParser.BackoffMs(3, 0, 10000), "0 schaltet die Pause ab (Tests)");
+        }
+
+        [TestMethod]
+        public void ReconnectBackoffSec_GrowsWithQuickDisconnectsAndIsCapped()
+        {
+            Assert.AreEqual(5, TelemetryConnectionWS.ReconnectBackoffSec(1));
+            Assert.AreEqual(10, TelemetryConnectionWS.ReconnectBackoffSec(2));
+            Assert.AreEqual(20, TelemetryConnectionWS.ReconnectBackoffSec(3));
+            Assert.AreEqual(40, TelemetryConnectionWS.ReconnectBackoffSec(4));
+            Assert.AreEqual(300, TelemetryConnectionWS.ReconnectBackoffSec(10));
+            Assert.AreEqual(300, TelemetryConnectionWS.ReconnectBackoffSec(1000));
+        }
+
+        [TestMethod]
         public void InsertAlert_DuplicateAudience_DoesNotThrowDuplicateKey()
         {
             // Exceptionless stack 6499faa20e376c000f08274e: a telemetry alert payload whose "audiences"
