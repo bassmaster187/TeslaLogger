@@ -1388,7 +1388,7 @@ namespace TeslaLogger
                     if (speed == null)
                         speed = 0;
 
-                    var power = PrintPS();
+                    var power = PrintKW();
 
                     if (IsCharging)
                         await car.webhelper.SendDataToAbetterrouteplannerAsync(ts, car.CurrentJSON.current_battery_level, 0, true, lastChargingPower * -1.0, (double)latitude, (double)longitude);
@@ -1776,7 +1776,7 @@ namespace TeslaLogger
                                 lastPackCurrent = d;
                                 lastPackCurrentDate = date;
 
-                                PrintPS();
+                                PrintKW();
 
                                 await CheckDetailedChargeStateAsync(date);
 
@@ -1807,7 +1807,7 @@ namespace TeslaLogger
                             {
                                 lastPackVoltage = d;
                                 lastPackVoltageDate = date;
-                                PrintPS();
+                                PrintKW();
                             }
                         }
 
@@ -1883,15 +1883,27 @@ namespace TeslaLogger
             }
         }
 
-        private decimal? PrintPS()
+        /// <summary>
+        /// Battery power in kW (positive = consuming, negative = regenerating).
+        /// InsertPosAsync expects kW and converts the value to PS itself, so no kW/PS conversion
+        /// is done here - see issue #1790. PS is only printed for the log.
+        /// </summary>
+        internal decimal? PrintKW()
         {
             if (lastPackVoltage == null)
                 return null;
 
-            var PS = lastPackVoltage * lastPackCurrent / 1000.0 * -1 * 1.3596;
-            PS = PS * 0.9; // Wirkungsgrad
-            Log($"lastPackVoltage: {lastPackVoltage:F1}V / lastPackCurrent: {lastPackCurrent:F1}A / Power: {PS:F1} PS");
-            return decimal.Round((decimal)PS, 1);
+            // plausibility check: a single wrong PackCurrent sample produces a physically impossible value
+            if (lastPackVoltage < 50 || lastPackVoltage > 1500 || Math.Abs(lastPackCurrent) > 3000)
+            {
+                Log($"Telemetry Power ignored: lastPackVoltage: {lastPackVoltage:F1}V / lastPackCurrent: {lastPackCurrent:F1}A");
+                return null;
+            }
+
+            var kW = lastPackVoltage * lastPackCurrent / 1000.0 * -1;
+
+            Log($"lastPackVoltage: {lastPackVoltage:F1}V / lastPackCurrent: {lastPackCurrent:F1}A / Power: {kW:F1} kW / {kW * 1.3596:F1} PS");
+            return decimal.Round((decimal)kW, 1);
         }
 
         private async Task StartDCChargingAsync(DateTime date)
@@ -2215,7 +2227,7 @@ namespace TeslaLogger
         {
             long ts = DateTimeToUTC_UnixTimestamp(date);
 
-            var power = PrintPS();
+            var power = PrintKW();
 
             if (databaseCalls)
                 lastposid = await car.DbHelper.InsertPosAsync(ts.ToString(), lastLatitude, lastLongitude, speed, power, lastOdometer, lastIdealBatteryRange, lastRatedRange, lastSoc, lastInsideTemp, lastOutsideTemp, "");

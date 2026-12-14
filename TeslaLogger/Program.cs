@@ -618,6 +618,10 @@ namespace TeslaLogger
                 {
                     Logfile.Log("DB Version: " + DBHelper.GetVersion());
                     Logfile.Log("Count Pos: " + DBHelper.CountPos()); // test the DBConnection
+
+                    // before any car thread inserts positions: marks the first start of this version
+                    DBHelper.SetTelemetryPowerMigrationFirstStart();
+
                     break;
                 }
                 catch (Exception ex)
@@ -857,6 +861,9 @@ namespace TeslaLogger
                     DBHelper.UpdateAllNullAmpereCharging();
                     DBHelper.UpdateIncompleteTrips();
                     DBHelper.UpdateAllChargingMaxPower();
+
+                    // before the ShareData uploads: corrected drives are marked for another upload
+                    DBHelper.MigrateTelemetryPowerUnit();
 
                     for (int x = 0; x < Car.Allcars.Count; x++)
                     {

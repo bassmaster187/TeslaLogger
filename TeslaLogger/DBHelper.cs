@@ -103,6 +103,33 @@ namespace TeslaLogger
             this.car = car;
         }
 
+        /// <summary>
+        /// for a database maintenance task which runs without a car thread, e.g. MigrateTelemetryPowerUnit():
+        /// Car.Allcars does not contain a car which needs a manual token refresh, so such a task has to work
+        /// with the CarID from the cars table
+        /// </summary>
+        internal DBHelper(int carInDB)
+        {
+            carInDBWithoutCar = carInDB;
+        }
+
+        private readonly int carInDBWithoutCar = 0;
+
+        private int CarIDForStatistics => car != null ? car.CarInDB : carInDBWithoutCar;
+
+        /// <summary>
+        /// Logs with the prefix of the car. A DBHelper created without a car instance (database maintenance
+        /// tasks like MigrateTelemetryPowerUnit()) logs to the global logfile instead: a message must never
+        /// be dropped only because no Car object exists.
+        /// </summary>
+        private void LogStatistics(string message)
+        {
+            if (car != null)
+                car.Log(message);
+            else
+                Logfile.Log($"CarID {carInDBWithoutCar}: {message}");
+        }
+
         public static void EnableMothership()
         {
             GetMothershipCommandsFromDBAsync().Wait();
@@ -781,6 +808,16 @@ ORDER BY
             {
                 var sw = new Stopwatch();
                 sw.Start();
+
+                // the self join needs the index ix_drivestate_carend (CarID, EndDate): without it every
+                // drivestate is compared with every drivestate, which keeps the database busy for hours on
+                // a Raspberry Pi and blocks the table for the index creation of the update. The index is
+                // created by UpdateTeslalogger(), the cleanup runs with the next UpdateDbInBackground().
+                if (!IndexExists("ix_drivestate_carend", "drivestate"))
+                {
+                    Logfile.Log("Delete Duplicate Trips: skipped, index ix_drivestate_carend is missing");
+                    return;
+                }
 
                 int cnt = ExecuteSQLQuery(@"
 DELETE
@@ -4194,7 +4231,7 @@ WHERE
 
                 if (logging)
                 {
-                    car.Log($"UpdateDriveStatistics StartPos: {startPos} - EndPos: {endPos}");
+                    LogStatistics($"UpdateDriveStatistics StartPos: {startPos} - EndPos: {endPos}");
                 }
 
                 DateTime? startDT = GetDatumFromPos(startPos);
@@ -4209,7 +4246,7 @@ WHERE
 
                 if (logging)
                 {
-                    car.Log($"UpdateDriveStatistics startDT: {startDT?.ToString("yyyy-MM-dd HH:mm:ss", Tools.ciEnUS)} - endDT: {endDT?.ToString("yyyy-MM-dd HH:mm:ss", Tools.ciEnUS)}");
+                    LogStatistics($"UpdateDriveStatistics startDT: {startDT?.ToString("yyyy-MM-dd HH:mm:ss", Tools.ciEnUS)} - endDT: {endDT?.ToString("yyyy-MM-dd HH:mm:ss", Tools.ciEnUS)}");
                 }
 
                 if (startDT != null && endDT != null)
@@ -4236,7 +4273,7 @@ WHERE
                     {
                         cmd.Parameters.AddWithValue("@startpos", startPos);
                         cmd.Parameters.AddWithValue("@endpos", endPos);
-                        cmd.Parameters.AddWithValue("@CarID", car.CarInDB);
+                        cmd.Parameters.AddWithValue("@CarID", CarIDForStatistics);
                         cmd.CommandTimeout = 6000;
                         MySqlDataReader dr = SQLTracer.TraceDR(cmd);
                         if (dr.Read())
@@ -4333,7 +4370,7 @@ ORDER BY
 LIMIT 1", con))
                                 {
                                     cmd2.Parameters.AddWithValue("@startPos", startPos);
-                                    cmd2.Parameters.AddWithValue("@CarID", car.CarInDB);
+                                    cmd2.Parameters.AddWithValue("@CarID", CarIDForStatistics);
                                     dr = SQLTracer.TraceDR(cmd2);
 
                                     if (dr.Read())
@@ -4362,7 +4399,7 @@ WHERE
                                                 cmd3.Parameters.AddWithValue("@battery_level", battery_level.ToString());
                                                 _ = SQLTracer.TraceNQ(cmd3, out _);
 
-                                                car.Log($"Trip from {dt1} ideal_battery_range_km updated!");
+                                                LogStatistics($"Trip from {dt1} ideal_battery_range_km updated!");
                                             }
                                         }
                                         else
@@ -4414,7 +4451,7 @@ ORDER BY
 LIMIT 1", con))
                                 {
                                     cmd2.Parameters.AddWithValue("@endpos", endPos);
-                                    cmd2.Parameters.AddWithValue("@CarID", car.CarInDB);
+                                    cmd2.Parameters.AddWithValue("@CarID", CarIDForStatistics);
                                     dr = SQLTracer.TraceDR(cmd2);
 
                                     if (dr.Read())
@@ -4443,7 +4480,7 @@ WHERE
                                                 cmd3.Parameters.AddWithValue("@battery_level", battery_level.ToString());
                                                 _ = SQLTracer.TraceNQ(cmd3, out _);
 
-                                                car.Log($"Trip from {dt1} ideal_battery_range_km updated!");
+                                                LogStatistics($"Trip from {dt1} ideal_battery_range_km updated!");
                                             }
                                         }
                                         else
@@ -4459,8 +4496,17 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-                car.Log(ex.ToString());
+                if (car != null)
+                {
+                    car.CreateExceptionlessClient(ex).Submit();
+                    car.Log(ex.ToString());
+                }
+                else
+                {
+                    // UpdateDriveStatistics() was called without a car thread, e.g. from a migration
+                    ex.ToExceptionless().FirstCarUserID().AddObject(carInDBWithoutCar, "CarID").Submit();
+                    Logfile.Log(ex.ToString());
+                }
             }
         }
 
@@ -4483,7 +4529,7 @@ WHERE
                 {
                     cmd.Parameters.AddWithValue("@startdate", startDT.AddHours(-1).ToString("yyyy-MM-dd HH:mm:ss", Tools.ciEnUS));
                     cmd.Parameters.AddWithValue("@enddate", startDT.AddHours(1).ToString("yyyy-MM-dd HH:mm:ss", Tools.ciEnUS));
-                    cmd.Parameters.AddWithValue("@carid", car.CarInDB);
+                    cmd.Parameters.AddWithValue("@carid", CarIDForStatistics);
                     MySqlDataReader dr = SQLTracer.TraceDR(cmd);
                     while (dr.Read())
                     {
@@ -5552,6 +5598,16 @@ WHERE
                 using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
                 {
                     con.Open();
+
+                    // a DDL waiting for the table metadata lock blocks every other statement on that table
+                    // for the MariaDB default of 8 hours and stops the drive handling of Teslalogger. The
+                    // index and column tasks of the update repeat the statement at the next start.
+                    if (sql.TrimStart().StartsWith("alter", System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        using (MySqlCommand lockCmd = new MySqlCommand("SET SESSION lock_wait_timeout = 120", con))
+                            lockCmd.ExecuteNonQuery();
+                    }
+
                     using (MySqlCommand cmd = new MySqlCommand(sql, con))
                     {
                         if (timeout != 30)
@@ -7303,6 +7359,683 @@ WHERE
             }
         }
 
+        private const string kvskey_TelemetryPowerMigrationDone = "MigrateTelemetryPowerUnitDone";
+        private const string kvskey_TelemetryPowerMigrationFirstStart = "MigrateTelemetryPowerUnitFirstStart";
+        private const string kvskey_TelemetryPowerMigrationTries = "MigrateTelemetryPowerUnitTries";
+        private const string kvskey_TelemetryPowerMigrationRetry = "MigrateTelemetryPowerUnitRetry";
+        private const string kvskey_TelemetryPowerMigrationStatsFrom = "MigrateTelemetryPowerUnitStatsFrom";
+        private const string kvskey_TelemetryPowerMigrationStatsTo = "MigrateTelemetryPowerUnitStatsTo";
+
+        /// <summary>
+        /// SQL expression for pos.power datasets which the Owner-/Fleet API paths cannot have: they always
+        /// store an integer kW value multiplied by 1.35962 (InsertPosAsync), so the distance to the nearest
+        /// value of that series is at most half a PS. Checked here in integer arithmetic (1.35962 * 100000).
+        /// Examples: 136 PS = 100 kW (API), 249 PS = 183.14 kW (can be 183 kW by chance, not detected),
+        /// 418 PS = 307.4 kW and 769 PS = 565.6 kW (detected) - see issue #1790
+        /// </summary>
+        private const string sqlNotApiPowerValue =
+            "ABS(power * 100000 - ROUND(power * 100000 / 135962) * 135962) > 50000";
+
+        /// <summary>
+        /// Must be called at startup before any car thread can insert positions: everything written
+        /// before this point was written by a version with the double kW -&gt; PS conversion (issue #1790).
+        /// </summary>
+        internal static void SetTelemetryPowerMigrationFirstStart()
+        {
+            try
+            {
+                if (KVS.Get(kvskey_TelemetryPowerMigrationFirstStart, out DateTime firstStart) == KVS.NOT_FOUND)
+                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationFirstStart, DateTime.Now);
+            }
+            catch (Exception ex)
+            {
+                Logfile.Log(ex.ToString());
+            }
+        }
+
+        /// <summary>
+        /// Issue #1790: since 1.63.12.0 the fleet telemetry path (TelemetryParser.PrintPS) and the Lucid
+        /// path handed power over to InsertPosAsync which had already been converted from kW to PS.
+        /// InsertPosAsync converts kW to PS a second time, so pos.power of those datasets is 1.36x too high,
+        /// and since 1.63.14.0 additionally by the 0.9 efficiency factor of PrintPS (net 1.2236x).
+        /// Datasets of the Owner-/Fleet API are correct and stay untouched.
+        ///
+        /// Datasets of the API paths are always integer kW multiplied by 1.35962, telemetry datasets are not.
+        /// That is used to select the affected datasets: as about three quarter of the wrong values look like
+        /// an API value by chance, the datasets of a chain of consecutive datasets are corrected together,
+        /// see TelemetryPowerChainBuilder(). The corrected value is snapped to integer kW like the API
+        /// datasets, which keeps the migration idempotent when it has to run again after an interruption.
+        /// </summary>
+        internal static void MigrateTelemetryPowerUnit()
+        {
+            try
+            {
+                if (KVS.Get(kvskey_TelemetryPowerMigrationDone, out int migrationDone) == KVS.SUCCESS && migrationDone == 1)
+                    return;
+
+                // a run which only found the DB busy waits some hours instead of running on every start
+                if (KVS.Get(kvskey_TelemetryPowerMigrationRetry, out DateTime retryAt) == KVS.SUCCESS && DateTime.Now < retryAt)
+                    return;
+
+                // a failing car (e.g. a SQL timeout) must not mark the whole migration as done, but it
+                // must not run again on every start of an installation where it always fails either
+                int tries = 0;
+                if (KVS.Get(kvskey_TelemetryPowerMigrationTries, out int storedTries) == KVS.SUCCESS)
+                    tries = storedTries;
+
+                if (tries >= 3)
+                {
+                    Logfile.Log("MigrateTelemetryPowerUnit() giving up after 3 attempts");
+                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationDone, 1);
+                    return;
+                }
+
+                if (KVS.Get(kvskey_TelemetryPowerMigrationFirstStart, out DateTime fixedVersionStart) == KVS.NOT_FOUND)
+                    fixedVersionStart = DateTime.Now;
+
+                DateTime bugStart = new DateTime(2026, 2, 23);        // 1.63.12.0 (tag 24.02.2026) TelemetryParser.PrintPS()
+                DateTime efficiencyStart = new DateTime(2026, 5, 12); // 1.63.14.0 PrintPS() * 0.9 "Wirkungsgrad"
+
+                if (fixedVersionStart <= bugStart)
+                {
+                    // no datasets of the affected versions
+                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationDone, 1);
+                    return;
+                }
+
+                // a DDL of the update (ALTER TABLE pos / ALTER TABLE drivestate ADD INDEX) blocks every
+                // statement of this migration for up to lock_wait_timeout (8 hours by default) and with
+                // them the whole drive handling of Teslalogger. Check first that the tables are free.
+                if (!MigrateTelemetryPowerUnitTablesFree())
+                {
+                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationRetry, DateTime.Now.AddHours(6));
+                    Logfile.Log("MigrateTelemetryPowerUnit() skipped: tables blocked, retried in 6 hours");
+                    return;
+                }
+
+                // pos datasets of an interrupted run can be corrected while the trip statistics were not
+                // recalculated, the affected range is remembered for the next attempt
+                DateTime pendingStatsFrom = DateTime.MaxValue;
+                DateTime pendingStatsTo = DateTime.MinValue;
+                if (KVS.Get(kvskey_TelemetryPowerMigrationStatsFrom, out DateTime storedStatsFrom) == KVS.SUCCESS &&
+                    KVS.Get(kvskey_TelemetryPowerMigrationStatsTo, out DateTime storedStatsTo) == KVS.SUCCESS)
+                {
+                    pendingStatsFrom = storedStatsFrom;
+                    pendingStatsTo = storedStatsTo;
+                }
+
+                Logfile.Log($"MigrateTelemetryPowerUnit() start, datasets from {bugStart:yyyy-MM-dd} to {fixedVersionStart:yyyy-MM-dd HH:mm:ss}, attempt {tries + 1}");
+
+                tries++;
+                KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationTries, tries);
+
+                DateTime migrationStart = DateTime.Now;
+                int totalCars = 0;
+                int totalRows = 0;
+                int totalDrives = 0;
+                int errorCars = 0;
+
+                // Car.Allcars does not contain a car which needs a manual token refresh, and this migration
+                // is pure database work: the car list is read from the cars table
+                List<Tuple<int, bool>> cars = new List<Tuple<int, bool>>();
+                using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
+                {
+                    con.Open();
+                    SetMigrationLockTimeout(con);
+                    using (MySqlCommand cmd = new MySqlCommand(@"
+SELECT
+    id,
+    car_type
+FROM
+    cars", con))
+                    using (MySqlDataReader dr = SQLTracer.TraceDR(cmd))
+                    {
+                        while (dr.Read())
+                        {
+                            if (int.TryParse(dr[0]?.ToString(), out int carID) && carID > 0)
+                                cars.Add(new Tuple<int, bool>(carID, string.Equals(dr[1]?.ToString(), "LUCID", System.StringComparison.OrdinalIgnoreCase)));
+                        }
+                    }
+                }
+
+                int checkedCars = 0;
+
+                foreach (Tuple<int, bool> car in cars)
+                {
+                    int carID = car.Item1;
+                    bool isLucidCar = car.Item2;
+                    checkedCars++;
+
+                    DateTime carStart = DateTime.Now;
+
+                    try
+                    {
+                        int wrongDatasets = 0;
+                        int allDatasets = 0;
+
+                        using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
+                        {
+                            con.Open();
+                            SetMigrationLockTimeout(con);
+                            using (MySqlCommand cmd = new MySqlCommand($@"
+SELECT
+    SUM(CASE WHEN {sqlNotApiPowerValue} THEN 1 ELSE 0 END) AS wrong,
+    COUNT(*) AS total
+FROM
+    pos
+WHERE
+    CarID = @CarID
+    AND Datum >= @bugstart
+    AND Datum < @fixedversionstart
+    AND power IS NOT NULL", con))
+                            {
+                                cmd.CommandTimeout = 6000;
+                                cmd.Parameters.AddWithValue("@CarID", carID);
+                                cmd.Parameters.AddWithValue("@bugstart", bugStart);
+                                cmd.Parameters.AddWithValue("@fixedversionstart", fixedVersionStart);
+                                MySqlDataReader dr = SQLTracer.TraceDR(cmd);
+                                if (dr.Read())
+                                {
+                                    // SUM() returns DECIMAL (e.g. "2.0000"), COUNT() returns BIGINT
+                                    if (dr[0] != DBNull.Value)
+                                        wrongDatasets = Convert.ToInt32(dr[0]);
+                                    if (dr[1] != DBNull.Value)
+                                        allDatasets = Convert.ToInt32(dr[1]);
+                                }
+                            }
+                        }
+
+                        // a car which was never fed by telemetry has no such dataset at all, but the first
+                        // datasets of a telemetry drive can look like an API value by chance
+                        if (wrongDatasets < 20 || allDatasets == 0 || (double)wrongDatasets / allDatasets < 0.01)
+                        {
+                            Logfile.Log($"MigrateTelemetryPowerUnit() CarID {carID}: skipped, telemetry datasets {wrongDatasets}/{allDatasets}");
+                            continue;
+                        }
+
+                        // too much kW -> PS conversion, and since 1.63.14.0 additionally the 0.9 efficiency
+                        // factor. The day of the update is not known, the release date is used. The Lucid
+                        // path never used the efficiency factor.
+                        double factorBefore = 1.3596;
+                        double factorAfter = isLucidCar ? 1.3596 : 1.3596 * 0.9;
+
+                        // A telemetry dataset is detected as wrong when its value cannot be an API value, but
+                        // about three quarter of the wrong values look like an API value by chance. The
+                        // datasets are therefore grouped into chains of consecutive datasets (see
+                        // TelemetryPowerChainBuilder): a chain which contains the expected share of detected
+                        // datasets was written completely by the telemetry path and is corrected completely,
+                        // a chain below that share was probably written by the telemetry path and by the
+                        // Owner-/Fleet API and is only corrected around the detected datasets.
+                        //
+                        // All statements use idx_pos_CarID_datum and one month is processed at a time, so
+                        // neither MariaDB (no sorting, no temporary table) nor the client has to handle a big
+                        // result set and every UPDATE locks only a few seconds of datasets. A corrected
+                        // dataset is an API value, so an interrupted migration can simply run again: it finds
+                        // only the datasets which are still wrong.
+                        int carRows = 0;
+                        int carChains = 0;
+                        int carCorrectedChains = 0;
+                        int carRanges = 0;
+                        DateTime firstAffected = DateTime.MaxValue;
+                        DateTime lastAffected = DateTime.MinValue;
+
+                        using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
+                        {
+                            con.Open();
+                            SetMigrationLockTimeout(con);
+                            using (MySqlCommand cmdSelect = new MySqlCommand(@"
+SELECT
+    Datum,
+    " + sqlNotApiPowerValue + @" AS wrong
+FROM
+    pos
+WHERE
+    CarID = @CarID
+    AND Datum >= @from
+    AND Datum < @to
+    AND power IS NOT NULL
+ORDER BY
+    Datum", con))
+                            using (MySqlCommand cmdUpdate = new MySqlCommand(@"
+UPDATE
+    pos
+SET
+    power = ROUND(ROUND(power / @factor) * 135962 / 100000)
+WHERE
+    CarID = @CarID
+    AND Datum >= @from
+    AND Datum < @to
+    AND power IS NOT NULL", con))
+                            {
+                                cmdSelect.CommandTimeout = 6000;
+                                cmdSelect.Parameters.Add("@CarID", MySqlDbType.Int32).Value = carID;
+                                cmdSelect.Parameters.Add("@from", MySqlDbType.DateTime);
+                                cmdSelect.Parameters.Add("@to", MySqlDbType.DateTime);
+
+                                cmdUpdate.CommandTimeout = 6000;
+                                cmdUpdate.Parameters.Add("@CarID", MySqlDbType.Int32).Value = carID;
+                                cmdUpdate.Parameters.Add("@from", MySqlDbType.DateTime);
+                                cmdUpdate.Parameters.Add("@to", MySqlDbType.DateTime);
+                                cmdUpdate.Parameters.Add("@factor", MySqlDbType.Double);
+
+                                List<Tuple<DateTime, bool>> datasets = new List<Tuple<DateTime, bool>>();
+                                TelemetryPowerChainBuilder chains = new TelemetryPowerChainBuilder();
+
+                                DateTime sliceStart = bugStart;
+                                while (sliceStart < fixedVersionStart)
+                                {
+                                    DateTime sliceEnd = sliceStart.AddMonths(1) < fixedVersionStart ? sliceStart.AddMonths(1) : fixedVersionStart;
+
+                                    datasets.Clear();
+                                    cmdSelect.Parameters["@from"].Value = sliceStart;
+                                    cmdSelect.Parameters["@to"].Value = sliceEnd;
+
+                                    using (MySqlDataReader dr = SQLTracer.TraceDR(cmdSelect))
+                                    {
+                                        while (dr.Read())
+                                        {
+                                            if (dr[0] != DBNull.Value)
+                                                datasets.Add(new Tuple<DateTime, bool>(Convert.ToDateTime(dr[0]),
+                                                    dr[1] != DBNull.Value && Convert.ToInt32(dr[1]) == 1));
+                                        }
+                                    }
+
+                                    // a chain which reaches the end of the slice is continued by the next slice
+                                    foreach (Tuple<DateTime, bool> dataset in datasets)
+                                        CorrectTelemetryPowerRanges(chains.Add(dataset.Item1, dataset.Item2),
+                                            cmdUpdate, efficiencyStart, factorBefore, factorAfter,
+                                            ref carRows, ref carRanges, ref firstAffected, ref lastAffected);
+
+                                    sliceStart = sliceEnd;
+                                }
+
+                                foreach (TelemetryPowerRange range in chains.Finish())
+                                    CorrectTelemetryPowerRange(range, cmdUpdate, efficiencyStart, factorBefore, factorAfter,
+                                        ref carRows, ref carRanges, ref firstAffected, ref lastAffected);
+
+                                carChains = chains.Chains;
+                                carCorrectedChains = chains.CorrectedChains;
+                            }
+                        }
+
+                        // the range corrected in this run plus the range of an interrupted run: the trip
+                        // statistics of an already corrected range still have to be recalculated
+                        if (carRows > 0 || pendingStatsFrom <= pendingStatsTo)
+                        {
+                            if (pendingStatsFrom < firstAffected)
+                                firstAffected = pendingStatsFrom;
+                            if (pendingStatsTo > lastAffected)
+                                lastAffected = pendingStatsTo;
+
+                            KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationStatsFrom, firstAffected);
+                            KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationStatsTo, lastAffected);
+                        }
+
+                        if (firstAffected > lastAffected)
+                            continue;
+
+                        TimeSpan correctionTime = DateTime.Now - carStart;
+                        DateTime statisticsStart = DateTime.Now;
+
+                        // recalculate the drive statistics (trip power_max / power_min / power_avg) and
+                        // mark the drives for another upload: only the drives which overlap the corrected
+                        // datasets are touched
+                        // the car may need a manual token refresh and is then not part of Car.Allcars,
+                        // the statistics are updated with a DBHelper which only needs the CarID
+                        DBHelper carDbHelper = new DBHelper(carID);
+                        List<Tuple<int, int>> driveRanges = new List<Tuple<int, int>>();
+                        using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
+                        {
+                            con.Open();
+                            SetMigrationLockTimeout(con);
+                            using (MySqlCommand cmd = new MySqlCommand(@"
+SELECT
+    StartPos,
+    EndPos
+FROM
+    drivestate
+WHERE
+    CarID = @CarID
+    AND EndDate >= @firstaffected
+    AND StartDate <= @lastaffected", con))
+                            {
+                                cmd.CommandTimeout = 6000;
+                                cmd.Parameters.AddWithValue("@CarID", carID);
+                                cmd.Parameters.AddWithValue("@firstaffected", firstAffected);
+                                cmd.Parameters.AddWithValue("@lastaffected", lastAffected);
+                                MySqlDataReader dr = SQLTracer.TraceDR(cmd);
+                                while (dr.Read())
+                                {
+                                    if (int.TryParse(dr[0]?.ToString(), out int startPos)
+                                        && int.TryParse(dr[1]?.ToString(), out int endPos))
+                                        driveRanges.Add(new Tuple<int, int>(startPos, endPos));
+                                }
+                            }
+                        }
+
+                        int carDrives = 0;
+                        double maxDriveMs = 0;
+                        foreach (Tuple<int, int> driveRange in driveRanges)
+                        {
+                            DateTime driveStart = DateTime.Now;
+                            carDbHelper.UpdateDriveStatistics(driveRange.Item1, driveRange.Item2, false);
+                            double driveMs = (DateTime.Now - driveStart).TotalMilliseconds;
+                            if (driveMs > maxDriveMs)
+                                maxDriveMs = driveMs;
+                            carDrives++;
+                        }
+
+                        // the community server replaces datasets by token + hostid, so the corrected
+                        // drives can be uploaded again
+                        int exportDatasets = -1;
+                        if (ColumnExists("drivestate", "export"))
+                        {
+                            using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
+                            {
+                                con.Open();
+                                using (MySqlCommand cmd = new MySqlCommand(@"
+UPDATE
+    drivestate
+SET
+    export = 0
+WHERE
+    CarID = @CarID
+    AND EndDate >= @firstaffected
+    AND StartDate <= @lastaffected", con))
+                                {
+                                    cmd.CommandTimeout = 6000;
+                                    cmd.Parameters.AddWithValue("@CarID", carID);
+                                    cmd.Parameters.AddWithValue("@firstaffected", firstAffected);
+                                    cmd.Parameters.AddWithValue("@lastaffected", lastAffected);
+                                    exportDatasets = SQLTracer.TraceNQ(cmd, out _);
+                                }
+                            }
+                        }
+
+                        Logfile.Log($"MigrateTelemetryPowerUnit() CarID {carID}: rows {carRows}, chains {carChains}, corrected {carCorrectedChains}, ranges {carRanges}, drives {carDrives}, exports {exportDatasets}, telemetry datasets {wrongDatasets}/{allDatasets}, correction {correctionTime.TotalMilliseconds:F0}ms, statistics {(DateTime.Now - statisticsStart).TotalMilliseconds:F0}ms, slowest drive {maxDriveMs:F0}ms");
+
+                        totalCars++;
+                        totalRows += carRows;
+                        totalDrives += carDrives;
+                    }
+                    catch (Exception ex)
+                    {
+                        errorCars++;
+                        Logfile.Log($"MigrateTelemetryPowerUnit() CarID {carID}: exception after {(DateTime.Now - carStart).TotalSeconds:F1}s");
+                        // the exceptionless report is what makes a timeout of one car visible in the fleet,
+                        // logfile.txt alone is not uploaded. Identity = tasker_hash of that car, so the event
+                        // can be joined with tesla_taskertoken / teslalogger_update_log
+                        ex.ToExceptionless().FirstCarUserID().AddObject(carID, "CarID").Submit();
+                        Logfile.Log($"MigrateTelemetryPowerUnit() CarID {carID}: {ex}");
+                        Tools.DebugLog("Exception MigrateTelemetryPowerUnit()", ex);
+                    }
+                }
+
+                if (checkedCars == 0)
+                {
+                    // without a single car nothing was corrected, the migration must not be marked as done
+                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationRetry, DateTime.Now.AddHours(6));
+                    Logfile.Log("MigrateTelemetryPowerUnit() skipped: no cars, retried in 6 hours");
+                    return;
+                }
+
+                if (errorCars == 0)
+                {
+                    KVS.Remove(kvskey_TelemetryPowerMigrationStatsFrom);
+                    KVS.Remove(kvskey_TelemetryPowerMigrationStatsTo);
+                    KVS.Remove(kvskey_TelemetryPowerMigrationRetry);
+                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationDone, 1);
+                    Logfile.Log($"MigrateTelemetryPowerUnit() finished: cars {totalCars}, pos datasets {totalRows}, drives {totalDrives}, duration {(DateTime.Now - migrationStart).TotalSeconds:F1}s");
+                }
+                else
+                {
+                    // the migration is idempotent, so the affected car is corrected again at the next start
+                    Logfile.Log($"MigrateTelemetryPowerUnit() finished with errors on {errorCars} cars: cars {totalCars}, pos datasets {totalRows}, drives {totalDrives}, duration {(DateTime.Now - migrationStart).TotalSeconds:F1}s, retried at the next start");
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToExceptionless().FirstCarUserID().Submit();
+                Logfile.Log(ex.ToString());
+                Tools.DebugLog("Exception MigrateTelemetryPowerUnit()", ex);
+            }
+        }
+
+        /// <summary>
+        /// Limits the metadata lock waiting time of the connections used by MigrateTelemetryPowerUnit():
+        /// a DDL of the update (ALTER TABLE pos / ALTER TABLE drivestate ADD INDEX) would block the
+        /// statements of the migration for the MariaDB default of 8 hours otherwise
+        /// </summary>
+        private static void SetMigrationLockTimeout(MySqlConnection con)
+        {
+            try
+            {
+                using (MySqlCommand cmd = new MySqlCommand("SET SESSION lock_wait_timeout = 120", con))
+                    cmd.ExecuteNonQuery();
+            }
+            catch (Exception ex)
+            {
+                // lock_wait_timeout exists since MariaDB 10.0 / MySQL 5.5, the migration works without it
+                Logfile.Log("MigrateTelemetryPowerUnit() SET SESSION lock_wait_timeout: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Checks pos and drivestate for a pending table metadata lock, i.e. for a DDL of the update which
+        /// is waiting for the tables. Without this check the migration would wait for the DDL and block the
+        /// drive handling of Teslalogger behind it.
+        /// </summary>
+        private static bool MigrateTelemetryPowerUnitTablesFree()
+        {
+            try
+            {
+                using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
+                {
+                    con.Open();
+                    using (MySqlCommand cmd = new MySqlCommand("SET SESSION lock_wait_timeout = 10", con))
+                    {
+                        cmd.ExecuteNonQuery();
+
+                        foreach (string table in new string[] { "pos", "drivestate" })
+                        {
+                            cmd.CommandText = $"SELECT 1 FROM {table} LIMIT 1";
+                            cmd.CommandTimeout = 30;
+                            _ = cmd.ExecuteScalar();
+                        }
+                    }
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logfile.Log($"MigrateTelemetryPowerUnit() tables blocked: {ex.GetType().Name} {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// a time range of pos datasets which MigrateTelemetryPowerUnit() corrects, see TelemetryPowerChainBuilder()
+        /// </summary>
+        internal struct TelemetryPowerRange
+        {
+            internal DateTime From;
+            internal DateTime To;
+            internal bool WholeChain;
+        }
+
+        /// <summary>
+        /// Groups the pos datasets of one car into chains of consecutive datasets and decides which parts of
+        /// a chain were written by the telemetry path with the wrong unit (issue #1790). Datasets up to
+        /// ChainMaxGapSec seconds apart belong to the same chain: while a car drives, Teslalogger writes a
+        /// dataset every few seconds from one source, the Owner-/Fleet API is only used when the telemetry
+        /// connection is down, which interrupts the chain.
+        ///
+        /// A dataset is detected as wrong when its value cannot be an API value (sqlNotApiPowerValue). About
+        /// three quarter of the wrong values look like an API value by chance, so a chain with at least
+        /// MinDetectedRatio detected datasets was written completely by the telemetry path and is corrected
+        /// completely. A chain below that share was probably written by both paths, only the surroundings of
+        /// its detected datasets are corrected. Chains with less than MinDetectedDatasets detected datasets
+        /// stay untouched: a single value which is not an API value is no telemetry drive.
+        /// </summary>
+        internal sealed class TelemetryPowerChainBuilder
+        {
+            internal const int ChainMaxGapSec = 15;
+            internal const int PaddingSec = 5;
+            internal const int MinDetectedDatasets = 2;
+            internal const double MinDetectedRatio = 0.2;
+
+            internal int Chains { get; private set; } = 0;
+            internal int CorrectedChains { get; private set; } = 0;
+
+            private DateTime chainStart = DateTime.MinValue;
+            private DateTime chainEnd = DateTime.MinValue;
+            private int chainDatasets = 0;
+            private readonly List<DateTime> chainDetected = new List<DateTime>();
+
+            /// <summary>
+            /// adds a dataset, ordered by time, and returns the finished ranges of the previous chain
+            /// </summary>
+            internal List<TelemetryPowerRange> Add(DateTime datum, bool isWrongValue)
+            {
+                List<TelemetryPowerRange> ranges = new List<TelemetryPowerRange>();
+
+                if (chainDatasets > 0 && (datum - chainEnd).TotalSeconds > ChainMaxGapSec)
+                    ranges.AddRange(CloseChain());
+
+                if (chainDatasets == 0)
+                    chainStart = datum;
+
+                chainEnd = datum;
+                chainDatasets++;
+
+                if (isWrongValue)
+                    chainDetected.Add(datum);
+
+                return ranges;
+            }
+
+            /// <summary>
+            /// returns the ranges of the last chain
+            /// </summary>
+            internal List<TelemetryPowerRange> Finish()
+            {
+                if (chainDatasets == 0)
+                    return new List<TelemetryPowerRange>();
+
+                return CloseChain();
+            }
+
+            List<TelemetryPowerRange> CloseChain()
+            {
+                List<TelemetryPowerRange> ranges = new List<TelemetryPowerRange>();
+
+                Chains++;
+
+                if (chainDetected.Count >= MinDetectedDatasets)
+                {
+                    if ((double)chainDetected.Count / chainDatasets >= MinDetectedRatio)
+                    {
+                        CorrectedChains++;
+
+                        ranges.Add(new TelemetryPowerRange()
+                        {
+                            From = chainStart.AddSeconds(-PaddingSec),
+                            To = chainEnd.AddSeconds(PaddingSec),
+                            WholeChain = true,
+                        });
+                    }
+                    else
+                    {
+                        // written by the telemetry path and by the Owner-/Fleet API: only correct the
+                        // surroundings of the datasets which are detected as wrong
+                        DateTime windowStart = DateTime.MinValue;
+                        DateTime windowEnd = DateTime.MinValue;
+                        bool windowOpen = false;
+
+                        foreach (DateTime detected in chainDetected)
+                        {
+                            DateTime from = detected.AddSeconds(-PaddingSec);
+                            DateTime to = detected.AddSeconds(PaddingSec);
+
+                            if (windowOpen && from <= windowEnd)
+                            {
+                                if (to > windowEnd)
+                                    windowEnd = to;
+                                continue;
+                            }
+
+                            if (windowOpen)
+                                ranges.Add(new TelemetryPowerRange() { From = windowStart, To = windowEnd, WholeChain = false });
+
+                            windowStart = from;
+                            windowEnd = to;
+                            windowOpen = true;
+                        }
+
+                        if (windowOpen)
+                            ranges.Add(new TelemetryPowerRange() { From = windowStart, To = windowEnd, WholeChain = false });
+                    }
+                }
+
+                chainStart = DateTime.MinValue;
+                chainEnd = DateTime.MinValue;
+                chainDatasets = 0;
+                chainDetected.Clear();
+
+                return ranges;
+            }
+        }
+
+        /// <summary>
+        /// corrects all datasets of the ranges returned by TelemetryPowerChainBuilder(). The efficiency factor
+        /// was added in the middle of the affected time range, a range which spans that date is corrected in
+        /// two steps - see issue #1790
+        /// </summary>
+        private static void CorrectTelemetryPowerRanges(List<TelemetryPowerRange> ranges, MySqlCommand cmd,
+            DateTime efficiencyStart, double factorBefore, double factorAfter,
+            ref int carRows, ref int carRanges, ref DateTime firstAffected, ref DateTime lastAffected)
+        {
+            foreach (TelemetryPowerRange range in ranges)
+                CorrectTelemetryPowerRange(range, cmd, efficiencyStart, factorBefore, factorAfter,
+                    ref carRows, ref carRanges, ref firstAffected, ref lastAffected);
+        }
+
+        private static void CorrectTelemetryPowerRange(TelemetryPowerRange range, MySqlCommand cmd,
+            DateTime efficiencyStart, double factorBefore, double factorAfter,
+            ref int carRows, ref int carRanges, ref DateTime firstAffected, ref DateTime lastAffected)
+        {
+            DateTime from = range.From;
+            DateTime to = range.To;
+
+            if (factorBefore != factorAfter && from < efficiencyStart && to > efficiencyStart)
+            {
+                cmd.Parameters["@factor"].Value = factorBefore * 1.35962;
+                cmd.Parameters["@from"].Value = from;
+                cmd.Parameters["@to"].Value = efficiencyStart;
+                carRows += SQLTracer.TraceNQ(cmd, out _);
+
+                cmd.Parameters["@factor"].Value = factorAfter * 1.35962;
+                cmd.Parameters["@from"].Value = efficiencyStart;
+                cmd.Parameters["@to"].Value = to;
+                carRows += SQLTracer.TraceNQ(cmd, out _);
+            }
+            else
+            {
+                cmd.Parameters["@factor"].Value = (from < efficiencyStart ? factorBefore : factorAfter) * 1.35962;
+                cmd.Parameters["@from"].Value = from;
+                cmd.Parameters["@to"].Value = to;
+                carRows += SQLTracer.TraceNQ(cmd, out _);
+            }
+
+            carRanges++;
+
+            if (from < firstAffected)
+                firstAffected = from;
+
+            if (to > lastAffected)
+                lastAffected = to;
+        }
+
         internal bool CheckVirtualKey()
         {
             try
@@ -7391,7 +8124,7 @@ WHERE
                 {
                     con.Open();
                     using (MySqlCommand cmd = new MySqlCommand($@"select date, state from cruisestate
-                          where carid={car.CarInDB} and date between '{svStart}' and '{svEnd}' and state in (-1,0,1) order by date", con))
+                          where carid={CarIDForStatistics} and date between '{svStart}' and '{svEnd}' and state in (-1,0,1) order by date", con))
                     {
                         // car.Log("SQL: " + cmd.CommandText);
 

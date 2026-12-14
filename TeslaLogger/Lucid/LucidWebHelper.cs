@@ -30,7 +30,7 @@ namespace TeslaLoggerNET8.Lucid
         private double longitude;
         private long last_updated_ms;
         private double kwhr;
-        private double PS;
+        private double PowerkW;
         private double front_left_tire_pressure_bar;
         private double rear_left_tire_pressure_bar;
         private double front_right_tire_pressure_bar;
@@ -105,8 +105,9 @@ namespace TeslaLoggerNET8.Lucid
             if (justinsertdb || isDriving)
             {
                 var ts = Tools.ToUnixTime(DateTime.UtcNow) * 1000;
-                await SendDataToAbetterrouteplannerAsync(ts, battery_level, speed, false, PS, latitude, longitude);
-                int id = await car.DbHelper.InsertPosAsync(ts.ToString(), latitude, longitude, (int)Math.Round(speed), (decimal)PS, car.CurrentJSON.current_odometer, ideal_battery_range, ideal_battery_range, battery_level, car.CurrentJSON.current_inside_temperature, car.CurrentJSON.current_outside_temperature, elevation);
+                await SendDataToAbetterrouteplannerAsync(ts, battery_level, speed, false, PowerkW, latitude, longitude);
+                // InsertPosAsync expects kW and converts it to PS itself - see issue #1790
+                int id = await car.DbHelper.InsertPosAsync(ts.ToString(), latitude, longitude, (int)Math.Round(speed), (decimal)PowerkW, car.CurrentJSON.current_odometer, ideal_battery_range, ideal_battery_range, battery_level, car.CurrentJSON.current_inside_temperature, car.CurrentJSON.current_outside_temperature, elevation);
                 car.Log("Insert Pos " + id);
             }
             
@@ -462,12 +463,13 @@ namespace TeslaLoggerNET8.Lucid
 
             if (Math.Abs(p) < 1000)
             {
-                PS = p * 1.3596;
-                car.Log($"kwhr {kwhr} / kwhrdiff {kwhrdiff} / ms {ms} / p: {Math.Round(PS, 1)} PS");
+                // kW, InsertPosAsync does the kW -> PS conversion - see issue #1790
+                PowerkW = p;
+                car.Log($"kwhr {kwhr} / kwhrdiff {kwhrdiff} / ms {ms} / p: {Math.Round(PowerkW, 1)} kW / {Math.Round(PowerkW * 1.3596, 1)} PS");
             }
             else
             {
-                car.Log($"ERROR: kwhr {kwhr} / kwhrdiff {kwhrdiff} / ms {ms} / p: {Math.Round(PS, 1)} PS");
+                car.Log($"ERROR: kwhr {kwhr} / kwhrdiff {kwhrdiff} / ms {ms} / p: {Math.Round(PowerkW, 1)} kW");
             }
         }
 

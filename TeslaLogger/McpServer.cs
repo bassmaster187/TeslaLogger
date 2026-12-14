@@ -235,8 +235,8 @@ namespace TeslaLogger
                         "Status flags (boolean): charging, driving, online, sleeping, falling_asleep, plugged_in, charge_port_door_open, fast_charger_present, battery_heater, is_preconditioning, sentry_mode, locked. " +
                         "Battery/range: battery_level (percent 0-100), ideal_battery_range_km (km), battery_range_km (km), charge_limit_soc (percent), charge_energy_added (kWh since charge start). " +
                         "Charging: charger_power (kW), charger_power_calc_w (W), charger_voltage (V), charger_phases (count), charger_actual_current (A), charge_current_request (A), charge_rate_km (km/h range gain), time_to_full_charge (hours), fast_charger_brand (string, e.g. 'Supercharger'). " +
-                        "Driving: speed (km/h), power (kW), heading (degrees 0-360), odometer (km). " +
-                        "Current trip: trip_start (time HH:mm:ss), trip_start_dt (ISO 8601 UTC), trip_max_speed (km/h), trip_max_power (kW), trip_duration_sec (seconds), trip_distance (km), trip_kwh (kWh), trip_avg_kwh (Wh/km). " +
+                        "Driving: speed (km/h), power (PS, metric horsepower - not kW), heading (degrees 0-360), odometer (km). " +
+                        "Current trip: trip_start (time HH:mm:ss), trip_start_dt (ISO 8601 UTC), trip_max_speed (km/h), trip_max_power (PS, metric horsepower - not kW), trip_duration_sec (seconds), trip_distance (km), trip_kwh (kWh), trip_avg_kwh (Wh/km). " +
                         "Position: latitude, longitude (WGS84), state, country_code, display_name, car_version. " +
                         "Active route: active_route_destination (string), active_route_energy_at_arrival (kWh), active_route_km_to_arrival (km), active_route_minutes_to_arrival (minutes), active_route_traffic_minutes_delay (minutes), active_route_latitude, active_route_longitude. " +
                         "Temperatures: outside_temp (degrees C), inside_temperature (degrees C). " +
@@ -261,7 +261,7 @@ namespace TeslaLogger
                 new
                 {
                     name = "get_trips",
-                    description = "Retrieve trips for a vehicle. Returns start/destination, distance, consumption, duration and temperatures. Use 'from'/'to' for a specific date range, or 'days' to look back from now.",
+                    description = "Retrieve trips for a vehicle. Returns start/destination, distance, consumption, duration and temperatures. Power values (power_max, power_min, power_avg) are in PS (metric horsepower), not kW. Use 'from'/'to' for a specific date range, or 'days' to look back from now.",
                     inputSchema = new
                     {
                         type = "object",

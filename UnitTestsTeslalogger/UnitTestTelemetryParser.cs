@@ -48,6 +48,135 @@ namespace UnitTestsTeslalogger
         }
 
         [TestMethod]
+        public void TelemetryPowerChains_CorrectsWholeTelemetryChain()
+        {
+            // issue #1790: about three quarter of the wrong values look like an API value by chance, so a
+            // chain of datasets with the expected share of detected values is corrected completely
+            DateTime start = new DateTime(2026, 3, 1, 10, 0, 0);
+            DBHelper.TelemetryPowerChainBuilder builder = new DBHelper.TelemetryPowerChainBuilder();
+
+            List<DBHelper.TelemetryPowerRange> ranges = new List<DBHelper.TelemetryPowerRange>();
+
+            // 20 datasets, 7 of them detected as no API value (35 %), two seconds apart
+            for (int i = 0; i < 20; i++)
+                ranges.AddRange(builder.Add(start.AddSeconds(i * 2), i % 3 == 0));
+            ranges.AddRange(builder.Finish());
+
+            Assert.AreEqual(1, builder.Chains);
+            Assert.AreEqual(1, builder.CorrectedChains);
+            Assert.AreEqual(1, ranges.Count);
+            Assert.IsTrue(ranges[0].WholeChain);
+            Assert.AreEqual(start.AddSeconds(-DBHelper.TelemetryPowerChainBuilder.PaddingSec), ranges[0].From);
+            Assert.AreEqual(start.AddSeconds(19 * 2 + DBHelper.TelemetryPowerChainBuilder.PaddingSec), ranges[0].To);
+        }
+
+        [TestMethod]
+        public void TelemetryPowerChains_KeepsApiAndMixedChains()
+        {
+            DateTime start = new DateTime(2026, 3, 1, 10, 0, 0);
+            List<DBHelper.TelemetryPowerRange> ranges = new List<DBHelper.TelemetryPowerRange>();
+
+            // datasets of the Owner-/Fleet API are correct and stay untouched
+            DBHelper.TelemetryPowerChainBuilder api = new DBHelper.TelemetryPowerChainBuilder();
+            for (int i = 0; i < 30; i++)
+                ranges.AddRange(api.Add(start.AddSeconds(i * 5), false));
+            ranges.AddRange(api.Finish());
+            Assert.AreEqual(1, api.Chains);
+            Assert.AreEqual(0, api.CorrectedChains);
+            Assert.AreEqual(0, ranges.Count);
+
+            // written by the telemetry path and by the Owner-/Fleet API (4 of 40 datasets detected): only the
+            // surroundings of the detected datasets are corrected, overlapping surroundings with one statement
+            ranges = new List<DBHelper.TelemetryPowerRange>();
+            DBHelper.TelemetryPowerChainBuilder mixed = new DBHelper.TelemetryPowerChainBuilder();
+            for (int i = 0; i < 40; i++)
+                ranges.AddRange(mixed.Add(start.AddSeconds(i * 2), i == 2 || i == 4 || i == 20 || i == 21));
+            ranges.AddRange(mixed.Finish());
+
+            Assert.AreEqual(0, mixed.CorrectedChains);
+            Assert.AreEqual(2, ranges.Count);
+            Assert.IsFalse(ranges[0].WholeChain);
+            Assert.AreEqual(start.AddSeconds(2 * 2 - DBHelper.TelemetryPowerChainBuilder.PaddingSec), ranges[0].From);
+            Assert.AreEqual(start.AddSeconds(4 * 2 + DBHelper.TelemetryPowerChainBuilder.PaddingSec), ranges[0].To);
+            Assert.AreEqual(start.AddSeconds(20 * 2 - DBHelper.TelemetryPowerChainBuilder.PaddingSec), ranges[1].From);
+            Assert.AreEqual(start.AddSeconds(21 * 2 + DBHelper.TelemetryPowerChainBuilder.PaddingSec), ranges[1].To);
+
+            // a single dataset which is no API value is no telemetry chain
+            ranges = new List<DBHelper.TelemetryPowerRange>();
+            DBHelper.TelemetryPowerChainBuilder single = new DBHelper.TelemetryPowerChainBuilder();
+            for (int i = 0; i < 20; i++)
+                ranges.AddRange(single.Add(start.AddSeconds(i * 2), i == 10));
+            ranges.AddRange(single.Finish());
+            Assert.AreEqual(0, ranges.Count);
+        }
+
+        [TestMethod]
+        public void TelemetryPowerChains_SplitByGapAndByTimeSlice()
+        {
+            // the Owner-/Fleet API writes datasets while the telemetry connection is down: the datasets of
+            // both paths are separated by the gap and are not corrected together
+            DateTime start = new DateTime(2026, 3, 1, 10, 0, 0);
+            DBHelper.TelemetryPowerChainBuilder builder = new DBHelper.TelemetryPowerChainBuilder();
+
+            List<DBHelper.TelemetryPowerRange> ranges = new List<DBHelper.TelemetryPowerRange>();
+            for (int i = 0; i < 6; i++)
+                ranges.AddRange(builder.Add(start.AddSeconds(i), i % 2 == 0));
+            Assert.AreEqual(0, ranges.Count); // the chain is not closed yet
+
+            // nothing written between 5 and 25 seconds: a new chain, the first one is corrected now
+            for (int i = 0; i < 6; i++)
+                ranges.AddRange(builder.Add(start.AddSeconds(25 + i), i % 2 == 0));
+            Assert.AreEqual(1, ranges.Count);
+            Assert.AreEqual(1, builder.CorrectedChains);
+
+            ranges.AddRange(builder.Finish());
+            Assert.AreEqual(2, builder.Chains);
+            Assert.AreEqual(2, ranges.Count);
+
+            // a chain which is split by a month boundary of the migration is corrected once
+            builder = new DBHelper.TelemetryPowerChainBuilder();
+            ranges = new List<DBHelper.TelemetryPowerRange>();
+            for (int i = 0; i < 5; i++)
+                ranges.AddRange(builder.Add(start.AddSeconds(i), i % 2 == 0));
+            Assert.AreEqual(0, ranges.Count); // not finished, the next time slice continues the chain
+
+            for (int i = 0; i < 5; i++)
+                ranges.AddRange(builder.Add(start.AddSeconds(200 + i * 2), i % 2 == 0));
+            Assert.AreEqual(1, ranges.Count); // the previous chain was closed by the gap
+
+            ranges.AddRange(builder.Finish());
+            Assert.AreEqual(2, builder.Chains);
+            Assert.AreEqual(2, ranges.Count);
+        }
+
+        [TestMethod]
+        public void PrintKW_ReturnsKilowatt()
+        {
+            // issue #1790: InsertPosAsync expects kW and converts it to PS, the telemetry
+            // path must not convert it and must not apply an efficiency factor
+            Car c = new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "5YJ3E7EA3LF700000", "", null, false);
+            var telemetry = new TelemetryParser(c);
+            telemetry.databaseCalls = false;
+
+            telemetry.lastPackVoltage = 350.6;
+            telemetry.lastPackCurrent = -426.5; // discharging
+
+            decimal? power = telemetry.PrintKW();
+            Assert.IsNotNull(power);
+            Assert.AreEqual(149.5m, Math.Round(power.Value, 1)); // 350.6 V * 426.5 A = 149.5 kW
+
+            telemetry.lastPackCurrent = 100.0; // regenerating
+
+            power = telemetry.PrintKW();
+            Assert.IsNotNull(power);
+            Assert.AreEqual(-35.1m, Math.Round(power.Value, 1));
+
+            // a single wrong PackCurrent sample must not end up in the DB
+            telemetry.lastPackCurrent = 100000.0;
+            Assert.IsNull(telemetry.PrintKW());
+        }
+
+        [TestMethod]
         public void ACCharging1()
         {
             Car c = new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "5YJ3E7EA3LF700000", "", null, false);
