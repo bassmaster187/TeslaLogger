@@ -816,6 +816,10 @@ ORDER BY
                 if (!IndexExists("ix_drivestate_carend", "drivestate"))
                 {
                     Logfile.Log("Delete Duplicate Trips: skipped, index ix_drivestate_carend is missing");
+                    // without a log level: LogLevel.Info events are dropped by the Exceptionless server
+                    ExceptionlessClient.Default.CreateLog("DuplicateTrips",
+                        "Delete Duplicate Trips: skipped, index ix_drivestate_carend is missing")
+                        .SetProperty("skipped", 1).FirstCarUserID().Submit();
                     return;
                 }
 
@@ -842,6 +846,15 @@ WHERE
                 sw.Stop();
 
                 Logfile.Log($"Deleted Duplicate Trips: {cnt} Time: {sw.ElapsedMilliseconds}ms");
+
+                // once per installation and day in the central Exceptionless: how many duplicates are still
+                // found and how long does the cleanup take? Without these numbers it cannot be decided
+                // whether the cleanup can be removed. Again without a log level, see above.
+                ExceptionlessClient.Default.CreateLog("DuplicateTrips",
+                    $"Deleted Duplicate Trips: {cnt} Time: {sw.ElapsedMilliseconds}ms")
+                    .SetProperty("deleted", cnt)
+                    .SetProperty("duration_ms", sw.ElapsedMilliseconds)
+                    .FirstCarUserID().Submit();
             }
             catch (Exception ex)
             {
