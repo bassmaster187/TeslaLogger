@@ -445,5 +445,150 @@ namespace UnitTestsTeslalogger
             Assert.IsTrue(parameters.Contains("'index.php'"), "the button must switch to index.php afterwards: " + parameters);
             Assert.IsTrue(parameters.Contains(", false,"), "the page must not reload itself: " + parameters);
         }
+
+        // ------------------------------------------------------------------------
+        // request parameters inside inline <script>: the chargingcost.php page that
+        // rendered invalid JavaScript and stopped working completely
+        // ------------------------------------------------------------------------
+
+        [TestMethod]
+        public void AdminPages_DoNotEchoRequestParametersUnprotectedIntoInlineJavaScript()
+        {
+            // chargingcost.php was opened through a Grafana link whose HostId column was
+            // empty (chargingcost.php?id=). PHP rendered '"id" : ,' and the browser
+            // answered "Uncaught SyntaxError: Unexpected token ','" at line 133 of the
+            // page. That drops the whole <script> block, so not a single function was
+            // defined: no costs, no sum, and SPEICHERN did nothing at all.
+            // isset() is not enough, an empty query value is set, so a value that goes
+            // into JavaScript has to be cast to a number.
+            List<string> offenders = new List<string>();
+
+            foreach (string file in Directory.GetFiles(AdminDir, "*.php"))
+            {
+                string name = Path.GetFileName(file);
+                string php = ReadAllText(file);
+
+                foreach (Match script in Regex.Matches(php, @"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>",
+                    RegexOptions.Singleline | RegexOptions.IgnoreCase))
+                {
+                    foreach (Match tag in Regex.Matches(script.Groups[1].Value, @"<\?(?:php|=)(.*?)\?>",
+                        RegexOptions.Singleline | RegexOptions.IgnoreCase))
+                    {
+                        string code = tag.Groups[1].Value;
+
+                        if (!Regex.IsMatch(code, @"\$_(REQUEST|GET|POST)\b"))
+                            continue;
+                        if (!Regex.IsMatch(code, @"\b(echo|print)\b"))
+                            continue;   // only compared in PHP, never sent to the browser
+                        if (Regex.IsMatch(code, @"(intval|settype|json_encode|addslashes|htmlspecialchars)\s*\(\s*\$_(REQUEST|GET|POST)"))
+                            continue;
+
+                        offenders.Add(name);
+                    }
+                }
+            }
+
+            Assert.AreEqual(0, offenders.Count,
+                "request parameter echoed into inline JavaScript: " + string.Join(", ", offenders.Distinct()));
+        }
+
+        [TestMethod]
+        public void ChargingCostPage_KeepsTheIdANumber_EvenWhenTheLinkHasNoId()
+        {
+            string php = ReadAllText(Path.Combine(AdminDir, "chargingcost.php"));
+
+            Assert.IsTrue(Regex.IsMatch(php, @"\$id\s*=\s*GetRequestInt\(\s*""id""\s*,\s*0\s*\)"),
+                "the id must be read as a number, otherwise chargingcost.php?id= breaks the page");
+
+            // the id lands in the object literal of save(); '"id" : ,' is what made the
+            // whole page dead, so it has to come from the sanitized variable
+            Assert.IsTrue(Regex.IsMatch(php, @"""id""\s*:\s*<\?php\s+echo\s+\$id\s*;"),
+                "the id in the save() object literal must come from the sanitized $id");
+            Assert.IsFalse(Regex.IsMatch(php, @"""id""\s*:\s*<\?php(?:(?!\?>).)*\$_REQUEST"),
+                "the id in the save() object literal must not come from $_REQUEST directly");
+        }
+
+        [TestMethod]
+        public void ChargingCostPage_DoesNotFeedAnErrorAnswerIntoJsonParse()
+        {
+            // /getchargingstate answers with the plain text "not found!" for an unknown id
+            // (WebServer.Admin_Getchargingstate). That is no JSON, so JSON.parse threw and
+            // the page died before its error message could be shown.
+            string php = ReadAllText(Path.Combine(AdminDir, "chargingcost.php"));
+
+            int jsonParse = php.IndexOf("JSON.parse(", StringComparison.Ordinal);
+            Assert.IsTrue(jsonParse >= 0, "the page must read the charging state with JSON.parse");
+
+            int jsonDecode = php.IndexOf("json_decode($output)", StringComparison.Ordinal);
+            Assert.IsTrue(jsonDecode >= 0, "the answer of /getchargingstate must be checked before it is parsed");
+            Assert.IsTrue(jsonDecode < jsonParse, "the answer must be checked before JSON.parse uses it");
+
+            int jsonGuard = php.IndexOf("typeof json === \"undefined\"", StringComparison.Ordinal);
+            int firstUse = php.IndexOf("json[0]", StringComparison.Ordinal);
+            Assert.IsTrue(jsonGuard >= 0, "the page must handle a charging state that was not found");
+            Assert.IsTrue(jsonGuard < firstUse, "json[0] must not be read before the not-found case is handled");
+
+            int save = php.IndexOf("function save(", StringComparison.Ordinal);
+            Assert.IsTrue(save >= 0, "save() is missing");
+            Assert.IsTrue(php.Substring(save).Contains("typeof json === \"undefined\""),
+                "save() must not post costs for a charging state that was never loaded");
+        }
+
+        [TestMethod]
+        public void AdminPages_UseTheDefaultCar_WhenTheCarIdIsMissingOrEmpty()
+        {
+            // menu.php links these pages with the carid from the session. When that was
+            // empty, PHP rendered "var carid=;" and the browser dropped the whole
+            // <script> block with "Unexpected token ';'". An empty carid does not mean
+            // "no car" here: it means the default car, like settings.json defaultcarid
+            // (GetDefaultCarId) and the WebServer endpoints that start at carid 1.
+            string tools = ReadAllText(Path.Combine(AdminDir, "tools.php"));
+
+            Assert.IsTrue(Regex.IsMatch(tools, @"function\s+GetRequestInt\s*\(\s*\$name\s*,\s*\$default\s*\)[\s\S]{0,250}intval\s*\(\s*\$_REQUEST"),
+                "tools.php needs GetRequestInt() so that an empty parameter cannot become an empty JavaScript token");
+            Assert.IsTrue(Regex.IsMatch(tools, @"function\s+GetRequestCarId\s*\(\s*\)[\s\S]{0,250}GetDefaultCarId\s*\(\s*\)"),
+                "tools.php needs GetRequestCarId() falling back to GetDefaultCarId()");
+
+            foreach (string page in new string[] { "journeys.php", "wallbox.php", "ovms.php", "password_info.php" })
+            {
+                string php = ReadAllText(Path.Combine(AdminDir, page));
+                Assert.IsTrue(Regex.IsMatch(php, @"\$\w+\s*=\s*GetRequest(CarId|Int)\s*\("),
+                    page + " must read the car id through the helpers of tools.php");
+            }
+
+            // the credential editors are different: there id -1 means "add a new car"
+            // (password.php?id=-1), so an empty id must never become a real car id,
+            // otherwise an empty save would overwrite the credentials of car 1.
+            foreach (string page in new string[] { "password.php", "lucidpassword.php" })
+            {
+                string php = ReadAllText(Path.Combine(AdminDir, page));
+                Assert.IsTrue(Regex.IsMatch(php, @"GetRequestInt\(\s*""id""\s*,\s*-1\s*\)"),
+                    page + ": an empty id must stay -1 (new car), it must not fall back to a real car");
+            }
+
+            // menu.php writes those links, it must not produce an empty carid itself
+            string menu = ReadAllText(Path.Combine(AdminDir, "menu.php"));
+            Assert.IsTrue(Regex.IsMatch(menu, @"\$current_carid\s*=\s*isset\(\s*\$_SESSION\[""carid""\]\s*\)\s*\?\s*intval\s*\("),
+                "menu.php has to cast the session carid, an empty value links ?carid=");
+            Assert.IsTrue(Regex.IsMatch(menu, @"current_carid\s*<\s*1[\s\S]{0,120}GetDefaultCarId\s*\(\s*\)"),
+                "menu.php has to link the default car when the session has no carid");
+        }
+
+        [TestMethod]
+        public void AdminPages_BuildJavaScriptStringsOfRequestParametersWithJsonEncode()
+        {
+            // password.php wrote the vin straight into text("..."): one value with a
+            // quote cut the JavaScript of the page in half, the same class of failure as
+            // the empty id. json_encode always returns a valid JavaScript literal.
+            string tools = ReadAllText(Path.Combine(AdminDir, "tools.php"));
+            Assert.IsTrue(Regex.IsMatch(tools, @"function\s+GetRequestJsString\s*\(\s*\$name[\s\S]{0,250}json_encode"),
+                "tools.php needs GetRequestJsString() to build JavaScript literals out of parameters");
+
+            string passwordPage = ReadAllText(Path.Combine(AdminDir, "password.php"));
+            Assert.IsTrue(passwordPage.Contains("GetRequestJsString(\"vin\")"),
+                "password.php has to read the vin as a JavaScript literal");
+            Assert.IsFalse(passwordPage.Contains("<?php echo $_REQUEST"),
+                "password.php must not echo request parameters into the page");
+        }
     }
 }

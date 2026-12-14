@@ -16,16 +16,10 @@ global $fleetapiinfo;
 global $car_inactive;
 
 $carNeedSubscription = false;
-$carid = GetDefaultCarId();
-if (isset($_REQUEST["carid"]))
-{
-	$_SESSION["carid"] = intval($_REQUEST["carid"]);
-	$carid = intval($_REQUEST["carid"]);
-}
-else
-{
-	$_SESSION["carid"] = $carid;
-}
+// carid fehlend, leer oder 0: das Standardfahrzeug. Ein 0 im Session verlinkt ueber
+// das Menu index.php?carid=0 und alle Zielseiten stehen ohne Fahrzeug da.
+$carid = GetRequestCarId();
+$_SESSION["carid"] = $carid;
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo $json_data["Language"]; ?>">

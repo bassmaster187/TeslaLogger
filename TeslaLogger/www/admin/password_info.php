@@ -18,10 +18,13 @@ require_once("tools.php");
 
 	<script>
 	<?php
-	if (isset($_REQUEST["id"]))
-        echo("var dbid=".$_REQUEST["id"].";\n");
-    else
-        echo("var dbid=-1;\n");
+	// "id" ist hier die Fahrzeug-Id (die Seite verlinkt index.php?carid=). Fehlend oder
+	// leer nimmt das Standardfahrzeug, ein leeres Token im JavaScript waere ein
+	// SyntaxError und wuerde die Seite deaktivieren.
+	$dbid = GetRequestInt("id", 0);
+	if ($dbid < 1)
+		$dbid = GetDefaultCarId();
+	echo("var dbid=".$dbid.";\n");
 	?>
 	$(document).ready(function(){
         setTimeout(updateInfo, 1000);

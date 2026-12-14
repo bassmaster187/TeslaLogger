@@ -23,8 +23,11 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 
 	<script>
 	<?php
-	if (isset($_REQUEST["id"]))
-		echo("var dbid=".$_REQUEST["id"].";\n");
+	// wie password.php: "id" ist die Fahrzeug-Id, -1 steht fuer "neu anlegen"
+	// (Button lucidpassword.php?id=-1). Fehlend oder leer darf nicht das
+	// Standardfahrzeug werden, sonst landet ein Leeren Speichern beim echten Auto.
+	$dbid = GetRequestInt("id", -1);
+	echo("var dbid=".$dbid.";\n");
 	?>
 	$(document).ready(function(){
 		$('input[type="checkbox"]').on('click keyup keypress keydown', function (event) {
@@ -116,7 +119,9 @@ menu("Credentials");
 </div>
 
 <?php
-if (isset($_REQUEST["id"]))
+// wie bisher, nur ohne PHP-Warnung, wenn der Parameter ganz fehlt
+$requested_id = isset($_REQUEST["id"]) ? $_REQUEST["id"] : null;
+if ($requested_id !== null)
 {
 ?>
 <div class="tl-card">
@@ -144,7 +149,7 @@ if (isset($_REQUEST["id"]))
 			<span id="vinlabel"></span>
 		</div>
 		<div class="tl-form-actions">
-			<?php if (isset($_REQUEST["id"]) && $_REQUEST["id"] != -1) { ?>
+			<?php if ($requested_id !== null && $requested_id != -1) { ?>
 			<button id="deletebutton" onclick="deleteCar();" class="redbutton" style="margin-right:auto"><?php t("Delete"); ?></button>
 			<?php } ?>
 			<button id="btnGetCars" onclick="save();"><?php t("Get Cars"); ?></button>

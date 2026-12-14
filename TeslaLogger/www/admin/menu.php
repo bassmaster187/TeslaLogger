@@ -33,7 +33,11 @@ function menu($title, $prefix = "")
 	global $car_inactive;
 	global $vehicle_location;
 
-    $current_carid = isset($_SESSION["carid"]) ? $_SESSION["carid"] : GetDefaultCarId();
+    // fehlende, leere oder 0 im Session nimmt das Standardfahrzeug: sonst verlinkt das
+    // Menu journeys.php?carid= und die Zielseite hat ein leeres Token im JavaScript
+    $current_carid = isset($_SESSION["carid"]) ? intval($_SESSION["carid"]) : 0;
+    if ($current_carid < 1)
+        $current_carid = GetDefaultCarId();
 
 	GetFileFromTeslaloggerAndWriteToTMP("dashboardlinks.txt");
     $alldashboards = file_get_contents("/tmp/dashboardlinks.txt");

@@ -23,8 +23,12 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 
 	<script>
 	<?php
-	if (isset($_REQUEST["id"]))
-		echo("var dbid=".$_REQUEST["id"].";\n");
+	// "id" ist die Fahrzeug-Id, -1 steht fuer "neu anlegen" (Button password.php?id=-1).
+	// Fehlend oder leer darf hier NICHT das Standardfahrzeug genommen werden, sonst
+	// ueberschreibt ein Speichern die Zugangsdaten des echten Fahrzeugs.
+	$dbid = GetRequestInt("id", -1);
+	$request_vin = GetRequestJsString("vin");
+	echo("var dbid=".$dbid.";\n");
 	?>
 	$(document).ready(function(){
 		$('input[type="checkbox"]').on('click keyup keypress keydown', function (event) {
@@ -41,7 +45,7 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 		if (dbid > 0)
 		{
 			$("#carid").hide();
-			$("#vinlabel").text("<?php echo $_REQUEST["vin"] ?>");
+			$("#vinlabel").text(<?php echo $request_vin; ?>);
 		}
 	});
 
@@ -147,7 +151,7 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 	{
 		var d = {
 					id: dbid,
-					carid: "<?php echo $_REQUEST["vin"] ?>",
+					carid: <?php echo $request_vin; ?>,
 					freesuc: $("#freesuc").is(':checked'),
 					access_token: $("#access_token").val(),
 					refresh_token: $("#refresh_token").val(),
@@ -287,14 +291,17 @@ menu("Credentials");
 		$jcars = json_decode($allcars);
 	}
 
-if (isset($_REQUEST["id"]))
+// wie bisher, nur ohne PHP-Warnung, wenn der Parameter ganz fehlt
+$requested_id = isset($_REQUEST["id"]) ? $_REQUEST["id"] : null;
+
+if ($requested_id !== null)
 {
 	$email = "";
 	$tesla_carid = "0";
 	$disablecarid = "";
 	$freesuc = "";
 	foreach ($jcars as $k => $v) {
-		if ($v->{"id"} == $_REQUEST["id"])
+		if ($v->{"id"} == $requested_id)
 		{
 			$email = $v->{"tesla_name"};
 			$tesla_carid = $v->{"tesla_carid"};
@@ -373,7 +380,7 @@ echo $TeslaFleetURL;
 		</div>
 	</div>
 
-	<?php if ($_REQUEST["id"] == -1) { ?>
+	<?php if ($requested_id == -1) { ?>
 	<div class="tl-card" id="cardcredentials" style="display:none">
 	<?php } else { ?>
 	<div class="tl-card">
@@ -395,7 +402,7 @@ echo $TeslaFleetURL;
 				<label class="tl-switch"><input type="checkbox" id="freesuc" value="1" <?= $freesuc ?>><span class="tl-switch-track"></span></label>
 			</div>
 			<div class="tl-form-actions">
-				<?php if ($_REQUEST["id"] != -1) { ?>
+				<?php if ($requested_id != -1) { ?>
 				<button id="deletebutton" onclick="deleteCar();" class="redbutton" style="margin-right:auto"><?php t("Delete"); ?></button>
 				<?php } ?>
 				<button id="btnSave" style="visibility:collapse" onclick="save();"><?php t("Save"); ?></button>

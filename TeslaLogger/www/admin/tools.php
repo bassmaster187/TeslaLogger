@@ -269,4 +269,39 @@ function GetDefaultCarId()
     return 1;
 }
 
+// Die Seiten fuellen aus diesen Parametern ihr Inline-JavaScript. Ein leerer Wert
+// (wallbox.php?carid=) darf nicht als leeres Token im JavaScript stehen: der Browser
+// verwirft das komplette <script>-Statement, dann ist die Seite tot, ohne dass der
+// User etwas davon mitbekommt.
+function GetRequestInt($name, $default)
+{
+    if (!isset($_REQUEST[$name]) || trim($_REQUEST[$name]) === "")
+        return $default;
+
+    return intval($_REQUEST[$name]);
+}
+
+// Fahrzeug-Id aus der URL: fehlend, leer oder 0 heisst "das Standardfahrzeug", genau wie
+// menu.php verlinkt und WebServer.GetStaticMap() mit carid vorbelegt.
+function GetRequestCarId()
+{
+    $carid = GetRequestInt("carid", 0);
+
+    if ($carid < 1)
+        return GetDefaultCarId();
+
+    return $carid;
+}
+
+// Wert direkt fuer JavaScript: json_encode liefert ein gueltiges JS-Stringliteral,
+// auch wenn der Parameter Anfuehrungszeichen oder Zeilenumbrueche enthaelt. Ohne das
+// zerschneidet ein VIN mit Anfuehrungszeichen das JavaScript der Seite.
+function GetRequestJsString($name, $default = "")
+{
+    if (!isset($_REQUEST[$name]) || $_REQUEST[$name] === "")
+        return json_encode($default);
+
+    return json_encode(strval($_REQUEST[$name]));
+}
+
 ?>
