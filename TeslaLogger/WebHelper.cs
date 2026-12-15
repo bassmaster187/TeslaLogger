@@ -101,7 +101,6 @@ namespace TeslaLogger
         internal static HttpClient httpClientABRP; // defaults to null;
         internal HttpClient httpClientSuCBingo; // defaults to null;
         private HttpClient httpClientTeslaAPI; // defaults to null;
-        private HttpClient httpClientTeslaChargingSites; // defaults to null;
         private HttpClient httpClientGetChargingHistoryV2; // defaults to null;
         private HttpClient httpClientTasker; // defaults to null;
         private static readonly SemaphoreSlim httpClientLock = new SemaphoreSlim(1, 1);
@@ -131,7 +130,6 @@ namespace TeslaLogger
                 httpClientABRP.Dispose();
                 httpClientSuCBingo.Dispose();
                 httpClientTeslaAPI.Dispose();
-                httpClientTeslaChargingSites.Dispose();
                 httpClientGetChargingHistoryV2.Dispose();
                 httpClientTasker?.Dispose();
             }
@@ -1271,30 +1269,10 @@ namespace TeslaLogger
             }
         }
 
-        HttpClient GethttpclientTeslaNearbyChargingSites()
-        {
-            httpClientLock.Wait();
-            try
-            {
-                if (httpClientTeslaChargingSites == null)
-                {
-                    httpClientTeslaChargingSites = new HttpClient();
-                    {
-                        // https://github.com/ev-map/EVMap/blob/master/app/src/main/java/net/vonforst/evmap/api/availability/TeslaAvailabilityDetector.kt#L444
-                        httpClientTeslaChargingSites.DefaultRequestHeaders.Add("x-tesla-user-agent", "TeslaApp/4.19.5-1667/3a5d531cc3/android/27");
-                        httpClientTeslaChargingSites.DefaultRequestHeaders.Add("User-Agent", "okhttp/4.9.2");
-                        httpClientTeslaChargingSites.DefaultRequestHeaders.Add("Authorization", "Bearer " + Tesla_token);
-                        httpClientTeslaChargingSites.DefaultRequestHeaders.Add("Accept", "*/*");
-                        httpClientTeslaChargingSites.Timeout = TimeSpan.FromSeconds(11);
-                    }
-                }
-                return httpClientTeslaChargingSites;
-            }
-            finally
-            {
-                httpClientLock.Release();
-            }
-        }
+        // nearby charging sites is requested with GetCommand("nearby_charging_sites") since afefb958,
+        // see GetNearbyChargingSitesOwnerAPI(). A own http client is not needed - and it must not cache the
+        // token in DefaultRequestHeaders, because the token is refreshed while the client lives. Set the
+        // Authorization header per request instead, like GetChargingHistoryV2() does.
 
         HttpClient GethttpclientgetChargingHistoryV2()
         {

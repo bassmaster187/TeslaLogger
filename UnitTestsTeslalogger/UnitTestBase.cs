@@ -1997,6 +1997,13 @@ namespace UnitTestsTeslalogger
             Assert.IsTrue(claim >= 0, "CheckRefreshToken() must give the refresh to only one thread, two refreshes invalidate the rotated refresh_token");
             Assert.IsTrue(checkRefreshToken.IndexOf("UpdateTeslaTokenFromRefreshToken()") > claim,
                 "CheckRefreshToken() must not call UpdateTeslaTokenFromRefreshToken() inside a lock");
+
+            // a http client lives longer than the token: no member client may cache the token in
+            // DefaultRequestHeaders, it is out of date with every refresh
+            Assert.IsFalse(source.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                    .Any(line => !line.TrimStart().StartsWith("//")
+                        && line.Contains("httpClient") && line.Contains(".DefaultRequestHeaders.Add(\"Authorization\"")),
+                "the Authorization header of a long lived http client must be set per request, not as default header");
         }
 
         private static string GetMethodSource(string source, string signature)
