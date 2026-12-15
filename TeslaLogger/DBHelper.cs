@@ -3348,6 +3348,17 @@ WHERE
         {
             try
             {
+                // Start from empty trip data so stale values (e.g. from a short/ghost trip)
+                // never survive when a column is NULL or no valid trip exists.
+                car.CurrentJSON.current_trip_start = DateTime.MinValue;
+                car.CurrentJSON.current_trip_end = DateTime.MinValue;
+                car.CurrentJSON.current_trip_km_start = 0;
+                car.CurrentJSON.current_trip_km_end = 0;
+                car.CurrentJSON.current_trip_max_speed = 0;
+                car.CurrentJSON.current_trip_max_power = 0;
+                car.CurrentJSON.current_trip_start_range = 0;
+                car.CurrentJSON.current_trip_end_range = 0;
+
                 using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
                 {
                     con.Open();
@@ -3753,6 +3764,14 @@ WHERE
             car.CurrentJSON.current_driving = false;
             car.CurrentJSON.current_speed = 0;
             car.CurrentJSON.current_power = 0;
+
+            if (rowsUpdated > 0)
+            {
+                // Reload the last valid trip from the trip view. Very short/ghost trips
+                // (<= 0.1 km) are filtered out there and would otherwise stay in CurrentJSON
+                // and show up as an empty "last trip" on the admin dashboard.
+                GetLastTrip();
+            }
 
             _ = Task.Factory.StartNew(() =>
             {
