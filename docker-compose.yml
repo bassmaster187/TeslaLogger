@@ -71,6 +71,10 @@ services:
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=teslalogger
       - TZ=${TZ:-Europe/Berlin}
+      # grafana/grafana#132528: the background preinstaller unloads the bundled MySQL plugin
+      # before updating it from the plugin catalog; if the download fails (blocked/intercepted
+      # network), the plugin is gone and the teslalogger datasource breaks ("Datasource not found").
+      - GF_PLUGINS_PREINSTALL_AUTO_UPDATE=false
     ports:
       - ${GRAFANA_PORT:-3000}:3000
     depends_on:
