@@ -2013,8 +2013,8 @@ namespace UnitTestsTeslalogger
                 else if (source[i] == '}' && --depth == 0)
                 {
                     // comments explain the issue, they must not be counted as code
-                    string[] lines = source.Substring(start, i - start + 1).Split(new[] { "\r\n" }, StringSplitOptions.None);
-                    return string.Join("\r\n", lines.Where(line => !line.TrimStart().StartsWith("//")));
+                    string[] lines = source.Substring(start, i - start + 1).Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+                    return string.Join("\n", lines.Where(line => !line.TrimStart().StartsWith("//")));
                 }
             }
 

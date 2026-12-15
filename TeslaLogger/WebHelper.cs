@@ -603,6 +603,9 @@ namespace TeslaLogger
             {
                 try
                 {
+                    if (ct.IsCancellationRequested)
+                        return;
+
                     await IsOnlineAsync(true); // get new Tesla_Streamingtoken
 
                     if (ct.IsCancellationRequested)
@@ -1231,9 +1234,9 @@ namespace TeslaLogger
         {
             // https://github.com/bassmaster187/TeslaLogger/issues/1792
             // The token refresh must not run inside a lock: UpdateTeslaTokenFromRefreshToken() does blocking
-            // network calls and SetNewAccessToken() waits for IsOnlineAsync(), which continues on another
-            // thread and does api calls for this car again. Refreshing while holding the lock deadlocked the
-            // two threads and the car was not logged until a restart.
+            // network calls, and it used to call SetNewAccessToken(), which blocked on IsOnlineAsync(); that
+            // continued on another thread and did api calls for this car again. Refreshing while holding the
+            // lock deadlocked the two threads and the car was not logged until a restart.
             // CheckRefreshToken() also moves nextTeslaTokenFromRefreshToken forward first, so a failed refresh
             // is not retried on every single api call.
             if (nextTeslaTokenFromRefreshToken < DateTime.UtcNow)
