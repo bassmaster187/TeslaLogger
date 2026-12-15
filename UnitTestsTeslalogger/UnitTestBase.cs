@@ -1952,6 +1952,76 @@ namespace UnitTestsTeslalogger
             Assert.IsFalse(vehicle_location);
             Assert.IsTrue(offline_access);
         }
+        // https://github.com/bassmaster187/TeslaLogger/issues/1792
+        // The token refresh used to run inside the lock of GetHttpClientTeslaAPI() and SetNewAccessToken()
+        // waited for IsOnlineAsync().Result. IsOnlineAsync() continues on another thread and calls back into
+        // GetHttpClientTeslaAPI(), so both threads waited for each other and the car was not logged any more
+        // until a restart. The test keeps the two calls from slipping back in.
+        [TestMethod]
+        public void TokenRefreshDoesNotBlockTheTeslaApiOfTheCar()
+        {
+            string dir = AppContext.BaseDirectory;
+            string source = null;
+            for (int i = 0; i < 6 && source == null; i++)
+            {
+                string candidate = System.IO.Path.Combine(dir, "TeslaLogger", "WebHelper.cs");
+                if (System.IO.File.Exists(candidate))
+                    source = System.IO.File.ReadAllText(candidate);
+                else
+                    dir = System.IO.Path.GetDirectoryName(dir);
+            }
+            Assert.IsNotNull(source, "WebHelper.cs not found");
+
+            string signature = "HttpClient GetHttpClientTeslaAPI()";
+            int pos = source.IndexOf(signature, StringComparison.Ordinal);
+            Assert.IsTrue(pos >= 0, signature + " not found");
+
+            string before = source.Substring(Math.Max(0, pos - 120), Math.Min(120, pos));
+            Assert.IsFalse(before.Contains("[MethodImpl(MethodImplOptions.Synchronized)]"),
+                "GetHttpClientTeslaAPI() must not lock the whole WebHelper instance, the token refresh would run inside that lock");
+
+            string getHttpClientTeslaAPI = GetMethodSource(source, signature);
+            Assert.IsFalse(getHttpClientTeslaAPI.Contains("UpdateTeslaTokenFromRefreshToken()"),
+                "GetHttpClientTeslaAPI() must not refresh the token itself, CheckRefreshToken() also moves nextTeslaTokenFromRefreshToken forward");
+            Assert.IsTrue(getHttpClientTeslaAPI.Contains("CheckRefreshToken()"),
+                "GetHttpClientTeslaAPI() must keep refreshing the token through CheckRefreshToken()");
+
+            string setNewAccessToken = GetMethodSource(source, "void SetNewAccessToken(string access_token)");
+            Assert.IsFalse(setNewAccessToken.Contains(".Result"),
+                "SetNewAccessToken() must not wait for IsOnlineAsync(), that blocks the thread which holds the api lock of the car");
+
+            string checkRefreshToken = GetMethodSource(source, "internal virtual void CheckRefreshToken()");
+            Assert.IsTrue(checkRefreshToken.IndexOf("AddMinutes(5)") < checkRefreshToken.IndexOf("UpdateTeslaTokenFromRefreshToken()"),
+                "CheckRefreshToken() must move nextTeslaTokenFromRefreshToken forward before refreshing, otherwise every api call retries it");
+            int claim = checkRefreshToken.IndexOf("lock (");
+            Assert.IsTrue(claim >= 0, "CheckRefreshToken() must give the refresh to only one thread, two refreshes invalidate the rotated refresh_token");
+            Assert.IsTrue(checkRefreshToken.IndexOf("UpdateTeslaTokenFromRefreshToken()") > claim,
+                "CheckRefreshToken() must not call UpdateTeslaTokenFromRefreshToken() inside a lock");
+        }
+
+        private static string GetMethodSource(string source, string signature)
+        {
+            int start = source.IndexOf(signature, StringComparison.Ordinal);
+            Assert.IsTrue(start >= 0, signature + " not found");
+
+            int open = source.IndexOf('{', start);
+            int depth = 0;
+            for (int i = open; i < source.Length; i++)
+            {
+                if (source[i] == '{')
+                    depth++;
+                else if (source[i] == '}' && --depth == 0)
+                {
+                    // comments explain the issue, they must not be counted as code
+                    string[] lines = source.Substring(start, i - start + 1).Split(new[] { "\r\n" }, StringSplitOptions.None);
+                    return string.Join("\r\n", lines.Where(line => !line.TrimStart().StartsWith("//")));
+                }
+            }
+
+            Assert.Fail("no closing brace found for " + signature);
+            return null;
+        }
+
         [TestMethod]
         public void TestJWT2()
         {

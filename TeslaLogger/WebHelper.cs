@@ -105,9 +105,14 @@ namespace TeslaLogger
         private HttpClient httpClientGetChargingHistoryV2; // defaults to null;
         private HttpClient httpClientTasker; // defaults to null;
         private static readonly SemaphoreSlim httpClientLock = new SemaphoreSlim(1, 1);
+        // only protects the creation of httpClientTeslaAPI - the token refresh must stay outside of it,
+        // see https://github.com/bassmaster187/TeslaLogger/issues/1792
+        private readonly object httpClientTeslaAPILock = new object();
 
         DateTime lastRefreshToken = DateTime.MinValue;
         internal DateTime nextTeslaTokenFromRefreshToken = DateTime.Now.AddHours(1);
+        // guards the "who refreshes the token now" decision in CheckRefreshToken(), see issue #1792
+        private readonly object refreshTokenClaimLock = new object();
 
         internal int commandCounter = 0;
         internal int commandCounterDrive = 0;
@@ -589,16 +594,27 @@ namespace TeslaLogger
             car.LoginRetryCounter = 0;
             car.DbHelper.UpdateTeslaToken();
 
-            try
+            // https://github.com/bassmaster187/TeslaLogger/issues/1792
+            // fire and forget: IsOnlineAsync() is continued on another thread and does api calls for this car.
+            // A blocking .Result here waits for that continuation and can deadlock both threads, so the car was
+            // not logged any more until a restart.
+            CancellationToken ct = car.cts.Token;
+            _ = Task.Run(async () =>
             {
-                _ = IsOnlineAsync(true).Result; // get new Tesla_Streamingtoken;
-                                           // restart streaming thread with new token
-                RestartStreamThreadWithTask();
-            }
-            catch (Exception ex)
-            {
-                car.Log("SetNewAccessToken: " + ex.ToString());
-            }
+                try
+                {
+                    await IsOnlineAsync(true); // get new Tesla_Streamingtoken
+
+                    if (ct.IsCancellationRequested)
+                        return;
+
+                    RestartStreamThreadWithTask(); // restart streaming thread with new token
+                }
+                catch (Exception ex)
+                {
+                    car.Log("SetNewAccessToken: " + ex.ToString());
+                }
+            });
         }
 
         virtual public string GetRegion()
@@ -1211,37 +1227,45 @@ namespace TeslaLogger
             return false;
         }
 
-        [MethodImpl(MethodImplOptions.Synchronized)]
         HttpClient GetHttpClientTeslaAPI()
         {
+            // https://github.com/bassmaster187/TeslaLogger/issues/1792
+            // The token refresh must not run inside a lock: UpdateTeslaTokenFromRefreshToken() does blocking
+            // network calls and SetNewAccessToken() waits for IsOnlineAsync(), which continues on another
+            // thread and does api calls for this car again. Refreshing while holding the lock deadlocked the
+            // two threads and the car was not logged until a restart.
+            // CheckRefreshToken() also moves nextTeslaTokenFromRefreshToken forward first, so a failed refresh
+            // is not retried on every single api call.
             if (nextTeslaTokenFromRefreshToken < DateTime.UtcNow)
-            {
                 Log($"#{car.CarInDB}: GetHttpClientTeslaAPI - Token expiring soon, refreshing proactively");
-                UpdateTeslaTokenFromRefreshToken();
-            }
 
-            if (httpClientTeslaAPI == null)
+            CheckRefreshToken();
+
+            lock (httpClientTeslaAPILock)
             {
-                if (String.IsNullOrEmpty(Tesla_token) || Tesla_token == "NULL")
+                if (httpClientTeslaAPI == null)
                 {
-                    car.Log("ERROR: Create HTTP Client with wrong Tesla Token!");
-                }
+                    if (String.IsNullOrEmpty(Tesla_token) || Tesla_token == "NULL")
+                    {
+                        car.Log("ERROR: Create HTTP Client with wrong Tesla Token!");
+                    }
 
-                httpClientTeslaAPI = new HttpClient(new HttpClientHandler()
-                {
-                    SslProtocols = SslProtocols.Tls13
-                });
-                {
-                    httpClientTeslaAPI.DefaultRequestHeaders.Add("x-tesla-user-agent", "TeslaApp/3.4.4-350/fad4a582e/android/8.1.0");
-                    httpClientTeslaAPI.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Linux; Android 8.1.0; Pixel XL Build/OPM4.171019.021.D1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/68.0.3440.91 Mobile Safari/537.36");
-                    // do not set auth headers in DefaultRequestHeaders
-                    // https://makolyte.com/csharp-how-to-make-concurrent-requests-with-httpclient/#Only_use_DefaultRequestHeaders_for_headers_that_dont_change
-                    // httpClientTeslaAPI.DefaultRequestHeaders.Add("Authorization", "Bearer " + Tesla_token);
-                    httpClientTeslaAPI.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    httpClientTeslaAPI.Timeout = TimeSpan.FromSeconds(11);
+                    httpClientTeslaAPI = new HttpClient(new HttpClientHandler()
+                    {
+                        SslProtocols = SslProtocols.Tls13
+                    });
+                    {
+                        httpClientTeslaAPI.DefaultRequestHeaders.Add("x-tesla-user-agent", "TeslaApp/3.4.4-350/fad4a582e/android/8.1.0");
+                        httpClientTeslaAPI.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Linux; Android 8.1.0; Pixel XL Build/OPM4.171019.021.D1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/68.0.3440.91 Mobile Safari/537.36");
+                        // do not set auth headers in DefaultRequestHeaders
+                        // https://makolyte.com/csharp-how-to-make-concurrent-requests-with-httpclient/#Only_use_DefaultRequestHeaders_for_headers_that_dont_change
+                        // httpClientTeslaAPI.DefaultRequestHeaders.Add("Authorization", "Bearer " + Tesla_token);
+                        httpClientTeslaAPI.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                        httpClientTeslaAPI.Timeout = TimeSpan.FromSeconds(11);
+                    }
                 }
+                return httpClientTeslaAPI;
             }
-            return httpClientTeslaAPI;
         }
 
         HttpClient GethttpclientTeslaNearbyChargingSites()
@@ -2028,11 +2052,23 @@ namespace TeslaLogger
 
         internal virtual void CheckRefreshToken()
         {
-            if (nextTeslaTokenFromRefreshToken < DateTime.UtcNow)
+            // the marker is moved on before refreshing and only one thread gets the job: two refreshes with
+            // the same refresh_token would invalidate the rotated token of the first one (login_required).
+            // The lock is held for the marker only - UpdateTeslaTokenFromRefreshToken() must run outside of it,
+            // see https://github.com/bassmaster187/TeslaLogger/issues/1792
+            bool refreshNow = false;
+
+            lock (refreshTokenClaimLock)
             {
-                nextTeslaTokenFromRefreshToken = DateTime.UtcNow.AddMinutes(5);
-                UpdateTeslaTokenFromRefreshToken();
+                if (nextTeslaTokenFromRefreshToken < DateTime.UtcNow)
+                {
+                    nextTeslaTokenFromRefreshToken = DateTime.UtcNow.AddMinutes(5);
+                    refreshNow = true;
+                }
             }
+
+            if (refreshNow)
+                UpdateTeslaTokenFromRefreshToken();
         }
 
         protected void CheckVehicleConfig()
