@@ -604,6 +604,12 @@ namespace TeslaLogger
             WaitForDB();
 
             UpdateTeslalogger.Start();
+
+            // before any car thread inserts positions: marks the first start of the fixed version.
+            // Must be called after UpdateTeslalogger.Start(), because KVS.CheckSchema() adds the
+            // kvs.longvalue column the timestamp is stored in (issue #1790)
+            DBHelper.SetTelemetryPowerMigrationFirstStart();
+
             _ = Task.Factory.StartNew(() =>
             {
                 UpdateTeslalogger.UpdateGrafana();
@@ -618,9 +624,6 @@ namespace TeslaLogger
                 {
                     Logfile.Log("DB Version: " + DBHelper.GetVersion());
                     Logfile.Log("Count Pos: " + DBHelper.CountPos()); // test the DBConnection
-
-                    // before any car thread inserts positions: marks the first start of this version
-                    DBHelper.SetTelemetryPowerMigrationFirstStart();
 
                     break;
                 }

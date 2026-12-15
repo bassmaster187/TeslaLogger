@@ -64,6 +64,38 @@ response: JSON
 
 Gives geofence.csv and geofence-private.csv info as JSON, eg to find out if a position is tagged with +home.
 
+### /convertdrive/_driveID_
+
+request: GET /convertdrive/_driveID_[?force=1]
+
+response: JSON
+
+Converts the power values of a drive (_driveID_ = drivestate.id) which were converted from kW to PS twice by versions 1.63.12.0 to 1.64.2.0 (issue #1790). The automatic migration can not detect datasets whose wrong value looks like an API value by chance, this endpoint converts all datasets of the drive unconditionally and recalculates the drive statistics. The drive is marked in the kvs table and a second call returns HTTP 409, `?force=1` converts it again (also allows a drive from before the bug).
+
+Only use it for a drive whose values were not converted by the automatic migration, a drive which was already converted correctly would be converted a second time.
+
+Example: /convertdrive/39756
+
+response:
+```json
+{
+  "drive_id": 39756,
+  "car_id": 10,
+  "start_date": "2026-06-04 22:41:32",
+  "end_date": "2026-06-04 23:56:34",
+  "rows": 2311,
+  "power_max_before": 98,
+  "power_max_after": 73,
+  "power_min_before": -57,
+  "power_min_after": -42,
+  "power_avg_before": 11.8713,
+  "power_avg_after": 8.7462,
+  "export": 0
+}
+```
+
+Errors return the HTTP status code 400, 404, 409 or 500 and `{"error":"..."}`.
+
 ## get car values
 
 ### /get/_CarID_/_name_

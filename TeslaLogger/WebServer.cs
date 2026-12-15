@@ -255,6 +255,10 @@ namespace TeslaLogger
                             UpdateDriveStatistics(response, url);
                             return;
 
+                        case "convertdrive/":
+                            ConvertDrive(request, response, url);
+                            return;
+
                         case "taillogfile/":
                             Taillogfile(response, url);
                             return;
@@ -572,6 +576,25 @@ namespace TeslaLogger
                     }
                 }
             }
+        }
+
+        private static void ConvertDrive(HttpListenerRequest request, HttpListenerResponse response, Uri url)
+        {
+            if (!int.TryParse(url.Segments[2], out int driveId) || driveId <= 0)
+            {
+                response.StatusCode = (int)HttpStatusCode.BadRequest;
+                WriteString(response, JsonConvert.SerializeObject(new { error = "invalid drive id" }), "application/json");
+                return;
+            }
+
+            string forceParam = request.QueryString["force"];
+            bool force = forceParam == "1" || string.Equals(forceParam, "true", StringComparison.OrdinalIgnoreCase);
+
+            Logfile.Log($"WebServer ConvertDrive. drive {driveId}, force {force}");
+
+            string json = DBHelper.ConvertTelemetryPowerDrive(driveId, force, out int statusCode);
+            response.StatusCode = statusCode;
+            WriteString(response, json, "application/json");
         }
 
         private void logger(HttpListenerRequest request, HttpListenerResponse response)
