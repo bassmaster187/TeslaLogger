@@ -1987,16 +1987,22 @@ namespace UnitTestsTeslalogger
                 "GetHttpClientTeslaAPI() must keep refreshing the token through CheckRefreshToken()");
 
             string setNewAccessToken = GetMethodSource(source, "void SetNewAccessToken(string access_token)");
-            Assert.IsFalse(setNewAccessToken.Contains(".Result"),
+            Assert.IsFalse(setNewAccessToken.Contains(".Result") || setNewAccessToken.Contains(".Wait()") || setNewAccessToken.Contains("GetAwaiter()"),
                 "SetNewAccessToken() must not wait for IsOnlineAsync(), that blocks the thread which holds the api lock of the car");
 
             string checkRefreshToken = GetMethodSource(source, "internal virtual void CheckRefreshToken()");
-            Assert.IsTrue(checkRefreshToken.IndexOf("AddMinutes(5)") < checkRefreshToken.IndexOf("UpdateTeslaTokenFromRefreshToken()"),
-                "CheckRefreshToken() must move nextTeslaTokenFromRefreshToken forward before refreshing, otherwise every api call retries it");
-            int claim = checkRefreshToken.IndexOf("lock (");
+            int marker = FindAssignment(checkRefreshToken, "nextTeslaTokenFromRefreshToken");
+            int claim = checkRefreshToken.IndexOf("lock (", StringComparison.Ordinal);
+            int refresh = checkRefreshToken.IndexOf("UpdateTeslaTokenFromRefreshToken()", StringComparison.Ordinal);
+            Assert.IsTrue(marker >= 0, "CheckRefreshToken() must move nextTeslaTokenFromRefreshToken forward, otherwise every api call retries the refresh");
             Assert.IsTrue(claim >= 0, "CheckRefreshToken() must give the refresh to only one thread, two refreshes invalidate the rotated refresh_token");
-            Assert.IsTrue(checkRefreshToken.IndexOf("UpdateTeslaTokenFromRefreshToken()") > claim,
-                "CheckRefreshToken() must not call UpdateTeslaTokenFromRefreshToken() inside a lock");
+            Assert.IsTrue(refresh >= 0, "CheckRefreshToken() must refresh the token, GetHttpClientTeslaAPI() relies on it");
+
+            int claimEnd = FindBlockEnd(checkRefreshToken, claim);
+            Assert.IsTrue(marker > claim && marker < claimEnd,
+                "CheckRefreshToken() must move nextTeslaTokenFromRefreshToken forward inside the lock, otherwise two threads claim the refresh at the same time");
+            Assert.IsTrue(refresh < claim || refresh > claimEnd,
+                "CheckRefreshToken() must not call UpdateTeslaTokenFromRefreshToken() inside the lock, no api call of the car may wait for the network call");
 
             // a http client lives longer than the token: no member client may cache the token in
             // DefaultRequestHeaders, it is out of date with every refresh
@@ -2011,22 +2017,45 @@ namespace UnitTestsTeslalogger
             int start = source.IndexOf(signature, StringComparison.Ordinal);
             Assert.IsTrue(start >= 0, signature + " not found");
 
-            int open = source.IndexOf('{', start);
+            string body = source.Substring(start, FindBlockEnd(source, start) - start + 1);
+
+            // comments explain the issue, they must not be counted as code
+            string[] lines = body.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+            return string.Join("\n", lines.Where(line => !line.TrimStart().StartsWith("//")));
+        }
+
+        // closing brace of the block that starts after 'from', so calls can be checked for being inside or outside
+        private static int FindBlockEnd(string code, int from)
+        {
+            int open = code.IndexOf('{', from);
+            Assert.IsTrue(open >= 0, "no block found after position " + from);
+
             int depth = 0;
-            for (int i = open; i < source.Length; i++)
+            for (int i = open; i < code.Length; i++)
             {
-                if (source[i] == '{')
+                if (code[i] == '{')
                     depth++;
-                else if (source[i] == '}' && --depth == 0)
-                {
-                    // comments explain the issue, they must not be counted as code
-                    string[] lines = source.Substring(start, i - start + 1).Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
-                    return string.Join("\n", lines.Where(line => !line.TrimStart().StartsWith("//")));
-                }
+                else if (code[i] == '}' && --depth == 0)
+                    return i;
             }
 
-            Assert.Fail("no closing brace found for " + signature);
-            return null;
+            Assert.Fail("no closing brace found after position " + from);
+            return -1;
+        }
+
+        // position of 'variable = ...', reads like 'variable <' or 'variable ==' do not count
+        private static int FindAssignment(string code, string variable)
+        {
+            for (int pos = code.IndexOf(variable, StringComparison.Ordinal); pos >= 0; pos = code.IndexOf(variable, pos + 1, StringComparison.Ordinal))
+            {
+                int i = pos + variable.Length;
+                while (i < code.Length && char.IsWhiteSpace(code[i]))
+                    i++;
+
+                if (i < code.Length && code[i] == '=' && (i + 1 >= code.Length || code[i + 1] != '='))
+                    return pos;
+            }
+            return -1;
         }
 
         [TestMethod]
