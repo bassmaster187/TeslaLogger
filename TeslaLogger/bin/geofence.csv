@@ -172,6 +172,7 @@ Supercharger-V4 AU-Goulburn NSW Lockyer St,-34.7728,149.69273
 Supercharger-V4 AU-Griffith NSW,-34.2921,146.05185
 Supercharger AU-Gundagai NSW,-35.0021,148.10993
 Supercharger AU-Gympie QLD,-26.18866,152.66164
+Supercharger-V4 AU-Hamilton Valley NSW,-36.03488,146.91098
 Supercharger AU-Harwood NSW,-29.42713,153.23924
 Supercharger-V3 AU-Hawthorn East VIC,-37.84527,145.0427
 Supercharger-V4 AU-Hay NSW,-34.5115,144.84277
@@ -5033,6 +5034,7 @@ Supercharger US-San Diego CA Camino Del Sur,33.01997,-117.1264
 Supercharger-V3 US-San Diego CA Carmel Mountain Road,32.92132,-117.21525
 Supercharger-V4 US-San Diego CA Coronado Ave Manolo Market,32.578,-117.09306
 Supercharger-V3 US-San Diego CA Fenton Pkwy,32.78147,-117.12753
+Supercharger-V3 US-San Diego CA Genesee Ave,32.82168,-117.18433
 Supercharger-V3 US-San Diego CA Mira Mesa Blvd,32.91163,-117.14566
 Supercharger-V4 US-San Diego CA Miramar Rd,32.88276,-117.15538
 Supercharger-V4 US-San Diego CA Morena Blvd,32.76487,-117.1977
@@ -10472,6 +10474,8 @@ Chargefox AU-Wynnum West QLD Wynnum Road,-27.4578,153.15478
 ChargeGuru FR-Belfort Rue René Cassin,47.63968,6.87822
 ChargeGuru FR-Pontarlier Rue de la Libération,46.91187,6.34076,20
 
+ChargeHere DE-Karlsruhe Siemensallee,49.0287,8.35032
+
 ChargeHub AU-Noosa Heads QLD Noosa Dr,-26.39301,153.08946
 
 ChargeIn PL-Żnin-Wieś Aliantów,52.84956,17.69854
@@ -11719,6 +11723,7 @@ Clever DK-Herning Merkurvej,56.13552,8.99657
 Clever DK-Hjørring Bispetorv,57.45526,9.99397
 Clever DK-Kerteminde Martin Kolds Vej,55.45214,10.66218
 Clever DK-Kolding Skovvangen,55.51545,9.46155
+Clever DK-Kongsted Borup Trafikcenter Rønnede,55.2572,11.9967
 Clever DK-København Trangravsvej,55.67943,12.59887
 Clever DK-Køge Lyngvej,55.48672,12.15743
 Clever DK-Køge Servicevej,55.48925,12.1614
@@ -13549,7 +13554,7 @@ Electrify-America US-Altamonte Springs FL West State Road 436,28.66394,-81.41802
 Electrify-America US-Altoona PA Frankstown Rd,40.47646,-78.3907,32
 Electrify-America US-Amarillo TX Westgate Pkwy.,35.18517,-101.94083,32
 Electrify-America US-Anaheim CA E Katella Ave,33.80387,-117.8916,32
-Electrify-America US-Anaheim CA N. Euclid St,33.8368,-117.9389
+Electrify-America US-Anaheim CA N. Euclid St,33.8368,-117.93925,65
 Electrify-America US-Anderson CA Balls Ferry Rd,40.45348,-122.28917,32
 Electrify-America US-Angelica NY Peacock Hill,42.3038,-78.01212,32
 Electrify-America US-Ann Arbor MI Waters Rd,42.2436,-83.7682,32
@@ -15518,7 +15523,7 @@ EnBW DE-Dresden Peschelstraße,51.0835,13.6962
 EnBW DE-Dresden Tschirnhausstraße,50.99717,13.79755
 EnBW DE-Duisburg Am Inzerfeld,51.4863,6.7943
 EnBW DE-Duisburg Javastraße,51.4338,6.72678
-EnBW DE-Duisburg Keniastraße,51.3747,6.7733
+EnBW DE-Duisburg Keniastraße,51.37456,6.77268
 EnBW DE-Duisburg Mündelheimer Straße,51.3698,6.7371
 EnBW DE-Duisburg Rathausallee,51.39773,6.66053
 EnBW DE-Duisburg Römerstraße,51.42613,6.66835
@@ -17860,6 +17865,7 @@ Enerstock FR-Soustons Rte de Tosse,43.74492,-1.3324
 
 ENGIE DE-Oberwiesenthal Karlsbader Straße,50.41882,12.9623
 ENGIE FR-Aire de Brumath,48.72363,7.69208
+ENGIE FR-Aire de Champ Roland,49.4459,3.9279
 ENGIE FR-Aire de Châtellerault Antran,46.90689,0.52255
 ENGIE FR-Aire de La Sentinelle,50.3407,3.46651
 ENGIE FR-Aire de Lyon Montluel,45.84455,5.06939,30
@@ -17971,6 +17977,7 @@ EQUAY PL-Gdańsk mjr. Henryka Sucharskiego,54.40323,18.68079
 EQUAY PL-Gdańsk Zamknięta,54.40017,18.678
 
 Eranovum ES-Arnuero Bo. el Hoyo,43.49455,-3.57265
+Eranovum ES-Castelló Carr. de Cádiz,39.061,-0.54254
 Eranovum ES-Daimús C.Assagador,38.97102,-0.15388
 Eranovum ES-Finestrat Avinguda País Valencià,38.53687,-0.17895
 Eranovum ES-Llanes Calle Camplengo,43.4234,-4.76898
@@ -21899,6 +21906,7 @@ GOFAST CH-Sursee-Schenkon,47.1845,8.11184
 GOFAST CH-Taststätte Deitingen,47.22647,7.61731
 GOFAST CH-Tenero-Contra Via Lido,46.16983,8.85474
 GOFAST CH-Thal Burietstrasse,47.47947,9.57918
+GOFAST CH-Thayngen Rohrhaldenweg,47.74036,8.71526
 GOFAST CH-Walterswil Walterswilerstrasse,47.32178,7.96441
 GOFAST CH-Wattwil Rietwisstrasse,47.29549,9.09395
 GOFAST CH-Wettswil am Albis Moosstrasse,47.33446,8.45973
@@ -22040,6 +22048,7 @@ GreenWay PL-Grajewo Białostocka,53.63287,22.47531
 GreenWay PL-Gromadka Różyniec,51.30683,15.72454
 GreenWay PL-Grudziądz Chełmińska,53.48372,18.74722
 GreenWay PL-Góra Libertowska,49.98081,19.90925
+GreenWay PL-Głogów Legnicka,51.64823,16.07836
 GreenWay PL-Katowice Bytkowska,50.29134,19.00594
 GreenWay PL-Konin Szpitalna,52.19223,18.23329
 GreenWay PL-Kopytkowo Smarzewo,53.74107,18.63955
@@ -29994,6 +30003,7 @@ Smatrics AT-Steinach Brennerstraße,47.09924,11.46387
 Smatrics AT-Steyr Ennser Straße,48.05738,14.42012
 Smatrics AT-Steyr Kaserngasse,48.04847,14.41566
 Smatrics AT-Stockerau Rudolf Diesel-Straße,48.38917,16.17985
+Smatrics AT-Stockerau Wienerstraße,48.38536,16.23664
 Smatrics AT-Stockerau Wienerstraße,48.3857,16.23564
 Smatrics AT-Stoob Burgenland Straße,47.51374,16.48885
 Smatrics AT-Strasshof an der Nordbahn,48.32138,16.66493
