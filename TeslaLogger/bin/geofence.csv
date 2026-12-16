@@ -40,7 +40,7 @@ Supercharger AT-Biberwier,47.372431,10.886093
 Supercharger AT-Bregenz,47.48866,9.74004
 Supercharger-V3 AT-Eberstalzell,48.03934,13.99163
 Supercharger-V4 AT-Eisenstadt,47.82567,16.53187
-Supercharger AT-Flachau,47.35466,13.38637,65
+Supercharger-V4 AT-Flachau,47.35466,13.38637,65
 Supercharger-V4 AT-Gerasdorf,48.343266,16.464452
 Supercharger AT-Graz,47.037228,15.478646
 Supercharger-V4 AT-Graz Center West,47.03348,15.41467,27
@@ -59,6 +59,7 @@ Supercharger-V3 AT-Kalwang,47.422813,14.759271
 Supercharger-V4 AT-Kapfenberg,47.4502,15.31767
 Supercharger AT-Kitzbühel,47.459205,12.386105
 Supercharger-V4 AT-Klagenfurt,46.627228,14.344443
+Supercharger-V4 AT-Kottingbrunn Lucky Charge,47.95916,16.25624
 Supercharger-V3 AT-Langkampfen,47.5258,12.07442,10
 Supercharger-V3 AT-Langkampfen,47.5347,12.09288
 Supercharger-V4 AT-Laßnitzhöhe,47.07095,15.57813
@@ -111,6 +112,7 @@ Supercharger-V3 AU-Albany WA,-35.02793,117.88073
 Supercharger-V3 AU-Albury NSW,-36.07898,146.91373
 Supercharger-V4 AU-Alexandria NSW,-33.9129,151.19354
 Supercharger-V4 AU-Armidale NSW,-30.5134,151.66374
+Supercharger-V4 AU-Ashfield NSW,-33.88944,151.12377
 Supercharger-V3 AU-Bairnsdale VIC,-37.8245,147.63273
 Supercharger-V4 AU-Balgowlah NSW,-33.79324,151.2645
 Supercharger AU-Ballarat VIC,-37.5346,143.8225
@@ -170,6 +172,7 @@ Supercharger-V4 AU-Goulburn NSW Lockyer St,-34.7728,149.69273
 Supercharger-V4 AU-Griffith NSW,-34.2921,146.05185
 Supercharger AU-Gundagai NSW,-35.0021,148.10993
 Supercharger AU-Gympie QLD,-26.18866,152.66164
+Supercharger-V4 AU-Hamilton Valley NSW,-36.03488,146.91098
 Supercharger AU-Harwood NSW,-29.42713,153.23924
 Supercharger-V3 AU-Hawthorn East VIC,-37.84527,145.0427
 Supercharger-V4 AU-Hay NSW,-34.5115,144.84277
@@ -232,6 +235,7 @@ Supercharger-V4 AU-Parkes NSW,-33.141,148.17458
 Supercharger-V4 AU-Pokolbin NSW,-32.7736,151.3103
 Supercharger-V4 AU-Port Augusta SA,-32.48863,137.7639
 Supercharger-V3 AU-Port Campbell VIC,-38.61875,142.99547
+Supercharger-V4 AU-Port Douglas QLD,-16.52683,145.4621
 Supercharger AU-Port Macquarie NSW,-31.4361,152.82358
 Supercharger-V4 AU-Raymond Terrace NSW,-32.7637,151.74194
 Supercharger AU-Richmond VIC,-37.832,144.9958
@@ -444,6 +448,7 @@ Supercharger-V3 CA-Gananoque ON,44.337074,-76.150135
 Supercharger-V3 CA-Goderich ON,43.729593,-81.688262
 Supercharger CA-Grimsby ON,43.20965,-79.60073
 Supercharger-V3 CA-Grimsby ON S Service Rd,43.20508,-79.59842
+Supercharger-V4 CA-Hamilton ON,43.21674,-79.86314
 Supercharger CA-Hamilton ON,43.21696,-79.864415
 Supercharger CA-Huntsville ON,45.333579,-79.207174
 Supercharger-V3 CA-Ignace ON,49.416575,-91.660389
@@ -465,6 +470,7 @@ Supercharger-V3 CA-Mississauga ON,43.59039,-79.57654
 Supercharger-V3 CA-Mississauga ON - Vega Boulevard,43.517883,-79.688454
 Supercharger CA-Mississauga ON - Winston Churchill Blvd.,43.598295,-79.786068
 Supercharger-V4 CA-Mississauga ON Credit View Rd,43.59975,-79.71005
+Supercharger-V4 CA-Mississauga ON Hurontario St,43.6255,-79.67992
 Supercharger-V3 CA-Mount Forest ON,43.988176,-80.743106
 Supercharger-V3 CA-Napanee ON,44.262183,-76.963175
 Supercharger-V3 CA-Nepean ON - Robertson Road,45.321754,-75.835732
@@ -2499,6 +2505,7 @@ Supercharger-V4 ES-Camargo,43.429308,-3.838264
 Supercharger ES-Cambrils,41.08629,1.0378,25
 Supercharger-V4 ES-Castellón,40.004563,-0.055856
 Supercharger-V4 ES-Caudete de las Fuentes,39.55247,-1.27216
+Supercharger-V4 ES-Cozvijar,36.98712,-3.60543
 Supercharger-V4 ES-Cozvíjar,36.98688,-3.60613
 Supercharger-V4 ES-Córdoba,37.889848,-4.749685
 Supercharger-V4 ES-Cúllar,37.55407,-2.61382
@@ -2811,6 +2818,7 @@ Supercharger-V3 FR-Laxou,48.691096,6.127684
 Supercharger-V3 FR-Le Bosc,43.68843,3.35458,60
 Supercharger-V4 FR-Le Cannet-des-Maures,43.39224,6.34767
 Supercharger-V3 FR-Le Chesnay (Top Floor),48.826925,2.118539
+Supercharger-V4 FR-Le Havre,49.52265,0.1043
 Supercharger FR-Le Mans,48.041833,0.175342
 Supercharger-V4 FR-Le Mans Rue des Frères Voisin,48.0328,0.17646
 Supercharger-V4 FR-Le Muy,43.47614,6.53194
@@ -3339,6 +3347,7 @@ Supercharger-V4 IS-Hólmavík,65.70068,-21.68593
 Supercharger-V4 IS-Höfn,64.25014,-15.20554
 Supercharger-V4 IS-Keflavik,63.99698,-22.58424
 Supercharger-V3 IS-Kirkjubæjarklaustur,63.789025,-18.052187
+Supercharger-V4 IS-Kirkjubæjarklaustur Klausturvegur,63.79358,-18.03998
 Supercharger-V4 IS-Laugarvatn Efstidalur II,64.2425,-20.55058
 Supercharger-V4 IS-Mosfellsbær,64.1662,-21.69558
 Supercharger-V4 IS-Snæfellsnes Vegamót,64.84935,-22.73342
@@ -3935,6 +3944,7 @@ Supercharger-V3 NO-Fauske,67.258778,15.400971,20
 Supercharger NO-Finnsnes,69.23114,18.00375
 Supercharger-V4 NO-Flå,60.43072,9.45548
 Supercharger-V3 NO-Forus,58.89702,5.70358
+Supercharger-V4 NO-Fosnavåg,62.34297,5.63162
 Supercharger NO-Fredrikstad,59.21152,10.94102
 Supercharger-V3 NO-Fåvang,61.454341,10.189257
 Supercharger-V4 NO-Førde,61.4485,5.88623
@@ -3969,6 +3979,7 @@ Supercharger NO-Jaren,59.617769,11.00302
 Supercharger NO-Jessheim,60.134425,11.161148
 Supercharger-V3 NO-Karasjok,69.471888,25.509338
 Supercharger-V3 NO-Kautokeino,69.020412,23.048909
+Supercharger-V4 NO-Kirkenes,69.70668,30.03246
 Supercharger-V3 NO-Kløfta,60.079517,11.149442
 Supercharger-V4 NO-Kongsvinger,60.19688,11.96813
 Supercharger-V3 NO-Kristiansand,58.177,8.1361
@@ -3992,7 +4003,7 @@ Supercharger-V4 NO-Lillehammer,61.13045,10.4349
 Supercharger-V3 NO-Lillehammer - Strandtorget,61.114584,10.447309
 Supercharger-V4 NO-Lillehammer Rosenlund,61.12746,10.45136
 Supercharger NO-Lillesand,58.23681,8.298785,40
-Supercharger-V4 NO-Lillesand Legdene,58.2404,8.29852,30
+Supercharger-V4 NO-Lillesand Legdene,58.2404,8.29852,25
 Supercharger-V4 NO-Lyngdal Handelspark,58.15564,7.10235
 Supercharger-V4 NO-Lyngdal Handelspark,58.15723,7.10562
 Supercharger NO-Lærdal,61.064751,7.510658
@@ -4069,6 +4080,7 @@ Supercharger-V3 NO-Treungen,59.018753,8.52381
 Supercharger-V3 NO-Trondheim,63.441755,10.457297
 Supercharger-V4 NO-Trondheim Tiller,63.35446,10.37527
 Supercharger-V3 NO-Trysil,61.315993,12.264412
+Supercharger-V4 NO-Trysil Vestsidevegen,61.29484,12.27185
 Supercharger-V4 NO-Tvedestrand,58.62814,8.91712
 Supercharger-V4 NO-Tønsberg,59.27255,10.42854
 Supercharger-V3 NO-Varangerbotn,70.171763,28.555617
@@ -5022,6 +5034,7 @@ Supercharger US-San Diego CA Camino Del Sur,33.01997,-117.1264
 Supercharger-V3 US-San Diego CA Carmel Mountain Road,32.92132,-117.21525
 Supercharger-V4 US-San Diego CA Coronado Ave Manolo Market,32.578,-117.09306
 Supercharger-V3 US-San Diego CA Fenton Pkwy,32.78147,-117.12753
+Supercharger-V3 US-San Diego CA Genesee Ave,32.82168,-117.18433
 Supercharger-V3 US-San Diego CA Mira Mesa Blvd,32.91163,-117.14566
 Supercharger-V4 US-San Diego CA Miramar Rd,32.88276,-117.15538
 Supercharger-V4 US-San Diego CA Morena Blvd,32.76487,-117.1977
@@ -5485,6 +5498,7 @@ Supercharger-V4 US-Oakland Park FL,26.16615,-80.16488
 Supercharger US-Ocala FL,29.14093,-82.19403
 Supercharger-V4 US-Ocala FL NW Blitchton Rd,29.2138,-82.19733
 Supercharger-V4 US-Ocala FL SW College Rd,29.17392,-82.1583
+Supercharger-V4 US-Ocala FL SW Hwy 484,29.02654,-82.16304
 Supercharger-V3 US-Ocala FL West Silver Springs Boulevard,29.1853,-82.17742
 Supercharger-V3 US-Ochopee FL,26.17425,-80.85578
 Supercharger-V3 US-Odessa FL,28.19005,-82.61633
@@ -5621,6 +5635,7 @@ Supercharger-V4 US-Conyers GA,33.6551,-84.00593
 Supercharger-V3 US-Cordele GA,31.9636,-83.7664
 Supercharger-V4 US-Covington GA,33.60886,-83.82588
 Supercharger-V4 US-Cumming GA,34.18507,-84.14222
+Supercharger-V4 US-Dahlonega GA Roam Energy,34.55862,-83.9979
 Supercharger-V4 US-Dalton GA,34.75805,-85.00044
 Supercharger-V3 US-Decatur GA - East Ponce de Leon Avenue (Pay to Park),33.77612,-84.29556
 Supercharger-V3 US-Douglasville GA,33.72686,-84.7357
@@ -5649,6 +5664,7 @@ Supercharger-V3 US-Metter GA,32.37905,-82.0621
 Supercharger-V3 US-Millen GA,32.80367,-81.94853
 Supercharger-V3 US-Newnan GA,33.39358,-84.75997
 Supercharger-V4 US-Norcross GA Live Oak Pkwy,33.9065,-84.20352
+Supercharger-V4 US-Norcross GA McDonough Dr NW,33.91036,-84.20918
 Supercharger-V4 US-Oakwood GA,34.23282,-83.87484
 Supercharger-V3 US-Peachtree Corners GA,33.97973,-84.2151
 Supercharger-V4 US-Perry GA,32.44702,-83.75264
@@ -5952,6 +5968,7 @@ Supercharger US-Sagamore Beach MA,41.78127,-70.54066
 Supercharger-V3 US-Seekonk MA,41.7992,-71.33078
 Supercharger-V3 US-Somerville MA,42.39037,-71.0855
 Supercharger-V4 US-Somerville MA,42.39056,-71.08602
+Supercharger-V4 US-Sterling MA KP Market,42.45272,-71.7493
 Supercharger-V3 US-Stoughton MA,42.15276,-71.07354
 Supercharger-V3 US-Sturbridge MA,42.09853,-72.07248
 Supercharger-V3 US-Tyngsborough MA,42.69755,-71.43957
@@ -6062,6 +6079,7 @@ Supercharger-V3 US-Waterville ME,44.5688,-69.63967
 Supercharger-V3 US-Wells ME,43.32075,-70.58054
 Supercharger-V3 US-Windham ME,43.84157,-70.44182
 
+Supercharger-V4 US-Alpena Township MI,45.05958,-83.47644
 Supercharger US-Ann Arbor MI,42.24092,-83.7664
 Supercharger US-Auburn Hills MI,42.70682,-83.2896
 Supercharger-V3 US-Bad Axe MI,43.82364,-83.00494
@@ -6198,6 +6216,7 @@ Supercharger US-Big Timber MT,45.83653,-109.9435
 Supercharger US-Billings MT,45.73483,-108.60524
 Supercharger-V3 US-Billings MT - North Frontage Road,45.81683,-108.41657
 Supercharger US-Bozeman MT,45.70008,-111.0633
+Supercharger-V4 US-Bozeman MT Max Ave,45.708,-111.0696
 Supercharger US-Butte MT,45.98123,-112.5072
 Supercharger-V4 US-Deer Lodge MT,46.41263,-112.72534
 Supercharger-V3 US-Glendive MT,47.12704,-104.69446
@@ -6953,6 +6972,7 @@ Supercharger-V3 US-Fair Play SC,34.5049,-82.96553
 Supercharger US-Florence SC,34.19026,-79.8326
 Supercharger-V3 US-Florence SC - North Williston Road,34.27205,-79.70395
 Supercharger-V3 US-Fort Mill SC,35.09556,-80.93532
+Supercharger-V4 US-Gaffney SC Lemmons Ln,35.0801,-81.7044
 Supercharger US-Greenville SC,34.82588,-82.30695
 Supercharger-V3 US-Greenville SC - Haywood Road,34.8483,-82.33945
 Supercharger-V4 US-Greenville SC Woodruff Rd,34.82725,-82.30178
@@ -7123,6 +7143,7 @@ Supercharger US-Fort Worth TX - Whitmore Street,32.7582,-97.35374
 Supercharger-V4 US-Fort Worth TX North Freeway,32.86496,-97.3138
 Supercharger-V4 US-Fort Worth TX Tehama Ridge Pkwy,32.90392,-97.3217
 Supercharger-V4 US-Fredericksburg TX FBGTX,30.26978,-98.86645
+Supercharger-V4 US-Frontier TX Travel Presidio,29.582,-104.3754
 Supercharger-V4 US-Gainesville TX,33.63472,-97.15475
 Supercharger-V4 US-Galveston TX,29.28988,-94.8392
 Supercharger-V3 US-Georgetown TX,30.6321,-97.69408
@@ -7178,6 +7199,7 @@ Supercharger-V3 US-Lubbock TX,33.52087,-101.96238
 Supercharger-V4 US-Lubbock TX University Ave,33.52775,-101.87107
 Supercharger-V3 US-Luling TX,29.64993,-97.592
 Supercharger-V3 US-Madisonville TX,30.96633,-95.87973
+Supercharger-V4 US-Manor TX,30.35068,-97.51054
 Supercharger-V3 US-Mathis TX,28.11112,-97.81836
 Supercharger US-McAllen TX,26.19845,-98.25982
 Supercharger-V3 US-McKinney TX,33.15186,-96.7171
@@ -7587,9 +7609,6 @@ Supercharger US-Rock Springs WY,41.5807,-109.26228
 Supercharger US-Sheridan WY,44.8043,-106.9559
 Supercharger-V4 US-Thermopolis WY,43.65102,-108.211
 Supercharger US-Wheatland WY,42.07245,-104.96308
-
-Supercharger-V4 US-Hamilton ON,43.21674,-79.86314
-Supercharger-V4 US-Mississauga ON Hurontario St,43.6255,-79.67992
 
 Urbancharger US-Chicago IL North Broadway,41.93749,-87.64492
 Urbancharger US-Downey CA - Lakewood Boulevard,33.9535,-118.11281
@@ -8308,6 +8327,7 @@ Allego BE-Heusden-Zolder Snelwegstraat,51.00654,5.2715
 Allego BE-Middelkerke Diksmuidestraat,51.13986,2.8625
 Allego BE-Oostende Buskruitstraat,51.23624,2.9262
 Allego BE-Rotselaar E314,50.95144,4.7926
+Allego BE-Sint-Niklaas Westerplein,51.1661,4.13022
 Allego BE-Tessenderlo-Ham E313,51.0721,5.14656,25
 Allego BE-Tongeren-Borgloon Maastrichtersteenweg,50.79184,5.5292
 Allego BE-Wommelgem Autolei,51.2123,4.4929
@@ -9232,6 +9252,7 @@ ARAL DE-Ahrensfelde Mc-Donald’s-Straße,52.59663,13.60067
 ARAL DE-Ahrensfelde Spenglerstraße,52.60812,13.5291
 ARAL DE-Aichtal Bertha-Benz-Straße,48.62964,9.23542,30
 ARAL DE-Allershausen Schroßlacher Straße,48.4281,11.58522
+ARAL DE-Alsdorf Hauptstraße,50.7812,7.89054
 ARAL DE-Altdorf bei Nürnberg Nürnberger Straße,49.38397,11.34805
 ARAL DE-Altenkirchen (Westerwald) Kölner Straße,50.68686,7.6341
 ARAL DE-Alzey Schafhäuser Straße,49.75058,8.11918
@@ -9798,6 +9819,9 @@ ARAL DE-Zwickau Marienthaler Straße,50.72065,12.4733
 ARAL DE-Zwiesel Bärnzeller Straße,49.00113,13.22008
 ARAL LU-Schengen Rte du Vin,49.4756,6.3666
 
+Artelia DE-Berlin Heerstraße,52.5171,13.179
+Artelia DE-Siemz-Niendorf Schönberger Land,53.81573,10.87896
+
 Astor TR-Afyonkarahisar Merkez Dörtyol,38.79381,30.4597
 Astor TR-Çorum Çevre Yolu Blv,40.55195,34.92965
 
@@ -10077,6 +10101,7 @@ badenova DE-Rust Roland-Mack-Ring,48.26212,7.7387
 BatteryFly BY-Minsk Мінск вуліца Ціміразева,53.93933,27.44224
 
 Bauer DE-Eichstätt Am Anger,48.8943,11.17932
+Bauer DE-Eichstätt Industriestraße,48.88183,11.20033
 
 Bauzentrum-Zerssen DE-Rendsburg Friedrichstädter Straße,54.32466,9.62858
 
@@ -10198,6 +10223,7 @@ Belib FR-Paris Rue Changarnier,48.84534,2.41142,30
 Berger DE-Dannstadt-Schauernheim Industriestraße,48.63547,8.05422
 
 Berliner-SW DE-Berlin Ackerstraße,52.5329,13.39545
+Berliner-SW DE-Berlin Alt-Marienfelde,52.41326,13.36382
 Berliner-SW DE-Berlin Beeskowdamm,52.40885,13.26907
 Berliner-SW DE-Berlin Breite Straße,52.45378,13.3277,30
 Berliner-SW DE-Berlin Bänschstraße,52.51865,13.4624
@@ -10208,6 +10234,7 @@ Berliner-SW DE-Berlin Friedrichstraße,52.51122,13.38952
 Berliner-SW DE-Berlin Kronenstraße,52.51145,13.3941
 Berliner-SW DE-Berlin Markgrafendamm,52.49863,13.4654
 Berliner-SW DE-Berlin Marzahner Promenade,52.5426,13.54763
+Berliner-SW DE-Berlin Mauerstraße,52.53523,13.2031
 Berliner-SW DE-Berlin Potsdamer Platz,52.51,13.3757
 Berliner-SW DE-Berlin Rankestraße,52.5029,13.33415
 Berliner-SW DE-Berlin Sakrower Landstraße,52.45294,13.14246
@@ -10446,6 +10473,8 @@ Chargefox AU-Wynnum West QLD Wynnum Road,-27.4578,153.15478
 
 ChargeGuru FR-Belfort Rue René Cassin,47.63968,6.87822
 ChargeGuru FR-Pontarlier Rue de la Libération,46.91187,6.34076,20
+
+ChargeHere DE-Karlsruhe Siemensallee,49.0287,8.35032
 
 ChargeHub AU-Noosa Heads QLD Noosa Dr,-26.39301,153.08946
 
@@ -11694,6 +11723,7 @@ Clever DK-Herning Merkurvej,56.13552,8.99657
 Clever DK-Hjørring Bispetorv,57.45526,9.99397
 Clever DK-Kerteminde Martin Kolds Vej,55.45214,10.66218
 Clever DK-Kolding Skovvangen,55.51545,9.46155
+Clever DK-Kongsted Borup Trafikcenter Rønnede,55.2572,11.9967
 Clever DK-København Trangravsvej,55.67943,12.59887
 Clever DK-Køge Lyngvej,55.48672,12.15743
 Clever DK-Køge Servicevej,55.48925,12.1614
@@ -11740,6 +11770,7 @@ Clever DK-Vejle Grønlandsvej,55.66373,9.54716
 Clever DK-Vejle Solkilde Alle,55.72382,9.58365
 Clever DK-Viborg Lundvej,56.45891,9.37403
 Clever DK-Vojens Sønderjyske Motorvej,55.2156,9.3719
+Clever NO-Lillesand Legdene,58.24032,8.29907,15
 
 Cogelum-Citeos FR-Belfort All. de l’Option Française,47.63696,6.86008
 Cogelum-Citeos FR-Bessoncourt Av. du Tilleul,47.6419,6.91938,30
@@ -11919,6 +11950,7 @@ Comfortcharge DE-Mannheim Dynamostraße,49.47426,8.49333
 Comfortcharge DE-Mannheim Karl-Ludwig-Straße,49.4835,8.48578
 Comfortcharge DE-Mannheim Kloppenheimer Str,49.46521,8.56264
 Comfortcharge DE-Mannheim Meeräckerstraße,49.46625,8.47366
+ComfortCharge DE-Mannheim Meeräckerstraße,49.46697,8.47352
 Comfortcharge DE-Mannheim Saarbrücker Str,49.50707,8.51633
 Comfortcharge DE-Marktredwitz Fritz-Thomas-Str,50.00578,12.08632
 Comfortcharge DE-Meiningen Leipziger Straße,50.58362,10.41513
@@ -12123,6 +12155,7 @@ CutEnergy DE-Coesfeld Dreischkamp,51.92485,7.16114
 CutEnergy DE-Dülmen Nordlandwehr,51.84194,7.28763
 CutEnergy DE-Legden Haulingort,52.01167,7.1164
 CutEnergy DE-Stadtlohn Grabenstraße,51.99194,6.91535
+CutEnergy DE-Vreden Ammeloe,52.07413,6.78413
 
 CutPower DE-Berlin Spandauer Damm,52.51954,13.29189
 CutPower DE-Dietzenbach Elisabeth-Selbert-Straße,50.01421,8.79465,25
@@ -12433,10 +12466,12 @@ e-regio DE-Heimbach Schwammenauel,50.63302,6.44392
 e-regio DE-Kall Bahnhofstraße,50.53764,6.5554
 e-regio DE-Mechernich An d. Zikkurat,50.63219,6.6825
 e-regio DE-Mechernich Gartenstraße,50.5901,6.65521
+e-regio DE-Meckenheim Neuer Markt,50.62465,7.03937
 e-regio DE-Nettersheim Bahnhofstraße,50.49056,6.6296
 e-regio DE-Rheinbach Prümer Wall,50.62447,6.9471
 e-regio DE-Schleiden An der Olef,50.51987,6.46587
 e-regio DE-Schleiden Blumenthaler Straße,50.52896,6.47713
+e-regio DE-Schleiden Eifel-Ardennen-Platz,50.57364,6.497
 e-regio DE-Schleiden Vogelsang,50.58225,6.44766
 
 E-Shore IT-Corigliano d’Otranto Via Atene,40.15826,18.2532
@@ -12545,6 +12580,7 @@ E.ON DE-Duisburg Beecker Straße,51.48419,6.76378
 E.ON DE-Eberswalde Eberswalder Straße 4,52.84004,13.76914
 E.ON DE-Egestorf Buchenring,53.19443,10.0736
 E.ON DE-Elmshorn Ramskamp,53.74165,9.70775,15
+E.ON DE-Ergolding Etzstraße,48.5646,12.177
 E.ON DE-Essen Altenessener Straße,51.51003,7.00742
 E.ON DE-Essen Brüsseler Platz,51.42514,6.9933,40
 E.ON DE-Essen Ernestinenstraße,51.4725,7.04322
@@ -12577,6 +12613,7 @@ E.ON DE-Holzgerlingen Olgastraße,48.64578,9.00707
 E.ON DE-Höchstadt Parkplatz Engelgarten,49.70505,10.8025
 E.ON DE-Itzehoe Finanzamt,53.9265,9.52731
 E.ON DE-Kiel Feldstraße,54.33348,10.13862
+E.ON DE-Kierspe Kölner Straße,51.12435,7.60178
 E.ON DE-Kleinraststätte Kucksiepen,51.26553,7.249
 E.ON DE-Köln Boltensternstraße,50.98073,6.96859
 E.ON DE-Lahr/Schwarzwald Im Götzmann,48.33365,7.84502,20
@@ -12901,6 +12938,7 @@ EAM DE-Stadtallendorf Niederkleiner Straße,50.824,9.01499
 EAM DE-Vellmar Holländische Straße,51.36248,9.45637
 EAM DE-Wabern Reiherwaldweg,51.09553,9.35337
 EAM DE-Weimar (Lahn) Herborner Straße,50.76247,8.73939
+EAM DE-Wildeck Eisenacher Straße,50.95034,10.02345
 EAM DE-Willingen Mühlenkopfstraße,51.28017,8.61917
 
 easy4you CH-Chur Bahnhofplatz,46.85433,9.53124
@@ -13376,7 +13414,7 @@ Electra DE-Autohof Gramschatzer Wald,49.91243,10.00036,15
 Electra DE-Autohof Gramschatzer Wald,49.9126,9.99987,18
 Electra DE-Autohof Mühldorf,48.27283,12.55063
 Electra DE-Autohof Neuberg,50.18235,9.0081,20
-Electra DE-Autohof Sangerhausen,51.45068,11.3053,18
+Electra DE-Autohof Sangerhausen,51.45075,11.30528,18
 Electra DE-Autohof Wernberg,49.53307,12.13475,25
 Electra DE-Bad Nenndorf Piepmühle,52.33528,9.40247
 Electra DE-Berlin Drontheimer Straße,52.55893,13.37657
@@ -13395,6 +13433,7 @@ Electra DE-Dortmund Wittekindstraße,51.4962,7.4425
 Electra DE-Dresden Gerichtsstraße,51.051,13.75132
 Electra DE-Erlangen Frauenauracher Straße,49.5762,10.96785
 Electra DE-Essen Hans-Böckler-Straße,51.46104,6.99876
+Electra DE-Freiberg Eherne Schlange,50.9123,13.34953
 Electra DE-Germersheim Münchener Straße,49.22712,8.3729
 Electra DE-Gießen Schiffenberger Weg,50.5716,8.69202
 Electra DE-Gräfelfing Pasinger Straße,48.1256,11.44803
@@ -13515,7 +13554,7 @@ Electrify-America US-Altamonte Springs FL West State Road 436,28.66394,-81.41802
 Electrify-America US-Altoona PA Frankstown Rd,40.47646,-78.3907,32
 Electrify-America US-Amarillo TX Westgate Pkwy.,35.18517,-101.94083,32
 Electrify-America US-Anaheim CA E Katella Ave,33.80387,-117.8916,32
-Electrify-America US-Anaheim CA N. Euclid St,33.8368,-117.9389
+Electrify-America US-Anaheim CA N. Euclid St,33.8368,-117.93925,65
 Electrify-America US-Anderson CA Balls Ferry Rd,40.45348,-122.28917,32
 Electrify-America US-Angelica NY Peacock Hill,42.3038,-78.01212,32
 Electrify-America US-Ann Arbor MI Waters Rd,42.2436,-83.7682,32
@@ -14935,6 +14974,7 @@ EM1 DE-Großweil An der Glentleiten,47.66459,11.28455
 EM1 DE-Neuötting Pfarrer-Leeb-Straße,48.23826,12.69005
 EM1 DE-Perach Kirchgasse,48.26595,12.76797
 EM1 DE-Ramsau bei Berchtesgaden Holzengasse,47.60907,12.89825
+EM1 DE-Reit im Winkl Tiroler Straße,47.6758,12.46615
 EM1 DE-Traunstein Karl-Theodor-Platz,47.86838,12.64809
 EM1 DE-Winhöring Obere Hofmark,48.26538,12.65149
 
@@ -15055,6 +15095,7 @@ EnBW DE-Asperg Eglosheimer Straße,48.9046,9.14333
 EnBW DE-Asperg Markgröninger Straße,48.9057,9.13354
 EnBW DE-Attendorn Bergkuhle,51.1428,7.91004
 EnBW DE-Au i.d.Hallertau Mainburger Straße,48.56336,11.74033
+EnBW DE-Augsburg Bergiusstraße,48.3423,10.8861
 EnBW DE-Augsburg Donauwörther Straße,48.40472,10.87905
 EnBW DE-Augsburg Im Tal,48.3157,10.89198
 EnBW DE-Augsburg Südtiroler Straße,48.3821,10.9383
@@ -15192,6 +15233,7 @@ EnBW DE-Berglen Steinäckerstr,48.87508,9.47172
 EnBW DE-Berglern Wartenberger Straße,48.3875,11.9297
 EnBW DE-Bergneustadt Stadionstraße,51.01812,7.64332
 EnBW DE-Berkenthin Oldesloer Straße,53.7335,10.6372
+EnBW DE-Berlin Adlergestell,52.43016,13.55018
 EnBW DE-Berlin Alt-Biesdorf,52.50684,13.56586
 EnBW DE-Berlin An den Freiheitswiesen,52.5293,13.21873
 EnBW DE-Berlin Brunsbütteler Damm,52.53405,13.17458
@@ -15247,6 +15289,7 @@ EnBW DE-Bissingen Schulstraße,48.60203,9.49005
 EnBW DE-Bissingen Vordere Straße,48.59938,9.49143
 EnBW DE-Bitburg Saarstraße,49.9601,6.52316
 EnBW DE-Bitterfeld-Wolfen Anhaltstraße,51.63867,12.30895
+EnBW DE-Blankenburg (Harz) Lerchenbreite,51.8067,10.94268,24
 EnBW DE-Blankenfelde-Mahlow Am Lückefeld,52.35917,13.43388
 EnBW DE-Blankenheim Ahrtal,50.3877,6.739
 EnBW DE-Blaustein Boschstraße,48.417,9.91896
@@ -15274,6 +15317,8 @@ EnBW DE-Bopfingen Bergstraße,48.85124,10.3577
 EnBW DE-Boppard Casinostraße,50.2152,7.54214
 EnBW DE-Borken (Hessen) Alfred-Nobel-Straße,51.05216,9.2688
 EnBW DE-Bornheim Aarhusweg,50.79354,6.95835
+EnBW DE-Bornheim Alexander-Bell-Straße,50.75984,7.02626
+EnBW DE-Bornheim Am Hellenkreuz,50.76335,6.97717
 EnBW DE-Bornheim Bonner Straße,50.75324,7.0151
 EnBW DE-Bornheim Donnerbachweg,50.7666,6.9479
 EnBW DE-Bottrop Essener Straße,51.51155,6.93496
@@ -15309,6 +15354,7 @@ EnBW DE-Bretten Am Viehmarkt,49.03597,8.70304
 EnBW DE-Bretten Melanchthonstraße,49.03838,8.69013
 EnBW DE-Bretten Pforzheimer Straße,49.0323,8.7044
 EnBW DE-Breuna Wolfhager Straße,51.4121,9.1825
+EnBW DE-Brilon Freiladestraße,51.3977,8.57548
 EnBW DE-Brilon Möhnestraße,51.40644,8.57568
 EnBW DE-Bruchsal Eschenweg,49.11072,8.56832
 EnBW DE-Bruchsal Kammerforststraße,49.13875,8.56123
@@ -15322,6 +15368,7 @@ EnBW DE-Buchheim Römerweg,48.0121,8.98664
 EnBW DE-Buchholz in der Nordheide Buchholzer Landstraße,53.28688,9.8708
 EnBW DE-Burgbrohl Brohltalstraße,50.45858,7.26018
 EnBW DE-Burgdorf Alte Bundesstraße,52.52302,10.03116
+EnBW DE-Burgdorf Immenser Straße,52.4417,10.0143
 EnBW DE-Burgdorf Lise-Meitner-Straße,52.4593,9.99283
 EnBW DE-Burgdorf Mönkeburgstraße,52.4476,9.98855
 EnBW DE-Burgebrach Steigerwaldstraße,49.82635,10.74035
@@ -15390,6 +15437,7 @@ EnBW DE-Crailsheim In den Kistenwiesen,49.14256,10.0739
 EnBW DE-Cremlingen Im Moorbusche,52.25163,10.64312
 EnBW DE-Cuxhaven Brockeswalder Chaussee,53.85912,8.6702
 EnBW DE-Cuxhaven Grodener Chaussee,53.85242,8.7126
+EnBW DE-Cuxhaven Sankt-Annen-Weg,53.81764,8.76587
 EnBW DE-Cuxhaven Strichweg,53.8757,8.6886
 EnBW DE-Dannenberg (Elbe) Develangring,53.09108,11.08817,25
 EnBW DE-Darmstadt Otto-Röhm-Straße,49.88756,8.645
@@ -15475,7 +15523,7 @@ EnBW DE-Dresden Peschelstraße,51.0835,13.6962
 EnBW DE-Dresden Tschirnhausstraße,50.99717,13.79755
 EnBW DE-Duisburg Am Inzerfeld,51.4863,6.7943
 EnBW DE-Duisburg Javastraße,51.4338,6.72678
-EnBW DE-Duisburg Keniastraße,51.3747,6.7733
+EnBW DE-Duisburg Keniastraße,51.37456,6.77268
 EnBW DE-Duisburg Mündelheimer Straße,51.3698,6.7371
 EnBW DE-Duisburg Rathausallee,51.39773,6.66053
 EnBW DE-Duisburg Römerstraße,51.42613,6.66835
@@ -15778,6 +15826,7 @@ EnBW DE-Greiz Plauensche Straße,50.6417,12.19472
 EnBW DE-Grevenbroich Frankenstraße,51.04143,6.58426
 EnBW DE-Grevenbroich Ostwall,51.08837,6.59322
 EnBW DE-Grevesmühlen Klützer Straße,53.8665,11.1833
+EnBW DE-Griesheim Flughafenstraße,49.8617,8.58942
 EnBW DE-Grimma Gerichtswiesen,51.23397,12.70403
 EnBW DE-Gronau (Leine) Steintorstraße,52.083,9.78448
 EnBW DE-Gronau (Westfalen) Auf der Sunhaar,52.1794,7.04563
@@ -15877,6 +15926,7 @@ EnBW DE-Hamm Quellenstraße,51.6622,7.74205
 EnBW DE-Hamm Östingstraße,51.6696,7.81033
 EnBW DE-Hamminkeln Daßhorst,51.741,6.5915
 EnBW DE-Hanau Edisonstraße,50.11413,8.9283
+EnBW DE-Hanau Grashüpferweg,50.1172,8.9609
 EnBW DE-Hanau Kinzigbogen,50.14604,8.93272
 EnBW DE-Hannover Am Leineufer,52.41463,9.64333,20
 EnBW DE-Hannover Schulenburger Landstraße,52.41032,9.70682
@@ -15885,6 +15935,7 @@ EnBW DE-Harburg Hardauring,53.47813,9.88555
 EnBW DE-Harburg Maldfeldstraße,53.43046,9.93585,28
 EnBW DE-Hardegsen Am Gladeberg,51.64926,9.8359
 EnBW DE-Harsefeld Am Bahnhof-Süd,53.45047,9.49655
+EnBW DE-Harsum Carl-Zeiss-Straße,52.2126,9.96933
 EnBW DE-Harzgerode Schloßberg,51.64348,11.14
 EnBW DE-Haslach im Kinzigtal Im Spießacker,48.27842,8.0927
 EnBW DE-Hattenhofen Schulgasse,48.6672,9.57225
@@ -16260,6 +16311,7 @@ EnBW DE-Lippstadt Windmüllerstraße,51.66056,8.36052
 EnBW DE-Loiching Landshuter Straße,48.6377,12.42318
 EnBW DE-Lonnerstadt Bürgermeister-Sucker-Straße,49.69634,10.76218
 EnBW DE-Losheim am See Haagstraße,49.51097,6.75578
+EnBW DE-Lotte Landwehrstraße,52.306,7.99044
 EnBW DE-Loßburg Freudenstädter Straße,48.42033,8.44403
 EnBW DE-Loßburg Hauptstraße,48.41414,8.45013
 EnBW DE-Luckau Lübbener Straße,51.85388,13.72795
@@ -16296,6 +16348,7 @@ EnBW DE-Lünen Viktoriastraße,51.6085,7.52245
 EnBW DE-Lünen Wittekindstraße,51.59754,7.43986
 EnBW DE-Lüssow Am Langendorfer Berg,54.30146,13.02276
 EnBW DE-Lütjenburg Schönberger Straße,54.28862,10.58297
+EnBW DE-Lütjensee Hamburger Straße,53.65745,10.36865
 EnBW DE-Lützen Hallesche Straße,51.1777,12.01094
 EnBW DE-Magdeburg Brenneckestraße,52.10337,11.60195
 EnBW DE-Magdeburg Mittagstraße,52.15277,11.62923
@@ -16538,6 +16591,7 @@ EnBW DE-Nürnberg Regensburger Straße,49.4364,11.1203
 EnBW DE-Nürnberg Sulzbacher Straße,49.45782,11.09288
 EnBW DE-Nürnberg Äußere Bayreuther Straße,49.47527,11.10424,10
 EnBW DE-Ober-Olm Jägerpfad,49.9433,8.19147
+EnBW DE-Oberammergau Zur Lok,47.59934,11.0559
 EnBW DE-Oberau Werdenfelser Straße,47.5546,11.13636
 EnBW DE-Oberderdingen Brettener Straße,49.06165,8.8014
 EnBW DE-Oberderdingen Dr.-Friedrich-Schmitt-Straße,49.06246,8.7975
@@ -16576,6 +16630,7 @@ EnBW DE-Osnabrück Quebecallee,52.29832,7.98625
 EnBW DE-Ostbevern Lienener Damm,52.04382,7.84944
 EnBW DE-Osterburken Prof.-Schumacher-Straße,49.42866,9.42375
 EnBW DE-Osterburken Turmstraße,49.43096,9.42805
+EnBW DE-Osterode am Harz Lindenstraße,51.736,10.2373
 EnBW DE-Ostfildern Elly-Beinhorn-Straße,48.70475,9.2491
 EnBW DE-Ostrach Schlößlestraße,47.9523,9.37524
 EnBW DE-Otterbach Meisenweg,49.4905,7.72325
@@ -16960,7 +17015,7 @@ EnBW DE-Sindelfingen Neckarstraße,48.70307,9.00507
 EnBW DE-Singen (Hohentwiel) Hochwaldstraße,47.75374,8.86314
 EnBW DE-Singen (Hohentwiel) Marie-Curie-Straße,47.75163,8.88602
 EnBW DE-Sinzheim Industriestraße,48.7739,8.1745
-EnBW DE-Sinzig Harbachstraße,50.54077,7.24795
+EnBW DE-Sinzig Harbachstraße,50.54044,7.248
 EnBW DE-Sipplingen In der Breite,47.79792,9.0904
 EnBW DE-Sittensen Stader Straße,53.28814,9.50764,30
 EnBW DE-Soest Seidenstückerweg,51.55815,8.1339
@@ -16975,6 +17030,7 @@ EnBW DE-Sonsbeck Hochstraße,51.603,6.3759
 EnBW DE-Sottrum Carl-von-Linde-Straße,53.11672,9.20546,15
 EnBW DE-Spaichingen Europastraße,48.07586,8.73413
 EnBW DE-Speyer Iggelheimer Straße,49.33602,8.41114
+EnBW DE-Spreenhagen Am Winkel,52.3264,13.8985
 EnBW DE-Springe An der Zuckerfabrik,52.2395,9.6646
 EnBW DE-St. Katharinen Am Rennenberg,50.6044,7.33127
 EnBW DE-St. Wendel Am Wirthembösch,49.46605,7.1624
@@ -17020,6 +17076,7 @@ EnBW DE-Stuttgart Am Neckartor,48.7871,9.18996
 EnBW DE-Stuttgart Böblinger Straße,48.73782,9.12814
 EnBW DE-Stuttgart Böblinger Straße,48.76415,9.16642
 EnBW DE-Stuttgart Epplestraße,48.74395,9.16914
+EnBW DE-Stuttgart Esslinger Straße,48.7741,9.18137
 EnBW DE-Stuttgart Hasenbergsteige,48.76887,9.16245
 EnBW DE-Stuttgart Hohenstaufenstraße,48.7657,9.16814
 EnBW DE-Stuttgart Kauffmannstraße,48.7787,9.12312
@@ -17100,6 +17157,7 @@ EnBW DE-Varel Wiefelsteder Straße,53.37647,8.10458
 EnBW DE-Veitsbronn Fürther Straße,49.5047,10.89338
 EnBW DE-Velbert Bonsfelder Straße,51.3684,7.13704
 EnBW DE-Velbert Schloßstraße,51.3462,7.04496
+EnBW DE-Velburg Gewerbegebiet Nord,49.2364,11.6665
 EnBW DE-Velden Vilsbiburger Straße,48.3679,12.26657
 EnBW DE-Veringenstadt Im Städtle,48.1783,9.2128
 EnBW DE-Viernheim Wiesenstraße,49.5449,8.5892
@@ -17138,6 +17196,7 @@ EnBW DE-Wangen im Allgäu Scherrichmühlweg,47.6876,9.8384,10
 EnBW DE-Wangen im Allgäu Siemensstraße,47.69658,9.82277
 EnBW DE-Wankendorf Bornhöveder Landstraße,54.1119,10.2082
 EnBW DE-Waren (Müritz) Karl-Bartels-Straße,53.5088,12.70314
+EnBW DE-Waren (Müritz) Warendorfer Straße,53.5204,12.6497
 EnBW DE-Warendorf Dr.-Rau-Allee,51.96374,7.99298
 EnBW DE-Warendorf Everswinkeler Straße,51.9213,7.9624
 EnBW DE-Wartenberg Strogenstraße,48.4082,11.9847
@@ -17154,9 +17213,11 @@ EnBW DE-Weil der Stadt Hauptstraße,48.76282,8.85508
 EnBW DE-Weilburg Lindenstraße,50.4939,8.2466
 EnBW DE-Weiler-Simmerberg Baumeister-Bufler-Straße,47.5859,9.92354
 EnBW DE-Weilerswist Bonner Straße,50.7517,6.847
+EnBW DE-Weilerswist Parkallee,50.74753,6.85052
 EnBW DE-Weilheim an der Teck Im Stockach,48.6247,9.5272
 EnBW DE-Weilheim an der Teck Kirchheimer Straße,48.62156,9.52948
 EnBW DE-Weimar Ernst-Busse-Straße,51.00776,11.33357
+EnBW DE-Weingarten Broner Platz,47.80702,9.64294
 EnBW DE-Weingarten Ettishofer Straße,47.81276,9.6355
 EnBW DE-Weinheim Berliner Platz,49.54917,8.65206
 EnBW DE-Weinheim Südliche Bergstraße,49.52778,8.6568
@@ -17217,6 +17278,7 @@ EnBW DE-Wirges Bahnhofstraße,50.47247,7.79414
 EnBW DE-Wirges Samoborstraße,50.47264,7.78887
 EnBW DE-Wischhafen Ziegelstraße,53.76787,9.31952
 EnBW DE-Wismar Am Kleinen Stadtfeld,53.87415,11.44757
+EnBW DE-Wissen Nisterstraße,50.7774,7.72774
 EnBW DE-Witten Annenstraße,51.44683,7.3741
 EnBW DE-Witten Bochumer Straße,51.45222,7.32396
 EnBW DE-Witten Herbeder Straße,51.4379,7.32517
@@ -17261,6 +17323,7 @@ EnBW DE-Würselen Schumanstraße,50.8075,6.15188
 EnBW DE-Würzburg Mainfrankenhöhe,49.82055,9.97913
 EnBW DE-Würzburg Nürnberger Straße,49.79388,10.00296
 EnBW DE-Xanten Hagdornstraße,51.6569,6.4413
+EnBW DE-Zeitlarn Kurpfälzer Straße,49.0846,12.118
 EnBW DE-Zeitz Hainichener Dorfstraße,51.03744,12.1633
 EnBW DE-Zeitz Weißenfelser Straße,51.0703,12.12157
 EnBW DE-Zeitz Zeitzer Straße,51.0816,12.1083
@@ -17802,6 +17865,7 @@ Enerstock FR-Soustons Rte de Tosse,43.74492,-1.3324
 
 ENGIE DE-Oberwiesenthal Karlsbader Straße,50.41882,12.9623
 ENGIE FR-Aire de Brumath,48.72363,7.69208
+ENGIE FR-Aire de Champ Roland,49.4459,3.9279
 ENGIE FR-Aire de Châtellerault Antran,46.90689,0.52255
 ENGIE FR-Aire de La Sentinelle,50.3407,3.46651
 ENGIE FR-Aire de Lyon Montluel,45.84455,5.06939,30
@@ -17848,6 +17912,7 @@ ensev DE-Mücke Merlauer Straße,50.63393,9.03056
 ensev DE-Varel Bockhorner Straße,53.39364,8.09304
 
 ENTEGA DE-Babenhausen An der Stadtmauer,49.9624,8.9543
+ENTEGA DE-Birkenau Im Herrengarten,49.5632,8.707
 ENTEGA DE-Büttelborn Im Mehlsee,49.90293,8.52326
 ENTEGA DE-Darmstadt Dornheimer Weg,49.8749,8.62508
 ENTEGA DE-Darmstadt Frankfurter Straße,49.88649,8.65178
@@ -17857,6 +17922,8 @@ ENTEGA DE-Darmstadt Schulstraße,49.8706,8.65593
 ENTEGA DE-Dieburg In der Altstadt,49.8976,8.84195
 ENTEGA DE-Einhausen In der Wolfshecke,49.6638,8.54357
 ENTEGA DE-Eppertshausen Kurt-Schumacher-Straße,49.9479,8.85062
+ENTEGA DE-Erzhausen Industriestraße,49.9502,8.65045
+ENTEGA DE-Erzhausen Nördliche Ringstraße,49.95612,8.64016
 ENTEGA DE-Griesheim Elbestraße,49.8693,8.56635
 ENTEGA DE-Griesheim Groß-Gerauer Straße,49.86002,8.55526
 ENTEGA DE-Groß-Umstadt Georg-August-Zinn-Straße,49.87205,8.91401
@@ -17864,6 +17931,7 @@ ENTEGA DE-Michelstadt Am Festplatz,49.6794,9.00118
 ENTEGA DE-Modautal Buchteichweg,49.77014,8.73603
 ENTEGA DE-Mörlenbach Schmittgasse,49.59973,8.73696
 ENTEGA DE-Mühltal Im Rosengarten,49.8406,8.69976
+ENTEGA DE-Ober-Ramstadt Bahnhofstraße,49.83168,8.7425
 ENTEGA DE-Rödermark Am Schwimmbad,49.97633,8.80395,18
 ENTEGA DE-Schaafheim Wilhelmstraße,49.9242,9.00292
 ENTEGA DE-Weiterstadt LOOP5,49.89237,8.60564
@@ -17909,6 +17977,7 @@ EQUAY PL-Gdańsk mjr. Henryka Sucharskiego,54.40323,18.68079
 EQUAY PL-Gdańsk Zamknięta,54.40017,18.678
 
 Eranovum ES-Arnuero Bo. el Hoyo,43.49455,-3.57265
+Eranovum ES-Castelló Carr. de Cádiz,39.061,-0.54254
 Eranovum ES-Daimús C.Assagador,38.97102,-0.15388
 Eranovum ES-Finestrat Avinguda País Valencià,38.53687,-0.17895
 Eranovum ES-Llanes Calle Camplengo,43.4234,-4.76898
@@ -19380,6 +19449,7 @@ Eviny DE-Düren Neusser Straße,50.84264,6.48626
 Eviny DE-Elmshorn Hans-Böckler-Straße,53.74904,9.68374
 Eviny DE-Falkensee Seegefelder Straße,52.55174,13.12226
 Eviny DE-Freudenstadt Ludwig-Jahn-Straße,48.4703,8.41618
+Eviny DE-Friedberg (Hessen) Anna-Kloos-Straße,50.34404,8.74522
 Eviny DE-Fürth Seeackerstraße,49.49463,10.99558
 Eviny DE-Füssen Moosangerweg,47.5826,10.69945
 Eviny DE-Gaildorf Schmiedstraße,48.99927,9.77296
@@ -19409,6 +19479,7 @@ Eviny DE-Pirmasens Zeppelinstraße,49.20467,7.6093
 Eviny DE-Pressath Eschenbacher Straße,49.76395,11.92007
 Eviny DE-Roding Bahnhofstraße,49.2026,12.50933
 Eviny DE-Rotenburg (Wümme) Auf dem Rusch,53.11455,9.41434
+Eviny DE-Sasbach Hauptstraße,48.63717,8.08694
 Eviny DE-Schwarmstedt Mönkeberg,52.68366,9.61405
 Eviny DE-Schwäbisch Gmünd In der Vorstadt,48.78916,9.83846
 Eviny DE-Sonthofen Rudolf-Diesel-Straße,47.522,10.27005
@@ -20059,7 +20130,7 @@ EWE-GO DE-Bielefeld Im Brocke,51.98002,8.48118
 EWE-GO DE-Bispingen Horstfeldweg,53.10087,9.9778
 EWE-GO DE-Bitburg Bitburger Straße,49.96256,6.54189
 EWE-GO DE-Bitterfeld-Wolfen Krondorfer Straße,51.66709,12.25948
-EWE-GO DE-Blankenburg Lerchenbreite,51.80637,10.94257,25
+EWE-GO DE-Blankenburg (Harz) Lerchenbreite,51.80634,10.94262,24
 EWE-GO DE-Blankenheim Mülheimer Feld,50.4508,6.6705
 EWE-GO DE-Bochum Dorstener Straße,51.50915,7.19054,10
 EWE-GO DE-Bochum Harpener Hellweg,51.49412,7.26231
@@ -21369,6 +21440,7 @@ Fastned DE-Isny im Allgäu Leutkircher Straße,47.70213,10.0478
 Fastned DE-Kinding Am Kreisel,48.99756,11.37536
 Fastned DE-Leutkirch im Allgäu Auf der Heid,47.83136,10.00428
 Fastned DE-Limburg an der Lahn Brüsseler Straße,50.38002,8.09275,30
+Fastned DE-Mechernich Mühlenthal B266,50.60563,6.6374
 Fastned DE-Melle Wellingholzhausenerstraße,52.19466,8.3164
 Fastned DE-Michelstadt Walther-Rathenau-Allee,49.69127,9.00318
 Fastned DE-Nersingen An der Leibi,48.41572,10.0992
@@ -21834,6 +21906,7 @@ GOFAST CH-Sursee-Schenkon,47.1845,8.11184
 GOFAST CH-Taststätte Deitingen,47.22647,7.61731
 GOFAST CH-Tenero-Contra Via Lido,46.16983,8.85474
 GOFAST CH-Thal Burietstrasse,47.47947,9.57918
+GOFAST CH-Thayngen Rohrhaldenweg,47.74036,8.71526
 GOFAST CH-Walterswil Walterswilerstrasse,47.32178,7.96441
 GOFAST CH-Wattwil Rietwisstrasse,47.29549,9.09395
 GOFAST CH-Wettswil am Albis Moosstrasse,47.33446,8.45973
@@ -21975,6 +22048,7 @@ GreenWay PL-Grajewo Białostocka,53.63287,22.47531
 GreenWay PL-Gromadka Różyniec,51.30683,15.72454
 GreenWay PL-Grudziądz Chełmińska,53.48372,18.74722
 GreenWay PL-Góra Libertowska,49.98081,19.90925
+GreenWay PL-Głogów Legnicka,51.64823,16.07836
 GreenWay PL-Katowice Bytkowska,50.29134,19.00594
 GreenWay PL-Konin Szpitalna,52.19223,18.23329
 GreenWay PL-Kopytkowo Smarzewo,53.74107,18.63955
@@ -22240,6 +22314,7 @@ Holy DE-Metzingen Ulmer Straße,48.5371,9.28463
 
 Holzverstromungsanlage DE-Diemelstadt Kupferkuhle,51.48957,9.00939
 
+HomE-of-Mobility DE-Füssen Hiebelerstraße,47.57,10.66676
 HomE-of-Mobility DE-Neu-Anspach Zeppelinstraße,50.30784,8.51674
 HomE-of-Mobility DE-Wertheim Am Fuchsenacker,49.77235,9.5854,26
 
@@ -22923,6 +22998,7 @@ Ionity DE-Dormagen Hamburger Straße,51.09327,6.8078
 Ionity DE-Eching Dieselstraße,48.31085,11.64673
 Ionity DE-Eichenzell Rhönhof,50.4883,9.70852,20
 Ionity DE-Ellwangen (Jagst) Max-Eyth-Straße,48.95663,10.18366
+Ionity DE-Enkenbach-Alsenborn Rosenhofstraße,49.48923,7.90148
 Ionity DE-Erfurt Dubliner Straße,51.0123,10.9881
 Ionity DE-Euro Rastpark Guxhagen,51.20283,9.46872,30
 Ionity DE-Euro Rastpark Himmelkron,50.05586,11.6091
@@ -24451,6 +24527,8 @@ LCT RO-Sânpetru DNVO1K,45.68885,25.62116
 LeasePlan IT-Calenzano Via Vittorio Emanuele,43.84885,11.17142
 LeasePlan IT-Fidenza Via Federico Fellini,44.88493,10.08582
 
+Leitungstiefbau-Dithmarschen DE-St. Michaelisdonn Johannßenstraße,53.98842,9.1122
+
 Leppäkoski FI-Ylöjärvi Kumitie,61.556,23.56409
 
 LEW DE-Augsburg Schaezlerstraße,48.36572,10.89253
@@ -24888,6 +24966,7 @@ Lidl DE-Brühl Steingasse,50.80688,6.89944
 Lidl DE-Buchen (Odenwald) F.-X.-Schmerbeck-Straße,49.5191,9.32427
 Lidl DE-Buchholz in der Nordheide Zimmererstraße,53.34458,9.8575
 Lidl DE-Burgdorf Ostlandring,52.44513,10.0244
+Lidl DE-Burglengenfeld Regensburger Straße,49.20058,12.05353
 Lidl DE-Butzbach John-F.-Kennedy-Straße,50.44257,8.66372,65
 Lidl DE-Buxtehude Harburger Straße,53.4739,9.7136
 Lidl DE-Böblingen Rudolf-Diesel-Straße,48.6782,9.01255
@@ -25446,7 +25525,7 @@ Lidl DE-St. Ingbert Im Stegbruch,49.28226,7.1569
 Lidl DE-St. Ingbert-Rohrbach Im Stegbruch,49.28012,7.15784
 Lidl DE-St. Leon-Rot Im Schiff,49.26863,8.6141
 Lidl DE-Stade Haddorfer Grenzweg,53.59805,9.42308
-Lidl DE-Stadtlohn Grabenstraße,51.99057,6.91403
+Lidl DE-Stadtlohn Grabenstraße,51.99042,6.91444
 Lidl DE-Staßfurt Förderstedter Straße,51.85327,11.59012
 Lidl DE-Steinheim Lipper Tor,51.87756,9.0875
 Lidl DE-Stendal Erich-Weinert-Straße,52.5976,11.83993
@@ -25885,6 +25964,7 @@ Mainova DE-Frankfurt am Main Töngesgasse,50.11379,8.68448
 Mainova DE-Frankfurt am Main Zum Rebstockbad,50.11189,8.62006
 Mainova DE-Griesheim Oberndorfer Straße,49.85222,8.55634
 Mainova DE-Hirzenhain Nidderstraße,50.39322,9.13504
+Mainova DE-Hofheim am Taunus Wickerer Weg,50.05882,8.41283
 Mainova DE-Kelsterbach Rüsselsheimer Straße,50.06218,8.528
 Mainova DE-Mainz Am Leichborn,49.99855,8.21503
 Mainova DE-Mainz Dijonstraße,49.99713,8.2304
@@ -25892,6 +25972,7 @@ Mainova DE-Niedernhausen Idsteiner Straße,50.16321,8.31372
 Mainova DE-Romrod Zeller Straße,50.7147,9.21768
 Mainova DE-Schmitten im Taunus Kanonenstraße,50.26949,8.44486
 Mainova DE-Waldbrunn (Westerwald) In der Struth,50.51855,8.10985
+Mainova DE-Walluf Am Klingenweg,50.0447,8.16125
 
 Malanka BY-Baranavichy Баранавічы вуліца Даменікана,53.15517,25.99325
 Malanka BY-Barany Бараны М-1,52.69437,25.35177
@@ -26242,6 +26323,7 @@ Mer DE-Weisel Glück-Auf-Straße,50.11655,7.81284
 Mer DE-Weißenfels Osterfeld West,51.10461,11.95474
 Mer DE-Weißwasser/Oberlausitz Sorauer Platz,51.49877,14.6342
 Mer DE-Wetzlar Hermannsteiner Straße,50.56712,8.49915
+Mer DE-Wiesbaden Gartenfeldstraße,50.06912,8.24606
 Mer DE-Wiesenfelden Georgsplatz,49.04084,12.53892
 Mer DE-Windorf Gellert,48.62471,13.22201
 Mer DE-Wörth an der Donau Straubinger Straße,48.99886,12.40554
@@ -26302,6 +26384,8 @@ Mer SE-Ystad Granatvägen,55.43818,13.79081,20
 Mer SE-Åre Björnenvägen,63.38654,13.15324
 
 Metropolis FR-Antony Av. du Général de Gaulle,48.76307,2.30663
+
+METZ DE-Karben St.-Egreve-Straße,50.2337,8.76012
 
 MFC FR-Coquelles Bd de l’Europe,50.93696,1.80845
 
@@ -27200,11 +27284,13 @@ On-Electric IT-Como Via Giovanni Perlasca,45.8084,9.0885
 
 Opel DE-Heide Hamburger Straße,54.19764,9.11647
 
+OPG DE-Bad Iburg Bielefelder Straße,52.14543,8.06047
 OPG DE-Bad Rothenfelde Am Kurpark,52.1094,8.1605
 OPG DE-Bad Rothenfelde Am Sportpark,52.10805,8.17245
 OPG DE-Bohmte Leverner Straße,52.36844,8.3154
 OPG DE-Dissen am Teutoburger Wald MarktPlatz,52.11367,8.20605
 OPG DE-Dissen am Teutoburger Wald Mühlenstraße,52.12038,8.20194
+OPG DE-Menslage Hauptstraße,52.67668,7.81734
 OPG DE-Osnabrück Birkenallee,52.28083,7.95028
 OPG DE-Osnabrück Frankenstraße,52.26825,8.0601
 OPG DE-Osnabrück Hakenstraße,52.27492,8.04273
@@ -27223,10 +27309,13 @@ Orion RS-Sokolići Соколићи Auto-put,43.93496,20.4018
 
 ORLEN DE-Altenkirchen Marktstraße,54.63193,13.34597
 ORLEN DE-Berlin Adlergestell,52.42363,13.55963
+ORLEN DE-Berlin Königin-Luise-Straße,52.4576,13.2979
 ORLEN DE-Braunschweig Neustadtring,52.27385,10.51193
 ORLEN DE-Büsum Hafentörn,54.1374,8.8733
 ORLEN DE-Dessau Helmut-Kohl-Straße,51.81223,12.24472
+ORLEN DE-Hoya Weserstraße,52.8046,9.14258
 ORLEN DE-Lübeck Bei der Lohmühle,53.8785,10.67008,30
+ORLEN DE-Malente Eutiner Straße,54.164,10.567
 ORLEN DE-Norderstedt Ulzburger Straße,53.71008,9.99967
 ORLEN DE-Preetz Wakendorfer Straße,54.2484,10.2903
 ORLEN DE-Rheine Osnabrücker Straße,52.28578,7.46529
@@ -28356,6 +28445,7 @@ Präg DE-Maßbach Am Heidig,50.17424,10.28214
 Präg DE-Memmingen Bahnhofstraße,47.98152,10.18564
 Präg DE-Memmingen Bodenseestraße,47.98036,10.17455
 Präg DE-Memmingen Lisztstraße,47.996,10.19152
+Präg DE-Naumburg (Saale) Bahnhofstraße,51.16338,11.79933
 Präg DE-Neuburg an der Donau Am Südpark,48.72005,11.17157
 Präg DE-Obergünzburg Oberer Markt,47.83898,10.4236
 Präg DE-Obergünzburg Öschweg,47.84425,10.41583
@@ -28576,6 +28666,7 @@ Regioladen DE-Bad Mergentheim Hans-Heinrich-Ehrler-Platz,49.4896,9.77288
 Regioladen DE-Bad Mergentheim Oskar-Weitbrecht-Weg,49.48655,9.7904
 Regioladen DE-Bad Mergentheim Oskar-Weitbrecht-Weg,49.48666,9.7901
 Regioladen DE-Bad Mergentheim Zaisenmühlstraße,49.49303,9.76995
+Regioladen DE-Freudenstadt Marktplatz,48.46426,8.4121
 Regioladen DE-Föritztal Steinräum,50.3435,11.21184
 Regioladen DE-Glinde Möllner Landstraße,53.5416,10.21174
 Regioladen DE-Glinde Wilhelm-Bergner-Straße,53.5317,10.22418
@@ -29088,6 +29179,8 @@ Salzburg AT-Zell am See Salzachtal-Bundesstraße,47.29976,12.78889
 
 SCAPO DE-Mainz Mombacher Straße,50.01105,8.24395
 
+SCHARR DE-Körle Nürnberger Straße,51.16753,9.52093
+
 Scheibling DE-Ratingen Holterkamp,51.31359,6.83095
 
 schneller-strom-tanken DE-Dachau Münchner Straße,48.2535,11.43987
@@ -29256,7 +29349,7 @@ Shell DE-Biberach an der Riß Leipzigstraße,48.08398,9.80067
 Shell DE-Biberach an der Riß Ulmer Straße,48.1079,9.80152,30
 Shell DE-Bielefeld Artur-Ladebeck-Straße,52.01065,8.5192
 Shell DE-Bielefeld Eckendorfer Straße,52.03311,8.55645
-Shell DE-Blankenburg Lerchenbreite,51.8061,10.9433,25
+Shell DE-Blankenburg (Harz) Lerchenbreite,51.8061,10.9433,24
 Shell DE-Bochum Bernecker Straße,51.4521,7.22464
 Shell DE-Bochum Herner Straße,51.51841,7.21283
 Shell DE-Bonn Endenicher Straße,50.73279,7.08207
@@ -29301,6 +29394,7 @@ Shell DE-Dormagen Düsseldorfer Straße,51.13368,6.8035
 Shell DE-Dormagen Hamburger Straße,51.09044,6.81175
 Shell DE-Dorsten Freudenbergstraße,51.7022,6.9298
 Shell DE-Dortmund Bornstraße,51.53094,7.47405
+Shell DE-Dortmund Frohlinder Straße,51.52507,7.36873
 Shell DE-Dortmund Ruhrallee,51.49647,7.46824
 Shell DE-Dortmund Schützenstraße,51.5272,7.45226
 Shell DE-Drebach Bahnhofstraße,50.70305,13.0562
@@ -29327,6 +29421,7 @@ Shell DE-Erkrath Max-Planck-Straße,51.20019,6.93856
 Shell DE-Eschborn Zeilsheimer Weg,50.13965,8.56456
 Shell DE-Essen Grenoblestraße,51.44616,7.08314,25
 Shell DE-Essenbach Daimlerstraße,48.58665,12.18932,20
+Shell DE-Euro Rastpark Jettingen-Scheppach,48.41194,10.4407,25
 Shell DE-Euro Rastpark Knetzgau,49.98176,10.55587,20
 Shell DE-Falkenberg Liebenwerdaer Straße,51.57739,13.24461
 Shell DE-Filderstadt Echterdinger Straße,48.67834,9.19287,20
@@ -29407,6 +29502,7 @@ Shell DE-Herrenberg Ohmstraße,48.58079,8.89393
 Shell DE-Hilden Walder Straße,51.16815,6.98386
 Shell DE-Hinterweidenthal Kaltenbach,49.20043,7.74813
 Shell DE-Hirschaid Pickelstraße,49.817,10.99175
+Shell DE-Hockenheim Lußheimer Straße,49.3145,8.53703
 Shell DE-Hockenheim Max-Planck-Straße,49.31116,8.5587
 Shell DE-Hohen Neuendorf Berliner Straße,52.66007,13.28714
 Shell DE-Holzgerlingen Hohenzollernstraße,48.64583,9.01135
@@ -29424,6 +29520,7 @@ Shell DE-Kahl am Main Aschaffenburger Straße,50.0634,9.00496
 Shell DE-Kahl am Main Aschaffenburger Straße,50.06579,9.00561
 Shell DE-Kaltenkirchen Kieler Straße,53.84098,9.94887,40
 Shell DE-Kamen Karree,51.56812,7.67446
+Shell DE-Kandern Bahnhofstraße,47.71474,7.6543
 Shell DE-Karlsdorf-Neuthard Im Entenfang,49.13521,8.52708
 Shell DE-Karlsfeld Münchner Straße,48.22449,11.46856
 Shell DE-Kempen Otto-Schott-Straße,51.37742,6.41503
@@ -29523,6 +29620,7 @@ Shell DE-Osnabrück Professor-Porsche-Straße,52.30175,7.9493
 Shell DE-Osnabrück Sutthauser Straße,52.24926,8.03747
 Shell DE-Ostfildern Felix Wankelstraße,48.71349,9.30855,30
 Shell DE-Ottweiler Bliesstraße,49.408,7.16742
+Shell DE-Papendorf Sandkrug,52.04582,12.1149
 Shell DE-Pegau Leipziger Vorstadt,51.16486,12.26405
 Shell DE-Petershagen Mierwerder Weg,52.51906,13.7697
 Shell DE-Pinneberg Rellinger Straße,53.64822,9.82095
@@ -29905,6 +30003,7 @@ Smatrics AT-Steinach Brennerstraße,47.09924,11.46387
 Smatrics AT-Steyr Ennser Straße,48.05738,14.42012
 Smatrics AT-Steyr Kaserngasse,48.04847,14.41566
 Smatrics AT-Stockerau Rudolf Diesel-Straße,48.38917,16.17985
+Smatrics AT-Stockerau Wienerstraße,48.38536,16.23664
 Smatrics AT-Stockerau Wienerstraße,48.3857,16.23564
 Smatrics AT-Stoob Burgenland Straße,47.51374,16.48885
 Smatrics AT-Strasshof an der Nordbahn,48.32138,16.66493
@@ -30006,6 +30105,8 @@ Smopi DE-Merklingen Industriestraße,48.51514,9.75867,20
 Smopi DE-München Arnulfstraße,48.14212,11.55253
 Smopi DE-Nürnberg Kurt-Triest-Straße,49.43086,11.04335
 
+SOCAR CH-Wohlen Frohburgstrasse,47.3387,8.27368
+
 SolarHub AU-Mitchell ACT Flemington Rd,-35.21779,149.14409
 
 solid DE-Bad Windsheim Illesheimer Straße,49.49613,10.40525
@@ -30049,6 +30150,7 @@ Stark DE-Hauenstein Alte Bundesstraße,49.20005,7.83614,25
 Stark DE-Ringsheim Ruster Straße,48.24998,7.76947
 Stark DE-Scharbeutz Bormwiese,54.05472,10.73083
 Stark DE-Sinzig Industriestraße,50.5461,7.25964
+Stark DE-St. Leon-Rot Im Schiff,49.2685,8.61567
 Stark DE-Viernheim Heidelberger Straße,49.52652,8.57065
 
 Stations-e FR-Draveil Rue Ferdinand Buisson,48.6735,2.40768
@@ -30176,6 +30278,7 @@ SW-Bochum DE-Bochum Ruhrpark,51.49406,7.28446,25
 SW-Bochum DE-Bochum Stadionring,51.49312,7.23352
 SW-Bochum DE-Bochum Surenfeldstraße,51.42088,7.16754
 SW-Bochum DE-Bochum Wattenscheider Hellweg,51.45717,7.13412
+SW-Bochum DE-Bochum Westenfelder Straße,51.46516,7.14916
 SW-Bonn DE-Bonn Beethovenallee,50.68582,7.15697
 SW-Bonn DE-Bonn Bertha-von-Suttner-Platz,50.73732,7.10277
 SW-Bonn DE-Bonn Clemens-August-Straße,50.72128,7.08773,30
@@ -30284,6 +30387,7 @@ SW-Düsseldorf DE-Düsseldorf Schloßstraße,51.24258,6.78986
 SW-Düsseldorf DE-Düsseldorf Südring,51.20007,6.76885
 SW-Elmshorn DE-Elmshorn Ernst-Abbe-Straße,53.74434,9.69923
 SW-Elmshorn DE-Elmshorn Hamburger Straße,53.74843,9.69172
+SW-Elmshorn DE-Elmshorn Hermann-Ehlers-Weg,53.74756,9.6769
 SW-Elmshorn DE-Elmshorn Koppeldamm,53.76263,9.67177
 SW-Elmshorn DE-Elmshorn Schulstraße,53.75397,9.6548
 SW-Elmshorn DE-Elmshorn Südufer,53.75182,9.65411,30
@@ -30335,6 +30439,7 @@ SW-Görlitz DE-Görlitz Bismarckstraße,51.15398,14.98972
 SW-Görlitz DE-Görlitz Demianiplatz,51.15504,14.9848
 SW-Görlitz DE-Görlitz Jüdenstraße,51.15784,14.98963
 SW-Görlitz DE-Görlitz Pomologische GartenStraße,51.14131,14.97656
+SW-Göttingen DE-Göttingen Albaniplatz,51.53453,9.94148
 SW-Güstrow DE-Güstrow Schloßberg,53.79112,12.17567
 SW-Haan DE-Haan Bahnhof Gruiten,51.21512,7.00996
 SW-Haan DE-Haan Kaiserstraße,51.19363,7.01348
@@ -30634,6 +30739,7 @@ SW-Waldmünchen DE-Waldmünchen Leißstraße,49.3773,12.70462
 SW-Waldmünchen DE-Waldmünchen Schulstraße,49.37883,12.70705
 SW-Warendorf DE-Warendorf Ostwall,51.94995,7.9905
 SW-Wasserburg DE-Wasserburg am Inn Max-Emanuel-Platz,48.061,12.23495,25
+SW-Wedel DE-Wedel Gorch-Fock-Straße,53.5804,9.70224
 SW-Wedel DE-Wedel Strandbaddamm,53.57183,9.69632
 SW-Weilheim DE-Weilheim in Oberbayern Lohgasse,47.84052,11.13694
 SW-Weimar DE-Weimar Damaschkestraße,50.98012,11.30919
@@ -31142,6 +31248,7 @@ TEAG DE-Magdala Auf der Schanze,50.90078,11.44596
 TEAG DE-Marburg Alte Kasseler Straße,50.82424,8.77443
 TEAG DE-Marburg Am Richtsberg,50.7938,8.7859
 TEAG DE-Marburg Temmlerstraße,50.7888,8.7648
+TEAG DE-Mellingen Aralallee,50.93485,11.39073
 TEAG DE-Mellingen Hainholzstraße,50.93644,11.38956
 TEAG DE-Mittenaar An der B 255,50.69835,8.40535
 TEAG DE-Mühlhausen/Thüringen Feldstraße,51.2134,10.46093
@@ -32519,6 +32626,7 @@ westenergie DE-Saffig Rauschermühlenstraße,50.38793,7.40462
 westenergie DE-Scharbeutz Am Bürgerhaus,54.02151,10.74924
 westenergie DE-Scharbeutz Strandallee,54.01225,10.76887
 westenergie DE-Schillingen Hochwaldstraße,49.63436,6.78597
+westenergie DE-Schwollen Hauptstraße,49.70435,7.18433
 westenergie DE-Timmendorfer Strand Wohldstraße,54.00017,10.77326
 westenergie DE-Wesel Reeser Landstraße,51.6665,6.60876
 
@@ -32663,6 +32771,8 @@ Wien-Energie AT-Wiener Neudorf Multiplex,48.10334,16.31917,60
 Wiiiz FR-Cannes Bd Général Vautrin,43.54863,7.03206
 Wiiiz FR-Grasse Pl. de la Buanderie,43.66096,6.9234,30
 
+wind2move DE-Aldenhoven Industriestraße,50.9012,6.30527
+
 Windenergie-Dipbach DE-Neubrunn Point,49.7321,9.67774
 
 Wirelane DE-Achim Uphusener Dorfstraße,53.0282,8.97063
@@ -32727,6 +32837,7 @@ WSW DE-Wuppertal Mirker Straße,51.26625,7.14414
 WSW DE-Wuppertal Zentrale,51.27919,7.18726,30
 
 WVV DE-Sommerhausen Jahnstraße,49.70852,10.02362
+WVV DE-Würzburg Bockgasse,49.79178,9.92926
 WVV DE-Würzburg Leightonstraße,49.78672,9.98062
 WVV DE-Würzburg Pleichertorstraße,49.79891,9.92584
 WVV DE-Würzburg Residenzplatz,49.79264,9.93701
