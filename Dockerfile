@@ -8,6 +8,7 @@ RUN echo "Europe/Berlin" > /etc/timezone && dpkg-reconfigure -f noninteractive t
 # install packages
 RUN echo "TARGETARCH=${TARGETARCH}"  
 RUN mkdir -p /etc/lucidapi
+RUN mkdir -p /etc/mbapi2020
 RUN mkdir -p /etc/teslalogger
 RUN mkdir -p /etc/teslalogger/sqlschema
 RUN mkdir -p /etc/teslalogger/git/TeslaLogger/Grafana

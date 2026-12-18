@@ -526,7 +526,11 @@ else
 				echo("</td>\r\n");
 
 
-				echo("		<td><a href='password.php?id=$id&vin=$vin'>");
+				$editpage = "password.php";
+				if ($cartype == "MERCEDES")
+					$editpage = "mercedespassword.php";
+
+				echo("		<td><a href='$editpage?id=$id&vin=$vin'>");
 				echo t("Edit");
 				echo("</a></td>\r\n");
 				echo("	</tr>\r\n");
@@ -537,6 +541,7 @@ else
 	<div class="tl-form-actions" style="display:flex; justify-content:flex-start; gap:12px; margin-top:16px;">
 		<button onClick="location.href='password.php?id=-1'"><?php t("New Tesla"); ?></button>
 		<button onClick="location.href='lucidpassword.php?id=-1'"><?php t("New Lucid"); ?></button>
+		<button onClick="location.href='mercedespassword.php?id=-1'"><?php t("New Mercedes"); ?></button>
 	</div>
 </div>
 </div>

@@ -1,0 +1,168 @@
+{
+  "vin": "W1V44780131300001",
+  "licenseplate": "SF-XX 123E",
+  "updated_at": "2026-12-18T17:51:44+01:00",
+  "meta": {
+    "licenseplate": "SF-XX 123E",
+    "baumuster_description": "EQV 300 AVANTGARDE Lang",
+    "model_description": "EQV 300 AVANTGARDE",
+    "software_version": "11.0.9 (D)",
+    "model": ""
+  },
+  "signals": {
+    "odometer.odo": {
+      "value": "28282",
+      "unit": "KILOMETERS",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521410",
+      "display_value": "28282"
+    },
+    "odometer.ignitionstate": {
+      "value": 0,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521432",
+      "display_value": null
+    },
+    "odometer.outsideTemperature": {
+      "value": 0,
+      "unit": null,
+      "retrievalstatus": 4,
+      "timestamp": 0,
+      "display_value": null
+    },
+    "location.positionLat": {
+      "value": 50.658545,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521432",
+      "display_value": null
+    },
+    "location.positionLong": {
+      "value": 7.306014,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521432",
+      "display_value": null
+    },
+    "location.positionHeading": {
+      "value": 153.5,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521432",
+      "display_value": null
+    },
+    "electric.rangeelectric": {
+      "value": "154",
+      "unit": "KILOMETERS",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797599473",
+      "display_value": "154"
+    },
+    "electric.maxSoc": {
+      "value": "80",
+      "unit": "PERCENT",
+      "retrievalstatus": "VALID",
+      "timestamp": "1796812371",
+      "display_value": "80"
+    },
+    "electric.soc": {
+      "value": "41",
+      "unit": "PERCENT",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797542477",
+      "display_value": "41"
+    },
+    "electric.chargingactive": {
+      "value": 0,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797177404",
+      "display_value": null
+    },
+    "electric.chargingstatus": {
+      "value": 2,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797596082",
+      "display_value": null
+    },
+    "electric.chargingPower": {
+      "value": 0,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797599473",
+      "display_value": null
+    },
+    "precond.precondActive": {
+      "value": false,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797505087",
+      "display_value": null
+    },
+    "doors.doorLockStatusOverall": {
+      "value": 0,
+      "unit": null,
+      "retrievalstatus": 4,
+      "timestamp": 0,
+      "display_value": null
+    },
+    "doors.doorlockstatusvehicle": {
+      "value": 2,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797599375",
+      "display_value": null
+    },
+    "tires.tirepressureRearLeft": {
+      "value": 270.0,
+      "unit": "KPA",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521304",
+      "display_value": "270"
+    },
+    "tires.tirepressureRearRight": {
+      "value": 272.5,
+      "unit": "KPA",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521168",
+      "display_value": "270"
+    },
+    "tires.tirepressureFrontRight": {
+      "value": 277.5,
+      "unit": "KPA",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521236",
+      "display_value": "275"
+    },
+    "tires.tirepressureFrontLeft": {
+      "value": 272.5,
+      "unit": "KPA",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521299",
+      "display_value": "270"
+    },
+    "tires.lastTirepressureTimestamp": {
+      "value": "1797521423",
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521423",
+      "display_value": null
+    },
+    "car.last_message_received": {
+      "value": "2026-12-18T17:51:44",
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": null,
+      "display_value": null
+    },
+    "car.data_collection_mode": {
+      "value": "push",
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": 1797612704.186075,
+      "display_value": null
+    }
+  }
+}

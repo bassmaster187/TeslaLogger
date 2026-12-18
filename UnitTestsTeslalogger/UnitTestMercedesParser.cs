@@ -1,0 +1,205 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
+using System.IO;
+using TeslaLogger;
+using TeslaLoggerNET8.Mercedes;
+
+namespace UnitTestsTeslalogger
+{
+    /// <summary>
+    /// Tests the Mercedes signal parser (MercedesWebHelper.ParseMercedesData) against JSON
+    /// documents of the mbapi2020 standalone daemon. Fixtures are based on real daemon output
+    /// for an EQV 300 (VIN and license plate anonymized) and live in testdata/Mercedes_*.json.
+    /// </summary>
+    [TestClass]
+    public class UnitTestMercedesParser
+    {
+        // A parked snapshot: core telemetry, lock fallback and TPMS must all be parsed.
+        [TestMethod]
+        public void Mercedes_ParkedSnapshot_ParsesCoreTelemetry()
+        {
+            MercedesCar c = NewMercedesCar();
+            MercedesWebHelper wh = (MercedesWebHelper)c.webhelper;
+            wh.databaseCalls = false;
+
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
+
+            Assert.AreEqual(41, c.CurrentJSON.current_battery_level, "electric.soc = 41");
+            Assert.AreEqual(154, c.CurrentJSON.current_ideal_battery_range_km, "electric.rangeelectric = 154 km");
+            Assert.AreEqual(28282, c.CurrentJSON.current_odometer, "odometer.odo = 28282 km");
+            Assert.AreEqual(80, c.CurrentJSON.charge_limit_soc, "electric.maxSoc = 80 %");
+            Assert.AreEqual(50.658545, c.CurrentJSON.GetLatitude(), 6, "location.positionLat");
+            Assert.AreEqual(7.306014, c.CurrentJSON.GetLongitude(), 6, "location.positionLong");
+            Assert.AreEqual(154, c.CurrentJSON.heading, "location.positionHeading 153.5 rounds to 154");
+            Assert.IsFalse(c.CurrentJSON.current_is_preconditioning, "precond.precondActive = false");
+
+            Assert.IsFalse(wh.ChargingState(), "chargingactive 0 + chargingstatus 2 (charge break) must not be charging");
+            Assert.IsFalse(wh.DrivingState(), "ignitionstate 0 and no movement must not be driving");
+
+            double[] tires = wh.LastTirePressuresBar();
+            Assert.AreEqual(2.725, tires[0], 3, "front left 272.5 kPa -> 2.725 bar");
+            Assert.AreEqual(2.775, tires[1], 3, "front right 277.5 kPa -> 2.775 bar");
+            Assert.AreEqual(2.70, tires[2], 3, "rear left 270.0 kPa -> 2.70 bar");
+            Assert.AreEqual(2.725, tires[3], 3, "rear right 272.5 kPa -> 2.725 bar");
+        }
+
+        // Model name and software version come from the CAI master data in meta, not from signals.
+        [TestMethod]
+        public void Mercedes_ModelAndSoftwareVersion_ComeFromMeta()
+        {
+            MercedesCar c = NewMercedesCar();
+            MercedesWebHelper wh = (MercedesWebHelper)c.webhelper;
+            wh.databaseCalls = false;
+
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
+
+            Assert.AreEqual("Mercedes EQV 300 AVANTGARDE", c.ModelName);
+            Assert.AreEqual("11.0.9 (D) 0000", c.CurrentJSON.current_car_version,
+                "head unit version is stored with the Teslalogger ' 0000' build suffix");
+        }
+
+        // The EQV reports doorLockStatusOverall as error (retrievalstatus 4); the parser must
+        // fall back to doorlockstatusvehicle (2 = locked) and later to its 0 = unlocked value.
+        [TestMethod]
+        public void Mercedes_LockStatus_FallsBackToDoorLockStatusVehicle()
+        {
+            MercedesCar c = NewMercedesCar();
+            MercedesWebHelper wh = (MercedesWebHelper)c.webhelper;
+            wh.databaseCalls = false;
+
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
+            Assert.IsTrue(wh.DoorLocked(), "doorlockstatusvehicle 2 must be read as locked");
+
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_charging.json"));
+            Assert.IsFalse(wh.DoorLocked(), "doorlockstatusvehicle 0 must clear the lock state");
+        }
+
+        // Fast charging (chargingactive 1, chargingstatus 6) must be detected as charging.
+        [TestMethod]
+        public void Mercedes_ChargingSnapshot_IsCharging()
+        {
+            MercedesCar c = NewMercedesCar();
+            MercedesWebHelper wh = (MercedesWebHelper)c.webhelper;
+            wh.databaseCalls = false;
+
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_charging.json"));
+
+            Assert.IsTrue(wh.ChargingState(), "chargingactive 1 / chargingstatus 6 must be charging");
+            Assert.AreEqual(55, c.CurrentJSON.current_battery_level, "electric.soc = 55");
+            Assert.AreEqual(4.5, c.CurrentJSON.current_outside_temperature, 1, "outsideTemperature = 4.5 C");
+            Assert.IsTrue(c.CurrentJSON.current_is_preconditioning, "precond.precondActive = true");
+        }
+
+        // Ignition On (ignitionstate 4) means driving even for a single fresh snapshot.
+        [TestMethod]
+        public void Mercedes_IgnitionOn_IsDriving()
+        {
+            MercedesCar c = NewMercedesCar();
+            MercedesWebHelper wh = (MercedesWebHelper)c.webhelper;
+            wh.databaseCalls = false;
+
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_driving.json"));
+
+            Assert.IsTrue(wh.DrivingState(), "ignitionstate 4 (On) must be driving");
+            Assert.IsFalse(wh.ChargingState(), "chargingstatus 3 (unplugged) must not be charging");
+        }
+
+        // Movement must also be detected from odometer / position deltas alone (the parked
+        // snapshot is the baseline, the driving snapshot moves ~15 km in 15 min).
+        [TestMethod]
+        public void Mercedes_OdometerAndPositionDelta_MarksMovement()
+        {
+            MercedesCar c = NewMercedesCar();
+            MercedesWebHelper wh = (MercedesWebHelper)c.webhelper;
+            wh.databaseCalls = false;
+
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
+            Assert.IsFalse(wh.DrivingState(), "the parked baseline snapshot must not be driving");
+
+            MercedesCar c2 = NewMercedesCar();
+            MercedesWebHelper wh2 = (MercedesWebHelper)c2.webhelper;
+            wh2.databaseCalls = false;
+            wh2.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
+            wh2.ParseMercedesData(LoadJson("Mercedes_EQV300_driving.json"));
+
+            Assert.IsTrue(wh2.DrivingState(), "odometer +15 km / moved position must be driving");
+            Assert.IsTrue(wh.CurrentSpeedKmh() == 0, "the parked-only car must not report speed");
+        }
+
+        // Signals whose retrievalstatus is an error code (e.g. 4) must be ignored completely,
+        // even when they carry a value.
+        [TestMethod]
+        public void Mercedes_InvalidRetrievalStatus_IsSkipped()
+        {
+            MercedesCar c = NewMercedesCar();
+            MercedesWebHelper wh = (MercedesWebHelper)c.webhelper;
+            wh.databaseCalls = false;
+
+            string snippet = "{\"vin\":\"W1V44780131300001\",\"meta\":{},\"signals\":{" +
+                "\"electric.soc\":{\"value\":\"77\",\"retrievalstatus\":4,\"timestamp\":\"1797600000\"}," +
+                "\"electric.rangeelectric\":{\"value\":\"120\",\"retrievalstatus\":\"VALID\",\"timestamp\":\"1797600000\"}" +
+                "}}";
+
+            wh.ParseMercedesData(snippet);
+
+            Assert.AreEqual(0, c.CurrentJSON.current_battery_level,
+                "soc with retrievalstatus 4 must be ignored even though it has a value");
+            Assert.AreEqual(120, c.CurrentJSON.current_ideal_battery_range_km,
+                "the VALID rangeelectric signal must still be processed");
+        }
+
+        // VIN pre-filter: Mercedes WMIs only - BMW / VW / Tesla must not match, and the decoder
+        // must not run the Tesla position decoder on a Mercedes VIN.
+        [TestMethod]
+        public void Mercedes_VinDecoder_RecognizesMercedesWmis()
+        {
+            foreach (string vin in new[] { "W1V44780131300001", "W1K0160231A123456", "WDB21003212123456", "WME00053013123456" })
+                Assert.IsTrue(Tools.IsMercedesVin(vin), vin + " must be recognized as Mercedes");
+
+            foreach (string vin in new[] { "WBA3A50574K123456", "WVWZZZ1KZW1234567", "5YJ3E1EA7KF123456" })
+                Assert.IsFalse(Tools.IsMercedesVin(vin), vin + " must not be recognized as Mercedes");
+
+            string result = Tools.VINDecoder("W1V44780131300001", out int year, out string carType,
+                out bool awd, out bool mic, out string battery, out string motor, out bool mig)?.ToString() ?? carType;
+
+            Assert.AreEqual("Mercedes", carType, "Mercedes VINs must not be decoded by the Tesla decoder");
+            Assert.AreEqual(0, year, "a Mercedes VIN carries no Tesla model year");
+        }
+
+        // The license plate from meta becomes the vehicle display name, but only while the
+        // wizard's "Car <id>" placeholder is still in place - a custom name is never touched.
+        [TestMethod]
+        public void Mercedes_LicensePlate_BecomesDisplayName()
+        {
+            MercedesCar c = NewMercedesCar("Car 1");
+            MercedesWebHelper wh = (MercedesWebHelper)c.webhelper;
+            wh.databaseCalls = false;
+
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
+            Assert.AreEqual("SF-XX 123E", c.DisplayName, "placeholder must be replaced by the license plate");
+
+            MercedesCar c2 = NewMercedesCar("Betty");
+            MercedesWebHelper wh2 = (MercedesWebHelper)c2.webhelper;
+            wh2.databaseCalls = false;
+            wh2.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
+            Assert.AreEqual("Betty", c2.DisplayName, "a custom name must not be overwritten");
+        }
+
+        private static MercedesCar NewMercedesCar(string displayName = "EQV")
+        {
+            // CarInDB 0 keeps the car out of Allcars / the polling loop and avoids DB access.
+            return new MercedesCar(0, "mercedes@example.com", "secret", 0, "MERCEDES", DateTime.Now,
+                "", "MERCEDES", "", "", displayName, "W1V44780131300001", "", null, false);
+        }
+
+        private static string LoadJson(string filename)
+        {
+            // Same relative lookup the other parser tests use (working dir is the test output dir).
+            string path = "../../testdata/" + filename;
+            if (!File.Exists(path))
+                path = "../" + path;
+
+            return File.ReadAllText(path);
+        }
+    }
+}

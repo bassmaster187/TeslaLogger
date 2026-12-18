@@ -11,6 +11,7 @@ using Newtonsoft.Json;
 using System.Diagnostics;
 using TeslaLoggerNET8.Lucid;
 using TeslaLoggerNET8.Kafka;
+using TeslaLoggerNET8.Mercedes;
 
 namespace TeslaLogger
 {
@@ -329,6 +330,10 @@ namespace TeslaLogger
                 if (car_type == "LUCID")
                 {
                     LucidCar car = new LucidCar(id, Name, Password, car_id_in_account, "LUCID", tesla_token_expire, Model_Name, car_type, car_special_type, car_trim_badging, display_name, vin, tasker_hash, wh_tr, fleetAPI, oldCarState, wheel_type);
+                }
+                else if (car_type == "MERCEDES")
+                {
+                    MercedesCar car = new MercedesCar(id, Name, Password, car_id_in_account, "MERCEDES", tesla_token_expire, Model_Name, car_type, car_special_type, car_trim_badging, display_name, vin, tasker_hash, wh_tr, fleetAPI, oldCarState, wheel_type);
                 }
                 else if (isKafkaCar)
                 {

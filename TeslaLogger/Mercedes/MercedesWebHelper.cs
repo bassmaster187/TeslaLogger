@@ -1,0 +1,733 @@
+using Newtonsoft.Json.Linq;
+using System;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+using TeslaLogger;
+
+namespace TeslaLoggerNET8.Mercedes
+{
+    /// <summary>
+    /// WebHelper for Mercedes-Benz vehicles. It does not talk to Mercedes directly:
+    /// the mbapi2020 standalone daemon (MercedesDaemon) keeps the Mercedes websocket
+    /// connection and writes one JSON file per VIN. This class ensures the daemon
+    /// runs, reads that file and maps the Mercedes signals onto the TeslaLogger
+    /// car state / database - the same job LucidWebHelper does for Lucid.
+    /// </summary>
+    internal class MercedesWebHelper : WebHelper
+    {
+        // Parsed signal state
+        private double battery_level;
+        private double ideal_battery_range;      // km
+        private double odometer_km;
+        private double charging_power_kw;
+        private bool charging_active;            // electric.chargingactive
+        private bool charging_status_active;     // electric.chargingstatus charging/slow/fast
+        private bool hvac_preconditioning;
+        private bool isDoorLocked;
+        private int ignitionstate = -1;          // 0 locked, 1 off, 2 accessory, 4 on, 5 start
+        private double outside_temperature = double.NaN;
+        private double latitude;
+        private double longitude;
+
+        // TPMS
+        private double tire_front_left_bar;
+        private double tire_front_right_bar;
+        private double tire_rear_left_bar;
+        private double tire_rear_right_bar;
+        private long tire_pressure_last_ts;
+
+        // Movement detection (Mercedes sends no speed signal)
+        private double lastOdoKm;
+        private long lastOdoTs;
+        private double lastPosLat;
+        private double lastPosLon;
+        private long lastPosTs;
+        private DateTime lastMovementUtc = DateTime.MinValue;
+        private double speedKmh;
+
+        private DateTime lastNewData = DateTime.MinValue;
+        private DateTime lastTireTs = DateTime.MinValue;
+
+        // When false the parser only updates in-memory state and skips every database side
+        // effect. Used by the unit tests that replay recorded Mercedes JSON files.
+        internal bool databaseCalls = true;
+
+        internal MercedesWebHelper(MercedesCar car) : base(car)
+        {
+            car.CurrentJSON.current_car_version = car.CarInDB > 0 ? car.DbHelper.GetLastCarVersion() : "";
+
+            byte[] tempTasker = Encoding.UTF8.GetBytes(car.Vin + car.TeslaName);
+
+            car.TaskerHash = string.Empty;
+            using (DamienG.Security.Cryptography.Crc32 crc32 = new DamienG.Security.Cryptography.Crc32())
+            {
+                foreach (byte b in crc32.ComputeHash(tempTasker))
+                {
+                    car.TaskerHash += b.ToString("x2").ToLower();
+                }
+            }
+        }
+
+        public override bool RestoreToken()
+        {
+            return true;
+        }
+
+        public override string GetVehicles()
+        {
+            return "";
+        }
+
+        public override async Task<string> IsOnlineAsync(bool returnOnUnauthorized = false)
+        {
+            GetNewData();
+
+            TimeSpan ts = DateTime.Now - lastUpdateEfficiency;
+
+            if (ts.TotalMinutes > 240)
+            {
+                UpdateEfficiency();
+                lastUpdateEfficiency = DateTime.Now;
+            }
+
+            // The daemon does the heavy lifting; from TeslaLogger's point of view the
+            // car is always reachable (reading the JSON file never fails on the API).
+            return "online";
+        }
+
+        public override async Task<bool> IsDrivingAsync(bool justinsertdb = false)
+        {
+            GetNewData();
+
+            // No speed/gear signal: movement is detected from odometer and position deltas
+            // plus the ignition state (4 = On, 5 = Start).
+            bool isDriving = (DateTime.UtcNow - lastMovementUtc).TotalSeconds < 240
+                || ignitionstate == 4 || ignitionstate == 5;
+
+            if (justinsertdb || isDriving)
+            {
+                var ts = Tools.ToUnixTime(DateTime.UtcNow) * 1000;
+                await SendDataToAbetterrouteplannerAsync(ts, battery_level, speedKmh, false, 0, latitude, longitude);
+
+                // Mercedes reports no power-tap value, so power stays null.
+                int id = await car.DbHelper.InsertPosAsync(ts.ToString(), latitude, longitude, (int)Math.Round(speedKmh), null, car.CurrentJSON.current_odometer, ideal_battery_range, ideal_battery_range, battery_level, car.CurrentJSON.current_inside_temperature, car.CurrentJSON.current_outside_temperature, elevation);
+                car.Log("Insert Pos " + id);
+            }
+
+            if (isDriving)
+                lastIsDriveTimestamp = DateTime.Now;
+
+            return isDriving;
+        }
+
+        public override async Task<bool> IsChargingAsync(bool justCheck = false, bool noMemcache = false)
+        {
+            GetNewData();
+
+            var charging = charging_active || charging_status_active;
+            var ts = Tools.ToUnixTime(DateTime.UtcNow) * 1000;
+
+            string chargerPower = ((int)Math.Round(charging_power_kw)).ToString();
+            string batteryLevel = ((int)Math.Round(battery_level)).ToString();
+
+            if (!justCheck || charging)
+            {
+                bool forceInsert = justCheck && charging; //force insert first charging point
+
+                car.Log("Insert Charging " + batteryLevel);
+                _ = SendDataToAbetterrouteplannerAsync(ts, car.CurrentJSON.current_battery_level, 0, true, charging_power_kw, car.CurrentJSON.GetLatitude(), car.CurrentJSON.GetLongitude());
+
+                // Mercedes does not report the added energy per charging point, so charge_energy_added stays 0.
+                car.DbHelper.InsertCharging(ts.ToString(), batteryLevel, "0", chargerPower, (double)Tools.KmToMl(ideal_battery_range, 1), (double)Tools.KmToMl(ideal_battery_range, 1), "0", "0", "0", car.CurrentJSON.current_outside_temperature, forceInsert, "0", "0");
+            }
+
+            return charging;
+        }
+
+        public override async Task<double> GetOdometerAsync()
+        {
+            GetNewData();
+
+            return car.CurrentJSON.current_odometer;
+        }
+
+        /// <summary>
+        /// Current charging/driving state derived by the parser - split out for unit tests.
+        /// </summary>
+        internal bool ChargingState()
+        {
+            return charging_active || charging_status_active;
+        }
+
+        internal bool DrivingState()
+        {
+            return (DateTime.UtcNow - lastMovementUtc).TotalSeconds < 240 || ignitionstate == 4 || ignitionstate == 5;
+        }
+
+        internal bool DoorLocked()
+        {
+            return isDoorLocked;
+        }
+
+        internal double CurrentSpeedKmh()
+        {
+            return speedKmh;
+        }
+
+        internal double[] LastTirePressuresBar()
+        {
+            return new double[] { tire_front_left_bar, tire_front_right_bar, tire_rear_left_bar, tire_rear_right_bar };
+        }
+
+        private void GetNewData()
+        {
+            var ts = DateTime.UtcNow - lastNewData;
+            if (ts.TotalSeconds < 5)
+                return;
+
+            MercedesDaemon.EnsureRunning(car.TeslaName, car.TeslaPasswort, car.FleetApiAddress, car);
+
+            string path = MercedesDaemon.JsonFilePath(car.TeslaName, car.FleetApiAddress, car.Vin);
+
+            string lastData;
+            try
+            {
+                lastData = File.ReadAllText(path);
+            }
+            catch (FileNotFoundException)
+            {
+                lastNewData = DateTime.UtcNow.AddMinutes(1);
+                car.Log("Mercedes data file not created yet: " + path);
+                return;
+            }
+            catch (IOException)
+            {
+                // The daemon writes to a .tmp file and renames - a pure race, retry next round.
+                lastNewData = DateTime.UtcNow.AddSeconds(2);
+                return;
+            }
+
+            lastNewData = DateTime.UtcNow;
+
+            ParseMercedesData(lastData);
+        }
+
+        /// <summary>
+        /// Parses one &lt;VIN&gt;.json document written by the mbapi2020 standalone daemon
+        /// and updates the car state. Extracted from GetNewData so it can be unit tested
+        /// against recorded files (testdata/Mercedes_*.json) without daemon or DB.
+        /// </summary>
+        internal void ParseMercedesData(string json)
+        {
+            JObject doc;
+            try
+            {
+                doc = JObject.Parse(json);
+            }
+            catch (Exception ex)
+            {
+                car.Log("Mercedes: cannot parse JSON: " + ex.Message);
+                return;
+            }
+
+            var signals = doc["signals"] as JObject;
+            if (signals == null)
+            {
+                car.Log("Mercedes: JSON has no signals section");
+                return;
+            }
+
+            var meta = doc["meta"] as JObject;
+
+            // ---- meta: model name and software version come from the CAI master data ----
+            string modelDescription = MetaString(meta, "model_description");
+            if (string.IsNullOrEmpty(modelDescription))
+                modelDescription = MetaString(meta, "baumuster_description");
+            if (string.IsNullOrEmpty(modelDescription))
+                modelDescription = MetaString(meta, "model");
+
+            if (!string.IsNullOrEmpty(modelDescription) && car.ModelName != "Mercedes " + modelDescription)
+            {
+                car.ModelName = "Mercedes " + modelDescription;
+                if (databaseCalls)
+                {
+                    car.WriteSettings();
+                    car.webhelper.TaskerWakeupfile(true);
+                }
+            }
+
+            string softwareVersion = MetaString(meta, "software_version");
+            if (!string.IsNullOrEmpty(softwareVersion))
+                handleCarVersion(softwareVersion);
+
+            // The license plate is the most natural vehicle name for a Mercedes.
+            // Only replace the wizard's "Car <id>" placeholder, never a custom name.
+            string licenseplate = MetaString(meta, "licenseplate");
+            if (!string.IsNullOrEmpty(licenseplate)
+                && (string.IsNullOrEmpty(car.DisplayName) || car.DisplayName.StartsWith("Car ", StringComparison.Ordinal)))
+            {
+                car.DisplayName = licenseplate;
+                if (databaseCalls)
+                    car.WriteSettings();
+            }
+
+            // ---- odometer / movement ----
+            var odoSig = signals["odometer.odo"];
+            if (IsValid(odoSig))
+            {
+                double? odo = AsDouble(odoSig);
+                long? ts = AsTimestamp(odoSig);
+
+                if (odo.HasValue)
+                {
+                    car.CurrentJSON.current_odometer = odo.Value;
+
+                    if (lastOdoKm > 0 && odo.Value > lastOdoKm)
+                    {
+                        double deltaKm = odo.Value - lastOdoKm;
+                        double dtSec = ts.HasValue && lastOdoTs > 0 ? ts.Value - lastOdoTs : 0;
+                        double odoSpeed = dtSec > 0 ? Math.Min(deltaKm * 3600.0 / dtSec, 220) : speedKmh;
+                        MarkMovement(odoSpeed);
+                    }
+
+                    if (!ts.HasValue || lastOdoTs <= ts.Value)
+                    {
+                        lastOdoKm = odo.Value;
+                        lastOdoTs = ts.HasValue ? ts.Value : lastOdoTs;
+                    }
+                    odometer_km = odo.Value;
+                }
+            }
+
+            var latSig = signals["location.positionLat"];
+            var lonSig = signals["location.positionLong"];
+            if (IsValid(latSig) && IsValid(lonSig))
+            {
+                // Mercedes sends the numbers as double or as comma-decimal strings.
+                double? lat = AsDouble(latSig);
+                double? lon = AsDouble(lonSig);
+                long? ts = AsTimestamp(latSig);
+
+                if (lat.HasValue && lon.HasValue && lat.Value != 0 && lon.Value != 0)
+                {
+                    car.CurrentJSON.SetLatitude(lat.Value);
+                    car.CurrentJSON.SetLongitude(lon.Value);
+                    latitude = lat.Value;
+                    longitude = lon.Value;
+
+                    var headingSig = signals["location.positionHeading"];
+                    if (IsValid(headingSig))
+                    {
+                        double? heading = AsDouble(headingSig);
+                        if (heading.HasValue)
+                            car.CurrentJSON.heading = (int)Math.Round(heading.Value);
+                    }
+
+                    if (ts.HasValue && lastPosTs > 0 && lastPosTs < ts.Value)
+                    {
+                        double dtSec = ts.Value - lastPosTs;
+                        double distKm = HaversineKm(lastPosLat, lastPosLon, lat.Value, lon.Value);
+                        if (distKm > 0.05 && dtSec > 5 && dtSec < 3600)
+                            MarkMovement(Math.Min(distKm * 3600.0 / dtSec, 220));
+                    }
+
+                    if (ts.HasValue)
+                    {
+                        lastPosTs = ts.Value;
+                        lastPosLat = lat.Value;
+                        lastPosLon = lon.Value;
+                    }
+                }
+            }
+
+            var ignitionSig = signals["odometer.ignitionstate"];
+            if (IsValid(ignitionSig))
+            {
+                int? state = AsInt(ignitionSig);
+                if (state.HasValue && state.Value != ignitionstate)
+                {
+                    car.Log("Mercedes Ignition State: " + state.Value);
+                    ignitionstate = state.Value;
+                }
+            }
+
+            // ---- battery / range / charging ----
+            var socSig = signals["electric.soc"];
+            if (IsValid(socSig))
+            {
+                double? soc = AsDouble(socSig);
+                if (soc.HasValue)
+                {
+                    battery_level = soc.Value;
+                    car.CurrentJSON.current_battery_level = Math.Round(battery_level, 1);
+                    car.teslaAPIState.AddValue("battery_level", "int", (int)Math.Round(battery_level, 1), Tools.ToUnixTime(DateTime.UtcNow), "charge_state");
+                }
+            }
+
+            var rangeSig = signals["electric.rangeelectric"];
+            if (IsValid(rangeSig))
+            {
+                double? range = AsDouble(rangeSig);
+                if (range.HasValue)
+                {
+                    ideal_battery_range = Math.Round(range.Value);
+                    car.CurrentJSON.current_ideal_battery_range_km = ideal_battery_range;
+                }
+            }
+
+            var maxSocSig = signals["electric.maxSoc"];
+            if (IsValid(maxSocSig))
+            {
+                double? maxSoc = AsDouble(maxSocSig);
+                if (maxSoc.HasValue && maxSoc.Value > 0)
+                    car.CurrentJSON.charge_limit_soc = (int)Math.Round(maxSoc.Value);
+            }
+
+            var chargingActiveSig = signals["electric.chargingactive"];
+            if (IsValid(chargingActiveSig))
+                charging_active = AsBool(chargingActiveSig) == true;
+
+            // Legacy attribute: 0 charging, 5 slow charging, 6 fast charging (3 unplugged, 8 not charging)
+            var chargingStatusSig = signals["electric.chargingstatus"];
+            if (IsValid(chargingStatusSig))
+            {
+                int? status = AsInt(chargingStatusSig);
+                charging_status_active = status == 0 || status == 5 || status == 6;
+            }
+
+            var chargingPowerSig = signals["electric.chargingPower"];
+            if (IsValid(chargingPowerSig))
+                charging_power_kw = AsDouble(chargingPowerSig) ?? 0;
+
+            // ---- climate ----
+            var precondSig = signals["precond.precondActive"];
+            if (IsValid(precondSig))
+                hvac_preconditioning = AsBool(precondSig) == true;
+
+            if (hvac_preconditioning != car.CurrentJSON.current_is_preconditioning)
+            {
+                car.CurrentJSON.current_is_preconditioning = hvac_preconditioning;
+                car.Log("Preconditioning: " + hvac_preconditioning);
+            }
+
+            var outsideTempSig = signals["odometer.outsideTemperature"];
+            if (IsValid(outsideTempSig))
+            {
+                double? temp = AsDouble(outsideTempSig);
+                if (temp.HasValue && !double.IsNaN(temp.Value))
+                {
+                    outside_temperature = temp.Value;
+                    car.CurrentJSON.current_outside_temperature = outside_temperature;
+                }
+            }
+
+            // ---- doors ----
+            // 0 unlocked, 1 locked (internally), 2 locked, 3 partly unlocked, 4 unknown
+            // On some vehicles (e.g. the EQV) only doorlockstatusvehicle is VALID.
+            var lockSig = signals["doors.doorLockStatusOverall"];
+            if (!IsValid(lockSig))
+                lockSig = signals["doors.doorlockstatusvehicle"];
+            if (IsValid(lockSig))
+            {
+                int? state = AsInt(lockSig);
+                if (state.HasValue && state.Value != 4)
+                {
+                    bool locked = state.Value == 1 || state.Value == 2;
+                    if (isDoorLocked != locked)
+                    {
+                        isDoorLocked = locked;
+                        car.teslaAPIState.AddValue("locked", "bool", isDoorLocked, Tools.ToUnixTime(DateTime.UtcNow), "vehicle_state");
+                        car.Log($"Mercedes Lock: {isDoorLocked}");
+                    }
+                }
+            }
+
+            // ---- tires (kPa -> bar) ----
+            var tireTsSig = signals["tires.lastTirepressureTimestamp"];
+            long tireTs = AsTimestamp(tireTsSig) ?? 0;
+
+            double? frontLeft = TireBar(signals["tires.tirepressureFrontLeft"]);
+            double? frontRight = TireBar(signals["tires.tirepressureFrontRight"]);
+            double? rearLeft = TireBar(signals["tires.tirepressureRearLeft"]);
+            double? rearRight = TireBar(signals["tires.tirepressureRearRight"]);
+
+            if (tireTs > 0 && tireTs != tire_pressure_last_ts
+                && frontLeft.HasValue && frontRight.HasValue && rearLeft.HasValue && rearRight.HasValue)
+            {
+                tire_front_left_bar = frontLeft.Value;
+                tire_front_right_bar = frontRight.Value;
+                tire_rear_left_bar = rearLeft.Value;
+                tire_rear_right_bar = rearRight.Value;
+                tire_pressure_last_ts = tireTs;
+
+                DateTime d = DateTimeOffset.FromUnixTimeSeconds(tireTs).LocalDateTime;
+                if (databaseCalls && d > lastTireTs)
+                {
+                    lastTireTs = d;
+                    _ = car.DbHelper.InsertTPMSAsync(1, tire_front_left_bar, d);
+                    _ = car.DbHelper.InsertTPMSAsync(2, tire_front_right_bar, d);
+                    _ = car.DbHelper.InsertTPMSAsync(3, tire_rear_left_bar, d);
+                    _ = car.DbHelper.InsertTPMSAsync(4, tire_rear_right_bar, d);
+                }
+            }
+
+            car.CurrentJSON.CreateCurrentJSON();
+        }
+
+        private void MarkMovement(double speedKmhValue)
+        {
+            lastMovementUtc = DateTime.UtcNow;
+            if (speedKmhValue > 0 && speedKmhValue < 220)
+                speedKmh = speedKmhValue;
+        }
+
+        private double? TireBar(JToken sig)
+        {
+            if (!IsValid(sig))
+                return null;
+
+            double? kpa = AsDouble(sig);
+            if (!kpa.HasValue || kpa.Value <= 0)
+                return null;
+
+            // Mercedes reports kPa, TeslaLogger stores bar.
+            return kpa.Value / 100.0;
+        }
+
+        private static string MetaString(JObject meta, string key)
+        {
+            var token = meta?[key];
+            if (token == null || token.Type == JTokenType.Null)
+                return "";
+
+            return token.ToString().Trim();
+        }
+
+        private static bool IsValid(JToken sig)
+        {
+            // retrievalstatus is "VALID" for good signals, an error code (number) otherwise.
+            return sig != null && sig["retrievalstatus"] != null
+                && string.Equals(sig["retrievalstatus"].ToString(), "VALID", StringComparison.Ordinal);
+        }
+
+        private static double? AsDouble(JToken sig)
+        {
+            var v = sig?["value"];
+            if (v == null || v.Type == JTokenType.Null)
+                return null;
+
+            if (v.Type == JTokenType.Boolean)
+                return (bool)v ? 1 : 0;
+
+            if (v.Type == JTokenType.Integer || v.Type == JTokenType.Float)
+                return v.Value<double>();
+
+            string s = v.ToString().Trim();
+            if (string.IsNullOrEmpty(s))
+                return null;
+
+            // Mercedes raw values may use a decimal comma.
+            s = s.Replace(",", ".");
+            if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double d))
+                return d;
+
+            return null;
+        }
+
+        private static int? AsInt(JToken sig)
+        {
+            double? d = AsDouble(sig);
+            if (!d.HasValue)
+                return null;
+
+            return (int)Math.Round(d.Value);
+        }
+
+        private static bool? AsBool(JToken sig)
+        {
+            var v = sig?["value"];
+            if (v == null || v.Type == JTokenType.Null)
+                return null;
+
+            if (v.Type == JTokenType.Boolean)
+                return (bool)v;
+
+            double? d = AsDouble(sig);
+            if (d.HasValue)
+                return d.Value != 0;
+
+            string s = v.ToString().Trim();
+            if (bool.TryParse(s, out bool b))
+                return b;
+
+            return null;
+        }
+
+        private static long? AsTimestamp(JToken sig)
+        {
+            var v = sig?["timestamp"];
+            if (v == null || v.Type == JTokenType.Null)
+                return null;
+
+            if (v.Type == JTokenType.Integer)
+                return v.Value<long>();
+
+            if (v.Type == JTokenType.Float)
+                return (long)v.Value<double>();
+
+            if (long.TryParse(v.ToString().Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long ts))
+                return ts;
+
+            return null;
+        }
+
+        private static double HaversineKm(double lat1, double lon1, double lat2, double lon2)
+        {
+            double dLat = (lat2 - lat1) * Math.PI / 180.0;
+            double dLon = (lon2 - lon1) * Math.PI / 180.0;
+            double a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2)
+                + Math.Cos(lat1 * Math.PI / 180.0) * Math.Cos(lat2 * Math.PI / 180.0)
+                * Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+
+            return 6371.0 * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        }
+
+        private void handleCarVersion(string value)
+        {
+            string car_version = value.Replace("\"", "") + " 0000";
+
+            if (!String.IsNullOrEmpty(car_version))
+            {
+                if (car.CurrentJSON.current_car_version != car_version)
+                {
+                    car.Log("Car Version: " + car_version);
+                    car.CurrentJSON.current_car_version = car_version;
+
+                    if (databaseCalls)
+                    {
+                        car.DbHelper.SetCarVersion(car_version);
+
+                        car.webhelper.TaskerWakeupfile(true);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// One-shot call of standalone/listcars.py for the admin wizard: prints a JSON
+        /// array [{"vin","licenseplate","model"}, ...] on stdout. Errors come back in
+        /// <paramref name="error"/> as one line starting with "Error:".
+        /// </summary>
+        public static string PythonListCars(string username, string password, string region, out string error)
+        {
+            const int pythonTimeoutMs = 180000;
+
+            error = string.Empty;
+
+            try
+            {
+                string standaloneDir = "/etc/mbapi2020/standalone";
+                if (!Directory.Exists(standaloneDir))
+                    standaloneDir = @"C:\dev\mbapi2020\mbapi2020\standalone";
+
+                string accountKey = MercedesDaemon.AccountKey(username, region);
+                string dataDir = Path.Combine(
+                    Directory.Exists("/etc/mbapi2020") ? "/etc/mbapi2020" : Path.Combine(standaloneDir, "teslalogger_accounts"),
+                    "accounts", accountKey, "data");
+                Directory.CreateDirectory(dataDir);
+
+                ProcessStartInfo processInfo = new ProcessStartInfo
+                {
+                    FileName = Tools.RunOnLinux() ? "python3.13" : "py",
+                    Arguments = $"\"{Path.Combine(standaloneDir, "listcars.py")}\" --username \"{username}\" --password \"{password}\" --region \"{region}\" --data-dir \"{dataDir}\"",
+                    WorkingDirectory = standaloneDir,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+
+                using (Process process = Process.Start(processInfo))
+                {
+                    if (process != null)
+                    {
+                        Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
+                        Task<string> errorTask = process.StandardError.ReadToEndAsync();
+
+                        if (!process.WaitForExit(pythonTimeoutMs))
+                        {
+                            try
+                            {
+                                process.Kill(true);
+                            }
+                            catch
+                            {
+                                // ignore
+                            }
+
+                            process.WaitForExit();
+
+                            error = "Error: Python call timeout after " + pythonTimeoutMs + "ms";
+                            Logfile.Log("MercedesListCars " + error);
+                            return string.Empty;
+                        }
+
+                        process.WaitForExit();
+
+                        string output = outputTask.GetAwaiter().GetResult();
+                        string stderr = errorTask.GetAwaiter().GetResult();
+
+                        if (process.ExitCode != 0 || string.IsNullOrEmpty(output))
+                        {
+                            // listcars.py reports the failure as one "Error: ..." stderr line;
+                            // the rest of stderr is Python logging noise - keep it in the logfile only.
+                            string reason = string.Empty;
+                            if (!string.IsNullOrEmpty(stderr))
+                            {
+                                foreach (string line in stderr.Trim().Split('\n'))
+                                {
+                                    if (line.TrimStart().StartsWith("Error:", StringComparison.Ordinal))
+                                        reason = line.Trim();
+                                }
+                                if (string.IsNullOrEmpty(reason))
+                                    reason = stderr.Trim();
+                            }
+
+                            error = "Error: " + (string.IsNullOrEmpty(reason) ? "listcars.py exit code " + process.ExitCode : reason);
+                            Logfile.Log("MercedesListCars error: " + error);
+                            return string.Empty;
+                        }
+
+                        if (!string.IsNullOrEmpty(stderr))
+                            Logfile.Log("MercedesListCars: " + stderr.Trim());
+
+                        return output;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                error = "Error: " + ex.Message;
+                Logfile.Log("MercedesListCars error: " + ex);
+            }
+
+            return string.Empty;
+        }
+
+        internal override void CheckRefreshToken()
+        {
+        }
+
+        public override string GetToken()
+        {
+            return "MERCEDES";
+        }
+
+        protected override void StartStream()
+        {
+        }
+    }
+}

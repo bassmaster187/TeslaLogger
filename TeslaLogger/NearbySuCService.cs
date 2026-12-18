@@ -13,6 +13,7 @@ using Newtonsoft.Json.Linq;
 using System.Net.Http.Headers;
 using System.Net;
 using TeslaLoggerNET8.Lucid;
+using TeslaLoggerNET8.Mercedes;
 using System.Threading.Tasks;
 
 namespace TeslaLogger
@@ -71,7 +72,7 @@ namespace TeslaLogger
                 //if (car.IsInService())
                 //    continue;
 
-                if (car is LucidCar)
+                if (car is LucidCar || car is MercedesCar)
                 {
                     Thread.Sleep(100);
                     continue;

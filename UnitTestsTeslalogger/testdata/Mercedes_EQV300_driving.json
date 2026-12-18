@@ -1,0 +1,119 @@
+{
+  "vin": "W1V44780131300001",
+  "licenseplate": "SF-XX 123E",
+  "updated_at": "2026-12-18T18:06:32+01:00",
+  "meta": {
+    "licenseplate": "SF-XX 123E",
+    "baumuster_description": "EQV 300 AVANTGARDE Lang",
+    "model_description": "EQV 300 AVANTGARDE",
+    "software_version": "11.0.9 (D)",
+    "model": ""
+  },
+  "signals": {
+    "odometer.odo": {
+      "value": "28297",
+      "unit": "KILOMETERS",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522310",
+      "display_value": "28297"
+    },
+    "odometer.ignitionstate": {
+      "value": 4,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": null
+    },
+    "odometer.outsideTemperature": {
+      "value": 3.0,
+      "unit": "CELSIUS",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": "3.0"
+    },
+    "location.positionLat": {
+      "value": 50.660014,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": null
+    },
+    "location.positionLong": {
+      "value": 7.317014,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": null
+    },
+    "location.positionHeading": {
+      "value": 90.0,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": null
+    },
+    "electric.rangeelectric": {
+      "value": "139",
+      "unit": "KILOMETERS",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": "139"
+    },
+    "electric.soc": {
+      "value": "38",
+      "unit": "PERCENT",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": "38"
+    },
+    "electric.chargingactive": {
+      "value": 0,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797177404",
+      "display_value": null
+    },
+    "electric.chargingstatus": {
+      "value": 3,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": null
+    },
+    "electric.chargingPower": {
+      "value": 0,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": null
+    },
+    "precond.precondActive": {
+      "value": false,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797505087",
+      "display_value": null
+    },
+    "doors.doorLockStatusOverall": {
+      "value": 0,
+      "unit": null,
+      "retrievalstatus": 4,
+      "timestamp": 0,
+      "display_value": null
+    },
+    "doors.doorlockstatusvehicle": {
+      "value": 0,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": null
+    },
+    "car.last_message_received": {
+      "value": "2026-12-18T18:06:32",
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": null,
+      "display_value": null
+    }
+  }
+}

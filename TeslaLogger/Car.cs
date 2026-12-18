@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Exceptionless;
 using MySql.Data.MySqlClient;
 using TeslaLoggerNET8.Lucid;
+using TeslaLoggerNET8.Mercedes;
 
 namespace TeslaLogger
 {
@@ -287,6 +288,11 @@ namespace TeslaLogger
                     {
                         dbHelper = new LucidDBHelper((LucidCar)this);
                         webhelper = new LucidWebHelper((LucidCar)this);
+                    }
+                    else if (this is TeslaLoggerNET8.Mercedes.MercedesCar)
+                    {
+                        dbHelper = new MercedesDBHelper((MercedesCar)this);
+                        webhelper = new MercedesWebHelper((MercedesCar)this);
                     }
                     else if (this is TeslaLoggerNET8.Kafka.KafkaCar)
                     {

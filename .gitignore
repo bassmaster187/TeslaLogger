@@ -120,3 +120,8 @@ TeslaLogger/delete-REDIRECTDOCKERTOHOST.cmd
 /UnitTestsTeslalogger/.vs
 /TestResults/
 /.playwright-mcp
+
+# local docker test override (mbapi2020 bind mount, local image builds) - do not commit
+docker-compose.override.yml
+
+/OVMSLogger/

@@ -51,7 +51,7 @@ For every file:
 - Read the surrounding lines (context around the match / around the section of the using page, e.g. `#geoadd.php`)
 - Insert or update the value with a proper translation in that file's language
 - Preserve exact formatting: quotes, line breaks, special characters like `"_QQ_"`
-- Keep the file encoding and line endings: these files are UTF-8 **with BOM** and CRLF. If you script the edit, re-add the BOM and the CRLF, otherwise the diff shows the whole file as changed
+- Keep the file encoding: these files are UTF-8 **with BOM** and **LF** line endings (git stores them as LF; BOM files are exempt from `core.autocrlf` conversion). If you script the edit, re-add the BOM and keep LF — a CRLF working copy shows the whole file as changed in `git diff`
 
 ### Translation guidelines
 
