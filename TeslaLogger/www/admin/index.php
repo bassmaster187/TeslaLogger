@@ -65,7 +65,6 @@ $_SESSION["carid"] = $carid;
 	var lastPos = null;
 	var connFailSince = null;	// time of the first failed request in a row
 	var connLost = false;
-	var dataInFlight = false;	// one request at a time, no pile-up while the server is slow
 	var ageFormat = null;
 
 	var perfEntries = performance.getEntriesByType("navigation");
@@ -122,34 +121,14 @@ $_SESSION["carid"] = $carid;
 		}
 		,250);
 
-	// Safari puts background tabs to sleep and drops the idle connection to the server.
-	// As soon as the tab is in the foreground again, reconnect immediately instead of
-	// waiting for the next interval tick - and forget failures from before the pause.
-	document.addEventListener('visibilitychange', function()
-		{
-			if (!document.hidden)
-			{
-				connFailSince = null;
-				GetCurrentData();
-			}
-		});
-
 	ShowInfo();
   } );
 
 	function GetCurrentData()
 	{
-		// after a Safari tab pause the first requests can run into dead keep-alive sockets;
-		// without a timeout they hang forever, block the browser's connection slots and pile up
-		// behind the PHP session lock - which is what keeps the banner up for seconds
-		if (dataInFlight)
-			return;
-		dataInFlight = true;
-
 		$.ajax({
 		  url: "current_json.php",
-		  dataType: "json",
-		  timeout: 3000
+		  dataType: "json"
 		  }).done(function( jsonData ) {
 			connFailSince = null;
 			setConnectionLost(false);
@@ -479,8 +458,6 @@ $_SESSION["carid"] = $carid;
 				connFailSince = Date.now();
 			else if (Date.now() - connFailSince >= 3000)
 				setConnectionLost(true);
-		}).always(function() {
-			dataInFlight = false;
 		});
 	}
 
