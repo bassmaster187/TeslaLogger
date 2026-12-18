@@ -1,0 +1,21 @@
+# mbapi2020 standalone configuration
+# Copy to config.yaml and fill in your Mercedes ME account.
+
+username: "your@email.com"
+password: "your-password" # only needed for the first login; the token is cached after that
+
+region: "Europe" # Europe | Norway/USA... see upstream README
+pin: "" # not required in read-only mode
+
+data_dir: "./mbapi_data" # token cache + debug dumps
+output_dir: "./mbapi_out" # one JSON file per VIN
+
+poll_interval: 180 # REST polling like the HA coordinator
+write_interval: 15 # how often dirty signals are merged into the JSON files
+
+keep_valid_on_error: true # an error report does not overwrite a stored VALID value
+include_capabilities: false # add the large command-capability dict to meta
+excluded_cars: [] # VIN/FIN list to ignore
+cap_check_disabled: false
+debug_save: false # save raw MB messages into data_dir (upstream debug feature)
+log_level: "INFO"

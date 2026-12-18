@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using MySql.Data.MySqlClient;
 using TeslaLogger;
 
 namespace TeslaLoggerNET8.Mercedes
@@ -23,6 +24,10 @@ namespace TeslaLoggerNET8.Mercedes
         private const int RestartBackoffStartSec = 60;
         private const int RestartBackoffMaxSec = 1800;
 
+        // A daemon stopped via StopIfUnused is not restarted for this long, so that the
+        // exiting car thread's last poll cannot bring the deleted account's daemon back up.
+        private const int StopGraceSec = 120;
+
         // A daemon that stays up this long counts as healthy again.
         private const int HealthyRuntimeSec = 1800;
 
@@ -32,6 +37,8 @@ namespace TeslaLoggerNET8.Mercedes
             internal string accountKey;
             internal DateTime lastStartUtc = DateTime.MinValue;
             internal int consecutiveFailures = 0;
+            internal DateTime stoppedUtc = DateTime.MinValue;
+            internal bool componentMissingLogged = false;
         }
 
         private static readonly Dictionary<string, DaemonInstance> instances = new Dictionary<string, DaemonInstance>();
@@ -40,24 +47,28 @@ namespace TeslaLoggerNET8.Mercedes
         /// <summary>
         /// Directory of the standalone fork layer: /etc/mbapi2020/standalone in the
         /// Docker image (mirroring /etc/lucidapi), the development checkout on Windows.
+        /// null when the mbapi2020 component is not installed.
         /// </summary>
-        private static string StandaloneDir()
+        internal static string StandaloneDir()
         {
             if (Directory.Exists("/etc/mbapi2020/standalone"))
                 return "/etc/mbapi2020/standalone";
 
-            return @"C:\dev\mbapi2020\mbapi2020\standalone";
+            if (OperatingSystem.IsWindows() && Directory.Exists(@"C:\dev\mbapi2020\mbapi2020\standalone"))
+                return @"C:\dev\mbapi2020\mbapi2020\standalone";
+
+            return null;
         }
 
         /// <summary>One daemon (and one output/data directory tree) per MB account.</summary>
-        private static string AccountDir(string accountKey)
+        internal static string AccountDir(string accountKey)
         {
             // /etc/teslalogger/data is the persistent compose volume - token caches must
             // survive container recreation (updates), /etc/mbapi2020 alone does not.
             string baseDir =
                 Directory.Exists("/etc/teslalogger/data") ? "/etc/teslalogger/data/mbapi2020" :
                 Directory.Exists("/etc/mbapi2020") ? "/etc/mbapi2020" :
-                Path.Combine(StandaloneDir(), "teslalogger_accounts");
+                Path.Combine(StandaloneDir() ?? "/etc/mbapi2020", "teslalogger_accounts");
             return Path.Combine(baseDir, "accounts", accountKey);
         }
 
@@ -106,6 +117,24 @@ namespace TeslaLoggerNET8.Mercedes
                     instances[key] = instance;
                 }
 
+                if (StandaloneDir() == null)
+                {
+                    if (!instance.componentMissingLogged)
+                    {
+                        instance.componentMissingLogged = true;
+                        string msg = $"MercedesDaemon[{key}] mbapi2020 component not installed (/etc/mbapi2020/standalone missing) - cannot start the daemon";
+                        car?.Log(msg);
+                        Logfile.Log(msg);
+                    }
+                    return;
+                }
+                instance.componentMissingLogged = false;
+
+                // Just-deleted account: do not resurrect its daemon from the
+                // exiting car thread's last poll (see StopIfUnused).
+                if ((DateTime.UtcNow - instance.stoppedUtc).TotalSeconds < StopGraceSec)
+                    return;
+
                 if (instance.process != null)
                 {
                     bool exited;
@@ -153,6 +182,72 @@ namespace TeslaLoggerNET8.Mercedes
                 }
 
                 StartDaemon(instance, email, password, region, car);
+            }
+        }
+
+        /// <summary>
+        /// Stops the daemon of an account when the database has no MERCEDES car using
+        /// this account anymore. Call after deleting or re-credentialing a car, otherwise
+        /// the last daemon would keep polling Mercedes forever.
+        /// </summary>
+        internal static void StopIfUnused(string email, string region)
+        {
+            if (string.IsNullOrEmpty(email))
+                return;
+
+            string key = AccountKey(email, region);
+
+            bool inUse = true;
+            try
+            {
+                using (MySqlConnection con = new MySqlConnection(DBHelper.DBConnectionstring))
+                {
+                    con.Open();
+
+                    using (var cmd = new MySqlCommand(
+                        "select count(*) from cars where car_type = 'MERCEDES' and tesla_name = @tesla_name and ifnull(fleetAPIaddress, '') = @fleetAPIaddress", con))
+                    {
+                        cmd.Parameters.AddWithValue("@tesla_name", email);
+                        cmd.Parameters.AddWithValue("@fleetAPIaddress", region ?? string.Empty);
+                        object queryresult = SQLTracer.TraceSc(cmd);
+                        inUse = queryresult != null && Convert.ToInt32(queryresult) > 0;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // keep the daemon running if the check failed
+                Logfile.Log($"MercedesDaemon[{key}] StopIfUnused database check failed: {ex.Message}");
+                return;
+            }
+
+            if (inUse)
+                return;
+
+            lock (syncRoot)
+            {
+                if (!instances.TryGetValue(key, out DaemonInstance instance))
+                    return;
+
+                instance.stoppedUtc = DateTime.UtcNow;
+
+                if (instance.process == null)
+                    return;
+
+                try
+                {
+                    instance.process.Kill(true);
+                    instance.process.WaitForExit(5000);
+                }
+                catch (Exception)
+                {
+                    // already gone
+                }
+
+                instance.process.Dispose();
+                instance.process = null;
+
+                Logfile.Log($"MercedesDaemon[{key}] stopped - no car of this account left");
             }
         }
 

@@ -629,14 +629,17 @@ namespace TeslaLoggerNET8.Mercedes
 
             try
             {
-                string standaloneDir = "/etc/mbapi2020/standalone";
-                if (!Directory.Exists(standaloneDir))
-                    standaloneDir = @"C:\dev\mbapi2020\mbapi2020\standalone";
+                string standaloneDir = MercedesDaemon.StandaloneDir();
+                if (standaloneDir == null)
+                {
+                    error = "Error: mbapi2020 component not installed (/etc/mbapi2020/standalone is missing in this image)";
+                    Logfile.Log("MercedesListCars " + error);
+                    return string.Empty;
+                }
 
                 string accountKey = MercedesDaemon.AccountKey(username, region);
-                string dataDir = Path.Combine(
-                    Directory.Exists("/etc/mbapi2020") ? "/etc/mbapi2020" : Path.Combine(standaloneDir, "teslalogger_accounts"),
-                    "accounts", accountKey, "data");
+                // same data dir as the daemon - the wizard reuses its token cache
+                string dataDir = Path.Combine(MercedesDaemon.AccountDir(accountKey), "data");
                 Directory.CreateDirectory(dataDir);
 
                 ProcessStartInfo processInfo = new ProcessStartInfo

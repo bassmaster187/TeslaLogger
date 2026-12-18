@@ -130,19 +130,22 @@ FROM
                 {
                     con.Open();
 
+                    // remember the account before the row is gone
+                    Car c = Car.GetCarByID(dbid);
+
                     using (var cmd2 = new MySqlCommand("delete from cars where id = @id", con))
                     {
                         cmd2.Parameters.AddWithValue("@id", dbid);
                         _ = SQLTracer.TraceNQ(cmd2, out _);
-
-                        Car c = Car.GetCarByID(dbid);
-                        if (c != null)
-                        {
-                            c.ExitCarThread("Car deleted!");
-                        }
-
-                        WebServer.WriteString(response, "OK");
                     }
+
+                    if (c != null)
+                    {
+                        c.ExitCarThread("Car deleted!");
+                        MercedesDaemon.StopIfUnused(c.TeslaName, c.FleetApiAddress);
+                    }
+
+                    WebServer.WriteString(response, "OK");
                 }
             }
             else // existing car: update account credentials / region
@@ -166,6 +169,9 @@ FROM
                 {
                     con.Open();
 
+                    // the old account's daemon must stop when no other car uses it
+                    Car oldCar = Car.GetCarByID(dbid);
+
                     using (var cmd2 = new MySqlCommand("update cars set tesla_name = @tesla_name, tesla_password = @tesla_password, fleetAPIaddress = @fleetAPIaddress where id = @id", con))
                     {
                         cmd2.Parameters.AddWithValue("@tesla_name", name);
@@ -173,6 +179,9 @@ FROM
                         cmd2.Parameters.AddWithValue("@fleetAPIaddress", region);
                         cmd2.Parameters.AddWithValue("@id", dbid);
                         _ = SQLTracer.TraceNQ(cmd2, out _);
+
+                        if (oldCar != null && (oldCar.TeslaName != name || oldCar.FleetApiAddress != region))
+                            MercedesDaemon.StopIfUnused(oldCar.TeslaName, oldCar.FleetApiAddress);
 
                         WebServer.WriteString(response, "OK");
                     }

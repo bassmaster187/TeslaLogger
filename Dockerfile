@@ -20,6 +20,7 @@ RUN mkdir -p /etc/teslalogger/OVMS
 ENV PATH="/usr/share/dotnet:${PATH}"
 
 COPY lucidapi /etc/lucidapi
+COPY mbapi2020 /etc/mbapi2020
 COPY TeslaLogger/sqlschema.sql /etc/teslalogger/sqlschema
 COPY --chmod=777 --exclude=TeslaLogger/bin/OVMS TeslaLogger/bin /etc/teslalogger/
 COPY --chmod=777 OVMSLogger/bin/Debug/net8.0 /etc/teslalogger/OVMS/

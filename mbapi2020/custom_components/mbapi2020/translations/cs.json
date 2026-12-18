@@ -1,0 +1,916 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Komponenta je již nakonfigurována.",
+      "reauth_successful": "Opětovné ověření úspěšné! Probíhá načítání komponenty."
+    },
+    "error": {
+      "cannot_connect": "cannot_connect",
+      "invalid_auth": "invalid_auth",
+      "unknown": "Neznámá chyba. Pro více informací zkontrolujte logy Home Assistant.",
+      "2fa_required": "Účty s dvoufaktorovým ověřením (2FA) nejsou podporovány.",
+      "legal_terms": "Nejprve musíte přijmout právní podmínky na webových stránkách Mercedes"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "region": "Region"
+        },
+        "description": "Vyberte svůj region.",
+        "title": "Nastavení připojení Mercedes ME 2020"
+      },
+      "credentials": {
+        "data": {
+          "username": "MB uživatelské jméno (e-mailová adresa)",
+          "password": "Heslo"
+        },
+        "description": "Zadejte údaje svého účtu.",
+        "title": "Mercedes ME 2020 - Přihlášení"
+      },
+      "pin": {
+        "data": {
+          "password": "TAN (přijatý e-mailem nebo SMS)"
+        },
+        "description": "Zadejte TAN, který jste obdrželi e-mailem nebo SMS, pro dokončení ověření. Pokud jste TAN neobdrželi, zkontrolujte prosím svou e-mailovou schránku (včetně spamu) nebo SMS zprávy.",
+        "title": "Mercedes ME 2020 - TAN"
+      }
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "fix_flow": {
+        "step": {
+          "confirm_restart": {
+            "description": "Pro dokončení aktualizace ověření je vyžadován restart Home Assistant. Kliknutím na Odeslat restartujte nyní.",
+            "title": "Vyžadován restart"
+          }
+        }
+      },
+      "title": "Vyžadován restart"
+    }
+  },
+  "options": {
+    "abort": {
+      "already_configured": "Komponenta je již nakonfigurována.",
+      "reauth_successful": "Opětovné ověření úspěšné! Probíhá znovunačítání komponenty."
+    },
+    "step": {
+      "init": {
+        "data": {
+          "cap_check_disabled": "Zakázat kontrolu funkcí",
+          "enable_china_gcj_02": "Povolit překlad GCJ-02 (pouze Čína)",
+          "delete_auth_file": "Odstranit autentizační token. Vyžaduje restart Home Assistant po uložení.",
+          "excluded_cars": "Vyloučené VINy (oddělené čárkou)",
+          "pin": "Bezpečnostní PIN (vytvořený v mobilní aplikaci)",
+          "save_files": "POUZE PRO DEBUG: Povolit ukládání zpráv serveru do složky zpráv",
+          "overwrite_cap_precondnow": "Exp: Přepsat schopnost precondnow (nastavit na true)",
+          "ws_pause_enabled": "Denní pauza websocketu (v Číně ve výchozím stavu zapnutá)",
+          "ws_pause_start_hour": "Začátek denní pauzy websocketu (místní čas)"
+        },
+        "description": "Nakonfigurujte své možnosti. Některé změny vyžadují restart Home Assistant.",
+        "title": "Možnosti Mercedes ME 2020",
+        "data_description": {
+          "ws_pause_enabled": "MB zablokuje websocket relace (HTTP 429), jakmile byl použit v 18 různých hodinách. Denní pauza 7 h 05 min tento počet vynuluje bez nového přihlášení. Pauza začíná minutu před zvolenou hodinou. Během pauzy nejsou živé aktualizace ani příkazy; data se každé 3 minuty obnovují přes REST.",
+          "ws_pause_start_hour": "Hodina, ve které začíná denní pauza 7 h 05 min (začíná o minutu dříve)."
+        }
+      }
+    }
+  },
+  "system_health": {
+    "info": {
+      "api_endpoint_reachable": "MB API dostupné",
+      "websocket_connection_state": "MB WS stav",
+      "cars_connected": "Připojené vozy",
+      "version": "Verze"
+    }
+  },
+  "services": {
+    "refresh_access_token": {
+      "name": "Obnovit přístupový token",
+      "description": "Obnovit přístupový token API"
+    },
+    "auxheat_configure": {
+      "name": "Konfigurace přídavného topení",
+      "description": "Příkaz pro nastavení přídavného topení. Je možné definovat tři časy během dne a vybrat jeden aktivní čas.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "time_selection": {
+          "name": "Výběr času",
+          "description": "Aktivovaný přednastavený čas přídavného topení (0=žádný_výběr, 1=čas_1, 2=čas_2, 3=čas_3)"
+        },
+        "time_1": {
+          "name": "time_1",
+          "description": "Denní doba v minutách po půlnoci. Např. platná hodnota pro 8 hodin ráno je 480. Rozsah hodnot 0-1439."
+        },
+        "time_2": {
+          "name": "time_2",
+          "description": "Denní doba v minutách po půlnoci. Např. platná hodnota pro 8 hodin ráno je 480. Rozsah hodnot 0-1439."
+        },
+        "time_3": {
+          "name": "time_3",
+          "description": "Denní doba v minutách po půlnoci. Např. platná hodnota pro 8 hodin ráno je 480. Rozsah hodnot 0-1439."
+        }
+      }
+    },
+    "auxheat_start": {
+      "name": "Spustit přídavné topení",
+      "description": "Spustit přídavné topení vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "auxheat_stop": {
+      "name": "Zastavit přídavné topení",
+      "description": "Zastavit přídavné topení vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "battery_max_soc_configure": {
+      "name": "Konfigurace maximálního stavu nabití baterie",
+      "description": "Konfigurace maximální hodnoty pro stav nabití HV baterie vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "max_soc": {
+          "name": "Maximální stav nabití",
+          "description": "Maximální hodnota pro stav nabití HV baterie (hodnota musí být mezi 50 (některé novější vozy jako 2025 CLA podporují 30) a 100 a dělitelná deseti)"
+        },
+        "charge_program": {
+          "name": "Nabíjecí program",
+          "description": "(Volitelné) Nabíjecí program ke konfiguraci (0=Výchozí, 2=Domov, 3=Práce). Pokud není zadán, použije se program, který vůz právě používá. (nepoužívá se pro 2025 CLA)"
+        }
+      }
+    },
+    "charge_coupler_stop": {
+      "name": "Zastavit nabíjení a uvolnit konektor",
+      "description": "Ukončí probíhající nabíjení a uvolní nabíjecí konektor vozu definovaného pomocí VIN. Vyžaduje nastavení PINu. Viz dialog s možnostmi integrace.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Bezpečnostní PIN, vyžadován, pokud není uložen v nastavení."
+        }
+      }
+    },
+    "charge_program_configure": {
+      "name": "Konfigurace nabíjecího programu",
+      "description": "Příkaz pro výběr nabíjecího programu.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "charge_program": {
+          "name": "Nabíjecí program",
+          "description": "Aktivovaný nabíjecí program (0=Výchozí, 2=Domov, 3=Práce)"
+        },
+        "max_soc": {
+          "name": "Maximální stav nabití",
+          "description": "Maximální hodnota pro stav nabití HV baterie (hodnota musí být mezi 50 a 100 a dělitelná deseti)"
+        }
+      }
+    },
+    "doors_unlock": {
+      "name": "Odemknout dveře",
+      "description": "Odemknutí vozu definovaného pomocí VIN. Vyžaduje nastavení PINu. Viz dialog s možnostmi integrace.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Bezpečnostní PIN, vyžadován, pokud není uložen v nastavení."
+        }
+      }
+    },
+    "doors_lock": {
+      "name": "Zamknout dveře",
+      "description": "Zamknutí vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "download_images": {
+      "name": "Stáhnout obrázky",
+      "description": "Stáhnout obrázky do složky zdrojů komponenty pro vůz definovaný pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "engine_start": {
+      "name": "Spustit motor",
+      "description": "Spustit motor vozu definovaného pomocí VIN. Vyžaduje nastavení PINu. Viz dialog s možnostmi integrace.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Bezpečnostní PIN, vyžadován, pokud není uložen v nastavení."
+        }
+      }
+    },
+    "engine_stop": {
+      "name": "Zastavit motor",
+      "description": "Zastavit motor vozu definovaného pomocí VIN. Vyžaduje nastavení PINu. Viz dialog s možnostmi integrace.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "hv_battery_start_conditioning": {
+      "name": "Spustit kondicionování HV baterie",
+      "description": "Spustit kondicionování HV baterie vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "hv_battery_stop_conditioning": {
+      "name": "Zastavit kondicionování HV baterie",
+      "description": "Zastavit kondicionování HV baterie vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "preconditioning_configure_seats": {
+      "name": "Konfigurace předkondicionování sedadel",
+      "description": "Odeslat příkaz k předkondicionování sedadel do vozu definovaného podle VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "front_left": {
+          "name": "Přední levé",
+          "description": "Aktivovat, pokud by mělo být předkondicionováno přední levé sedadlo."
+        },
+        "front_right": {
+          "name": "Přední pravé",
+          "description": "Aktivovat, pokud by mělo být předkondicionováno přední pravé sedadlo."
+        },
+        "rear_left": {
+          "name": "Zadní levé",
+          "description": "Aktivovat, pokud by mělo být předkondicionováno zadní levé sedadlo."
+        },
+        "rear_right": {
+          "name": "Zadní pravé",
+          "description": "Aktivovat, pokud by mělo být předkondicionováno zadní pravé sedadlo."
+        }
+      }
+    },
+    "preheat_start": {
+      "name": "Spustit předkondicionování",
+      "description": "Spustit předkondicionování vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Metoda použitá pro zahájení procesu. 0=Nyní (Výchozí), 1=Okamžitě - Použijte Okamžitě v případě, že váš vůz nepodporuje Nyní."
+        }
+      }
+    },
+    "preheat_start_departure_time": {
+      "name": "Spustit předkondicionování s časem odjezdu",
+      "description": "Spustit předkondicionování vozu definovaného pomocí VIN a zadaného času odjezdu.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "time": {
+          "name": "Čas",
+          "description": "Čas odjezdu v minutách po půlnoci. Např. platná hodnota pro 8 hodin ráno je 480. Rozsah hodnot 0-1439."
+        }
+      }
+    },
+    "preheat_stop": {
+      "name": "Zastavit předkondicionování",
+      "description": "Zastavit předkondicionování vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "preheat_stop_departure_time": {
+      "name": "Zastavit předkondicionování s časem odjezdu",
+      "description": "Zastavit předkondicionování s nastaveným časem odjezdu vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "preconditioning_configure": {
+      "name": "Konfigurace předkondicionování odjezdu",
+      "description": "Konfigurace režimu času odjezdu předkondicionování. Použijte režim 0 (Deaktivováno) pro zrušení naplánovaného předkondicionování.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "departure_time_mode": {
+          "name": "Režim času odjezdu",
+          "description": "0=Deaktivováno, 1=Jednorázový odjezd, 2=Týdenní odjezd"
+        },
+        "departure_time": {
+          "name": "Čas odjezdu",
+          "description": "Čas odjezdu v minutách po půlnoci (0-1439). Použije se pouze při režimu > 0."
+        }
+      }
+    },
+    "sigpos_start": {
+      "name": "Spustit světelnou signalizaci",
+      "description": "Spustit světelnou signalizaci vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "sunroof_open": {
+      "name": "Otevřít střešní okno",
+      "description": "Otevřít střešní okno vozu definovaného pomocí VIN. Vyžaduje nastavení PINu. Viz dialog s možnostmi integrace.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Bezpečnostní PIN, vyžadován, pokud není uložen v nastavení."
+        }
+      }
+    },
+    "sunroof_tilt": {
+      "name": "Naklonit střešní okno",
+      "description": "Naklonit střešní okno vozu definovaného pomocí VIN. Vyžaduje nastavení PINu. Viz dialog s možnostmi integrace.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Bezpečnostní PIN, vyžadován, pokud není uložen v nastavení."
+        }
+      }
+    },
+    "sunroof_close": {
+      "name": "Zavřít střešní okno",
+      "description": "Zavřít střešní okno vozu definovaného pomocí VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "temperature_configure": {
+      "name": "Nastavení cílové teploty (předkondicionování/přídavné topení)",
+      "description": "Nakonfigurujte cílové teploty pro předkondicionování/přídavné topení pro zóny ve voze definovaném podle VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "front_left": {
+          "name": "Přední levé",
+          "description": "Cílová teplota pro zónu přední levé ve stupních CELSIA."
+        },
+        "front_right": {
+          "name": "Přední pravé",
+          "description": "Cílová teplota pro zónu přední pravé ve stupních CELSIA."
+        },
+        "rear_left": {
+          "name": "Zadní levé",
+          "description": "Cílová teplota pro zónu zadní levé ve stupních CELSIA. (pokud je k dispozici)"
+        },
+        "rear_right": {
+          "name": "Zadní pravé",
+          "description": "Cílová teplota pro zónu zadní pravé ve stupních CELSIA. (pokud je k dispozici)"
+        }
+      }
+    },
+    "windows_open": {
+      "name": "Otevřít okna",
+      "description": "Otevřít okna vozu definovaného pomocí VIN. Vyžaduje nastavení PINu. Viz dialog s možnostmi integrace.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Bezpečnostní PIN, vyžadován, pokud není uložen v nastavení."
+        }
+      }
+    },
+    "windows_close": {
+      "name": "Zavřít okna",
+      "description": "Zavřít okna vozu definovaného pomocí VIN. Vyžaduje nastavení PINu. Viz dialog s možnostmi integrace.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        }
+      }
+    },
+    "windows_move": {
+      "name": "Pohyb oken",
+      "description": "Přesunout okna vozu definovaného pomocí VIN na novou pozici. Vyžaduje nastavení PINu. Viz dialog s možnostmi integrace.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Bezpečnostní PIN, vyžadován, pokud není uložen v nastavení."
+        },
+        "front_left": {
+          "name": "Přední levé",
+          "description": "Nová pozice předního levého okna (0=zavřené, 10=ventilace, 100=otevřené)"
+        },
+        "front_right": {
+          "name": "Přední pravé",
+          "description": "Nová pozice předního pravého okna (0=zavřené, 10=ventilace, 100=otevřené)"
+        },
+        "rear_left": {
+          "name": "Zadní levé",
+          "description": "Nová pozice zadního levého okna (0=zavřené, 10=ventilace, 100=otevřené)"
+        },
+        "rear_right": {
+          "name": "Zadní pravé",
+          "description": "Nová pozice zadního pravého okna (0=zavřené, 10=ventilace, 100=otevřené)"
+        }
+      }
+    },
+    "send_route": {
+      "name": "Odeslat trasu",
+      "description": "Poslat trasu do vozu. (Pouze jedna poloha)",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "title": {
+          "name": "Název",
+          "description": "Název trasy"
+        },
+        "latitude": {
+          "name": "Zeměpisná šířka",
+          "description": "Zeměpisná šířka místa"
+        },
+        "longitude": {
+          "name": "Zeměpisná délka",
+          "description": "Zeměpisná délka místa"
+        },
+        "city": {
+          "name": "Město",
+          "description": "Název města"
+        },
+        "postcode": {
+          "name": "PSČ",
+          "description": "PSČ místa"
+        },
+        "street": {
+          "name": "Ulice",
+          "description": "Název ulice"
+        }
+      }
+    },
+    "charging_break_clocktimer_configure": {
+      "name": "Nastavení časovače přestávky nabíjení",
+      "description": "Nastavte přestávky při nabíjení (pouze AC). Tímto přepíšete celé nastavení pro všechny časové sloty ve vašem voze.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN vozu"
+        },
+        "status_timer_1": {
+          "name": "Stav (Časovač 1)",
+          "description": ""
+        },
+        "starttime_timer_1": {
+          "name": "Čas začátku (Časovač 1)",
+          "description": "Čas začátku okna přestávky nabíjení (Časovač 1)"
+        },
+        "stoptime_timer_1": {
+          "name": "Čas ukončení (Časovač 1)",
+          "description": "Čas ukončení okna přestávky nabíjení (Časovač 1)"
+        },
+        "status_timer_2": {
+          "name": "Stav (Časovač 2)",
+          "description": ""
+        },
+        "starttime_timer_2": {
+          "name": "Čas začátku (Časovač 2)",
+          "description": "Čas začátku okna přestávky nabíjení (Časovač 2)"
+        },
+        "stoptime_timer_2": {
+          "name": "Čas ukončení (Časovač 2)",
+          "description": "Čas ukončení okna přestávky nabíjení (Časovač 2)"
+        },
+        "status_timer_3": {
+          "name": "Stav (Časovač 3)",
+          "description": ""
+        },
+        "starttime_timer_3": {
+          "name": "Čas začátku (Časovač 3)",
+          "description": "Čas začátku okna přestávky nabíjení (Časovač 3)"
+        },
+        "stoptime_timer_3": {
+          "name": "Čas ukončení (Časovač 3)",
+          "description": "Čas ukončení okna přestávky nabíjení (Časovač 3)"
+        },
+        "status_timer_4": {
+          "name": "Stav (Časovač 4)",
+          "description": ""
+        },
+        "starttime_timer_4": {
+          "name": "Čas začátku (Časovač 4)",
+          "description": "Čas začátku okna přestávky nabíjení (Časovač 4)"
+        },
+        "stoptime_timer_4": {
+          "name": "Čas ukončení (Časovač 4)",
+          "description": "Čas ukončení okna přestávky nabíjení (Časovač 4)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Nabíjení aktivní"
+      },
+      "decklidstatus": {
+        "name": "Zavazadlový prostor"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Zámek zavazadlového prostoru"
+      }
+    },
+    "sensor": {
+      "chargingpowerecolimit": {
+        "name": "Limit nabíjecího výkonu"
+      },
+      "auxheatstatus": {
+        "state": {
+          "0": "Neaktivní",
+          "1": "Normální vytápění",
+          "2": "Normální větrání",
+          "3": "Manuální vytápění",
+          "4": "Dodatečné vytápění",
+          "5": "Dodatečné větrání",
+          "6": "Automatické vytápění"
+        }
+      },
+      "chargeflapacstatus": {
+        "state": {
+          "0": "Otevřené",
+          "1": "Zavřené",
+          "2": "Klapka stisknuta",
+          "3": "Neznámé"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "0": "Otevřené",
+          "1": "Zavřené",
+          "2": "Klapka stisknuta",
+          "3": "Neznámé"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Otevřené",
+          "closed": "Zavřené",
+          "pressed": "Klapka stisknuta",
+          "unknown": "Neznámé"
+        }
+      },
+      "chargingstatus": {
+        "state": {
+          "0": "Nabíjení",
+          "1": "Nabíjení ukončeno",
+          "2": "Přestávka nabíjení",
+          "3": "Odpojeno",
+          "4": "Chyba",
+          "5": "Pomalé",
+          "6": "Rychlé",
+          "7": "Vybíjení",
+          "8": "Nenabíjí se",
+          "9": "Pomalé nabíjení po dosažení cíle",
+          "10": "Nabíjení po dosažení cíle",
+          "11": "Rychlé nabíjení po dosažení cíle",
+          "12": "Připojeno",
+          "13": "AC nabíjení",
+          "14": "DC nabíjení",
+          "15": "Kalibrace baterie aktivní",
+          "16": "Neznámé"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "0": "Deaktivováno",
+          "1": "Denně",
+          "2": "Týdně"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "0": "Zamknuté",
+          "1": "Vypnuté",
+          "2": "Příslušenství",
+          "4": "Zapnuté",
+          "5": "Start"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "0": "Neaktivní",
+          "1": "Neaktivní",
+          "2": "Aktivní"
+        },
+        "state_attributes": {}
+      },
+      "lock": {
+        "state": {
+          "0": "Odemčeno",
+          "1": "Zamčeno interně",
+          "2": "Zamčeno",
+          "3": "Částečně odemčeno",
+          "4": "Neznámé"
+        },
+        "state_attributes": {
+          "decklidstatus": {
+            "name": "Zavazadlový prostor",
+            "state": {
+              "false": "zavřené",
+              "true": "otevřené"
+            }
+          },
+          "doorstatusfrontleft": {
+            "name": "Přední levé dveře",
+            "state": {
+              "false": "zavřené",
+              "true": "otevřené"
+            }
+          },
+          "doorstatusfrontright": {
+            "name": "Přední pravé dveře",
+            "state": {
+              "false": "zavřené",
+              "true": "otevřené"
+            }
+          },
+          "doorstatusrearleft": {
+            "name": "Zadní levé dveře",
+            "state": {
+              "false": "zavřené",
+              "true": "otevřené"
+            }
+          },
+          "doorstatusrearright": {
+            "name": "Zadní pravé dveře",
+            "state": {
+              "false": "zavřené",
+              "true": "otevřené"
+            }
+          },
+          "doorlockstatusfrontleft": {
+            "name": "Zámek předních levých dveří",
+            "state": {
+              "false": "zamčeno",
+              "true": "odemčeno"
+            }
+          },
+          "doorlockstatusfrontright": {
+            "name": "Zámek předních pravých dveří",
+            "state": {
+              "false": "zamčeno",
+              "true": "odemčeno"
+            }
+          },
+          "doorlockstatusrearleft": {
+            "name": "Zámek zadních levých dveří",
+            "state": {
+              "false": "zamčeno",
+              "true": "odemčeno"
+            }
+          },
+          "doorlockstatusrearright": {
+            "name": "Zámek zadních pravých dveří",
+            "state": {
+              "false": "zamčeno",
+              "true": "odemčeno"
+            }
+          },
+          "doorlockstatusgas": {
+            "name": "Zámek palivové nádrže",
+            "state": {
+              "false": "zamčeno",
+              "true": "odemčeno"
+            }
+          },
+          "enginehoodstatus": {
+            "name": "Kapota",
+            "state": {
+              "false": "zavřené",
+              "true": "otevřené"
+            }
+          },
+          "doorstatusoverall": {
+            "name": "Celkový stav dveří",
+            "state": {
+              "0": "otevřené",
+              "1": "zavřené",
+              "2": "neexistující",
+              "3": "neznámé"
+            }
+          },
+          "sunroofstatus": {
+            "name": "Stav střešního okna",
+            "state": {
+              "0": "zavřené",
+              "1": "otevřené",
+              "2": "ventilace otevřená",
+              "3": "v pohybu",
+              "4": "protihluková pozice",
+              "5": "posuvné střední",
+              "6": "zvedání střední",
+              "7": "otevírání",
+              "8": "zavírání",
+              "9": "zvedání protihlukové",
+              "10": "střední poloha",
+              "11": "zvedání otevírání",
+              "12": "zvedání zavírání"
+            }
+          }
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "0": "Zavřeno",
+          "1": "Otevřeno",
+          "2": "Otevřená ventilace",
+          "3": "V pohybu",
+          "4": "Protihluková pozice",
+          "5": "Střední posuv",
+          "6": "Střední zvedání",
+          "7": "Otevírání",
+          "8": "Zavírání",
+          "9": "Zvednutí protihlukové",
+          "10": "Střední poloha",
+          "11": "Otevírání ventilace",
+          "12": "Zavírání ventilace"
+        },
+        "state_attributes": {}
+      },
+      "starterbatterystate": {
+        "state": {
+          "0": "Zelená",
+          "1": "Žlutá",
+          "2": "Červená",
+          "3": "Oranžová",
+          "4": "Zeleno-žlutá"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "0": "Žádné varování",
+          "1": "Mírné varování",
+          "2": "Nízký tlak",
+          "3": "Defekt"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "0": "Standardní",
+          "2": "Domov",
+          "3": "Práce",
+          "4": "Nepodporováno"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "0": "Mezipoloha",
+          "1": "Otevřeno",
+          "2": "Zavřeno",
+          "3": "Větrání",
+          "4": "Mezipoloha větrání",
+          "5": "V pohybu"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "0": "Mezipoloha",
+          "1": "Otevřeno",
+          "2": "Zavřeno",
+          "3": "Větrání",
+          "4": "Mezipoloha větrání",
+          "5": "V pohybu"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "0": "Mezipoloha",
+          "1": "Otevřeno",
+          "2": "Zavřeno",
+          "3": "Větrání",
+          "4": "Mezipoloha větrání",
+          "5": "V pohybu"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "0": "Mezipoloha",
+          "1": "Otevřeno",
+          "2": "Zavřeno",
+          "3": "Větrání",
+          "4": "Mezipoloha větrání",
+          "5": "V pohybu"
+        }
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Přídavné topení"
+      },
+      "precond": {
+        "name": "Předkondicionování"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Spustit předkondicionování"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Zastavit předkondicionování"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Blikat světly"
+      }
+    }
+  },
+  "selector": {
+    "charge_program": {
+      "options": {
+        "0": "Výchozí",
+        "2": "Domov",
+        "3": "Práce"
+      }
+    },
+    "charging_break_clocktimer_configure_action": {
+      "options": {
+        "notset": "Nenastaveno",
+        "active": "Aktivní",
+        "inactive": "Neaktivní"
+      }
+    },
+    "temperature_configure": {
+      "options": {
+        "0": "Nízká",
+        "30": "Vysoká"
+      }
+    }
+  }
+}
