@@ -52,7 +52,12 @@ namespace TeslaLoggerNET8.Mercedes
         /// <summary>One daemon (and one output/data directory tree) per MB account.</summary>
         private static string AccountDir(string accountKey)
         {
-            string baseDir = Directory.Exists("/etc/mbapi2020") ? "/etc/mbapi2020" : Path.Combine(StandaloneDir(), "teslalogger_accounts");
+            // /etc/teslalogger/data is the persistent compose volume - token caches must
+            // survive container recreation (updates), /etc/mbapi2020 alone does not.
+            string baseDir =
+                Directory.Exists("/etc/teslalogger/data") ? "/etc/teslalogger/data/mbapi2020" :
+                Directory.Exists("/etc/mbapi2020") ? "/etc/mbapi2020" :
+                Path.Combine(StandaloneDir(), "teslalogger_accounts");
             return Path.Combine(baseDir, "accounts", accountKey);
         }
 

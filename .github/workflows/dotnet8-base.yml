@@ -40,5 +40,6 @@ jobs:
         tags: |
           bassmaster187/teslalogger-base:latest
           bassmaster187/teslalogger-base:1.0.0
+          bassmaster187/teslalogger-base:1.0.1
         platforms: linux/amd64,linux/arm64
 

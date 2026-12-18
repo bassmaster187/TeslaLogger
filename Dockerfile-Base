@@ -37,4 +37,10 @@ RUN echo "TARGETARCH=${TARGETARCH}" && \
  pip3.13 install grpc-stubs==1.53.0.5 --break-system-packages && \
  pip3.13 install grpcio==1.67.1 --break-system-packages && \
  pip3.13 install protobuf==5.29.1 --break-system-packages && \
- pip3.13 install rich --break-system-packages
+ pip3.13 install rich --break-system-packages && \
+# required for the mbapi2020 standalone daemon (Mercedes integration);
+# protobuf above already satisfies its protobuf requirement
+ pip3.13 install aiohttp==3.14.5 --break-system-packages && \
+ pip3.13 install awesomeversion==25.8.0 --break-system-packages && \
+ pip3.13 install voluptuous==0.16.0 --break-system-packages && \
+ pip3.13 install PyYAML==6.0.5 --break-system-packages
