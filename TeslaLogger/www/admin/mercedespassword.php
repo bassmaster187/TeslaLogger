@@ -23,8 +23,8 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 
 	<script>
 	<?php
-	// wie lucidpassword.php: "id" ist die Fahrzeug-Id, -1 steht fuer "neu anlegen"
-	// (Button mercedespassword.php?id=-1).
+	// like lucidpassword.php: "id" is the car id, -1 means "add a new car"
+	// (button mercedespassword.php?id=-1).
 	$dbid = GetRequestInt("id", -1);
 	echo("var dbid=".$dbid.";\n");
 	?>
@@ -35,7 +35,7 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 	});
 
 	function showError(data) {
-		// listcars.py meldet Login-Probleme als eine Zeile "Error: ..."
+		// listcars.py reports login problems as a single line starting with "Error: ..."
 		alert(data);
 		return true;
 	}

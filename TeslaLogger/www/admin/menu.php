@@ -231,11 +231,46 @@ function confirmAction($title, $question, $target, $text, $reload, $redirect)
 		if (question)
 			question.textContent = $question;
 
-		document.getElementById('tl_confirm_ok').onclick = function()
+		var ok = document.getElementById('tl_confirm_ok');
+
+		if (ok)
 		{
-			closeConfirmDialog();
-			BackgroudRun($target, $text, $reload, $redirect);
-		};
+			ok.textContent = <?php echo json_encode(get_text("Yes")); ?>;
+			ok.onclick = function()
+			{
+				closeConfirmDialog();
+				BackgroudRun($target, $text, $reload, $redirect);
+			};
+		}
+
+		document.getElementById('tl_confirm_cancel').onclick = closeConfirmDialog;
+  }
+
+// Same as confirmAction but without an action behind it: information dialog in the same design.
+// Every admin panel dialog uses this tl_confirm dialog (tl-dialog), not jQuery UI.
+function infoAction($title, $question)
+  {
+		var dialog = document.getElementById('tl_confirm_dialog');
+
+		if (dialog)
+			dialog.removeAttribute('hidden');
+
+		var title = document.getElementById('tl_confirm_title');
+		var question = document.getElementById('tl_confirm_question');
+
+		if (title)
+			title.textContent = $title;
+
+		if (question)
+			question.textContent = $question;
+
+		var ok = document.getElementById('tl_confirm_ok');
+
+		if (ok)
+		{
+			ok.textContent = <?php echo json_encode(get_text("OK")); ?>;
+			ok.onclick = closeConfirmDialog;
+		}
 
 		document.getElementById('tl_confirm_cancel').onclick = closeConfirmDialog;
   }

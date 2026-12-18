@@ -49,20 +49,6 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 		}
 	});
 
-	// Dialog fuer Fahrzeuge, deren Anbindung das Docker-Image benoetigt
-	function showDockerOnlyDialog() {
-		$("#dialog-DockerOnly").dialog({
-			resizable: false,
-			width: "auto",
-			modal: true,
-			buttons: {
-				"OK": function () {
-					$(this).dialog("close");
-				}
-			}
-		});
-	}
-
 	function tokenAvailable() {
 		if ($("#access_token").val() == null || $("#access_token").val().length < 2)
 		{
@@ -555,8 +541,8 @@ else
 	<div class="tl-form-actions" style="display:flex; justify-content:flex-start; gap:12px; margin-top:16px;">
 		<button onClick="location.href='password.php?id=-1'"><?php t("New Tesla"); ?></button>
 		<?php
-		// Lucid und Mercedes brauchen das Docker-Image: dort sind Python und die
-		// Sammler (/etc/lucidapi bzw. /etc/mbapi2020) enthalten, im Raspberry-Pi-Image nicht.
+		// Lucid and Mercedes need the Docker image: it contains Python and the
+		// collectors (/etc/lucidapi and /etc/mbapi2020), the Raspberry Pi image does not.
 		if (isDockerNET8())
 		{
 			?>
@@ -566,12 +552,11 @@ else
 		}
 		else
 		{
+			$dockerOnlyInfo = "infoAction(" . json_encode(get_text("Info"), JSON_HEX_APOS | JSON_HEX_QUOT) . ", "
+				. json_encode(get_text("Lucid and Mercedes vehicles are only supported in the Docker version of Teslalogger. They are not supported on the Raspberry Pi."), JSON_HEX_APOS | JSON_HEX_QUOT) . ")";
 			?>
-			<button onClick="showDockerOnlyDialog()"><?php t("New Lucid"); ?></button>
-			<button onClick="showDockerOnlyDialog()"><?php t("New Mercedes"); ?></button>
-			<div id="dialog-DockerOnly" title="<?php t("Info"); ?>" style="display:none;">
-				<?php t("Lucid and Mercedes vehicles are only supported in the Docker version of Teslalogger. They are not supported on the Raspberry Pi."); ?>
-			</div>
+			<button onClick='<?= $dockerOnlyInfo ?>'><?php t("New Lucid"); ?></button>
+			<button onClick='<?= $dockerOnlyInfo ?>'><?php t("New Mercedes"); ?></button>
 			<?php
 		}
 		?>

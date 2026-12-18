@@ -50,6 +50,18 @@ A push to the `NET8` branch automatically triggers `.github/workflows/RPI_dotnet
 - Verify after editing: each language file must return the new key, e.g. `Select-String -Path TeslaLogger\bin\language-*.txt -Pattern '^New key='` — 15 hits expected.
 - The running webserver container serves `/tmp/language-*.txt`, so `docker cp` the changed files into `teslalogger-webserver:/tmp/` to preview them without a rebuild.
 
+## Code Style
+
+- **Write every source comment in English** — C#, PHP, Python, JavaScript, YAML, Dockerfile, shell. Applies to comments you add or change; do not mass-translate the existing German comments in legacy code, and never translate the user-visible text of a page (that goes through `t("English source")` plus the 15 `language-*.txt` files, see Translations).
+
+## Admin Panel Dialogs
+
+- **Every dialog uses the shared dialog element** `#tl_confirm_dialog` — markup in `www/admin/menu.php` (rendered by `menu()` on every page), styles `tl-dialog`, `tl-dialog-card`, `tl-dialog-title`, `tl-dialog-text`, `tl-dialog-actions` in `www/admin/static/teslalogger_ui.css`. Do **not** introduce jQuery UI `.dialog()` for new dialogs — the existing `#dialog-*` helpers in `settings.php` are legacy.
+- JS entry points (defined in the `<script>` block of `menu.php`): `confirmAction(title, question, target, okText, reload, redirect)` for a dialog that runs a page request, `infoAction(title, text)` for a pure information dialog (OK only closes it). Escape closes both.
+- Pass translated texts as `json_encode(get_text("..."), JSON_HEX_APOS | JSON_HEX_QUOT)` inside a single-quoted HTML attribute, never `<?php t("...") ?>` inline in an `onClick="..."` string — an apostrophe or quote in a translation breaks the attribute.
+- The OK/Cancel buttons are one shared element: set the OK label on every call (`confirmAction` resets it to "Yes", `infoAction` to "OK"), otherwise a previous dialog's label sticks.
+- Example: `password.php` shows "New Lucid" / "New Mercedes" only under Docker; on a Raspberry Pi build both call `infoAction` instead. Docker detection on the PHP side is `isDockerNET8()` in `www/admin/tools.php` (marker file `/var/tmp/dockernet8`, created by `Dockerfile-Webserver`; `isDocker()` is the older mono-Docker marker `/tmp/teslalogger-DOCKER`).
+
 ## Grafana-Dashboard-Übersetzung
 
 - Aktuelle Dashboards liegen in `TeslaLogger/GrafanaDashboards13/` — `UpdateGrafana` lädt sie zur Laufzeit von dort (`/etc/teslalogger/git/TeslaLogger/GrafanaDashboards13`, `UpdateTeslalogger.cs:2324`). Der Legacy-Ordner `TeslaLogger/Grafana/` ist veraltet (z. B. fehlt im alten `Speed Consumption.json` das neuere Panel „Verbrauch und Temperatur nach Datum").
