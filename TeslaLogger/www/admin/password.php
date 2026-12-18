@@ -49,6 +49,20 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 		}
 	});
 
+	// Dialog fuer Fahrzeuge, deren Anbindung das Docker-Image benoetigt
+	function showDockerOnlyDialog() {
+		$("#dialog-DockerOnly").dialog({
+			resizable: false,
+			width: "auto",
+			modal: true,
+			buttons: {
+				"OK": function () {
+					$(this).dialog("close");
+				}
+			}
+		});
+	}
+
 	function tokenAvailable() {
 		if ($("#access_token").val() == null || $("#access_token").val().length < 2)
 		{
@@ -540,8 +554,27 @@ else
 	</table>
 	<div class="tl-form-actions" style="display:flex; justify-content:flex-start; gap:12px; margin-top:16px;">
 		<button onClick="location.href='password.php?id=-1'"><?php t("New Tesla"); ?></button>
-		<button onClick="location.href='lucidpassword.php?id=-1'"><?php t("New Lucid"); ?></button>
-		<button onClick="location.href='mercedespassword.php?id=-1'"><?php t("New Mercedes"); ?></button>
+		<?php
+		// Lucid und Mercedes brauchen das Docker-Image: dort sind Python und die
+		// Sammler (/etc/lucidapi bzw. /etc/mbapi2020) enthalten, im Raspberry-Pi-Image nicht.
+		if (isDockerNET8())
+		{
+			?>
+			<button onClick="location.href='lucidpassword.php?id=-1'"><?php t("New Lucid"); ?></button>
+			<button onClick="location.href='mercedespassword.php?id=-1'"><?php t("New Mercedes"); ?></button>
+			<?php
+		}
+		else
+		{
+			?>
+			<button onClick="showDockerOnlyDialog()"><?php t("New Lucid"); ?></button>
+			<button onClick="showDockerOnlyDialog()"><?php t("New Mercedes"); ?></button>
+			<div id="dialog-DockerOnly" title="<?php t("Info"); ?>" style="display:none;">
+				<?php t("Lucid and Mercedes vehicles are only supported in the Docker version of Teslalogger. They are not supported on the Raspberry Pi."); ?>
+			</div>
+			<?php
+		}
+		?>
 	</div>
 </div>
 </div>
