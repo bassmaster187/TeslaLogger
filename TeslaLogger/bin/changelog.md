@@ -1,4 +1,14 @@
 
+# Version 1.64.3
+- BF: fleet telemetry power was converted from kW to PS twice since 1.63.12.0, the power values in the dashboards were about 22 % too high; the values are now correct and existing drives are fixed automatically by the update
+- BF: impossible power spikes caused by single bad telemetry power samples are ignored
+- BF: the car stopped being logged after a Tesla token refresh (deadlock, until restart)
+- BF: very short ghost trips (under 0.1 km) are filtered out and no longer show up as the last trip on the dashboard
+- BF: a telemetry connection that is rejected by the server (e.g. expired token) reconnected several times per second; there is now a rising pause between the reconnects
+- BF: admin panel pages broke or used the wrong car when opened from Grafana links with a missing or empty id (charging costs, credentials, ...)
+- Docker: Grafana could remove its built-in MySQL plugin when the background plugin update failed, breaking the teslalogger datasource; please update docker-compose.yml
+- Opening the web server root page now redirects directly to the admin panel
+
 # Version 1.64.2
 - BF: expired subscriptions (5 day grace period like the teslalogger.de whitelist) now show the subscription warning in the admin panel and offer to buy a new one instead of "manage subscription"
 - BF: the "please update docker-compose.yml" message was shown while Grafana was still starting; it is now only shown when an outdated Grafana version really answers
