@@ -99,6 +99,15 @@ namespace TeslaLoggerNET8.Mercedes
         }
 
         /// <summary>
+        /// Directory of the drive archive (raw JSON snapshots and trace lines) of one VIN.
+        /// It is inside the persistent data volume, next to the daemon's token cache.
+        /// </summary>
+        internal static string DriveArchiveDir(string email, string region, string vin)
+        {
+            return Path.Combine(AccountDir(AccountKey(email, region)), "archive", vin);
+        }
+
+        /// <summary>
         /// Start the daemon of one account if it is not already running. Honors the
         /// restart backoff after crashes. Never throws - failures only go to the logfile.
         /// </summary>

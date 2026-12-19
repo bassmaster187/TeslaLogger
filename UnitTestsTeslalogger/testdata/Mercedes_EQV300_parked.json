@@ -24,6 +24,20 @@
       "timestamp": "1797521432",
       "display_value": null
     },
+    "binarysensors.parkbrakestatus": {
+      "value": 1,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521432",
+      "display_value": null
+    },
+    "binarysensors.engineState": {
+      "value": 0,
+      "unit": null,
+      "retrievalstatus": "VALID",
+      "timestamp": "1797521432",
+      "display_value": null
+    },
     "odometer.outsideTemperature": {
       "value": 0,
       "unit": null,

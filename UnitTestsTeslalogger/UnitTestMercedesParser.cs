@@ -126,6 +126,62 @@ namespace UnitTestsTeslalogger
             Assert.IsTrue(wh.CurrentSpeedKmh() == 0, "the parked-only car must not report speed");
         }
 
+        // Mercedes has no gear signal, but Car.HandleState_OnlineAsync opens a trip only for
+        // the shift states R, N and D - so the shift state has to be synthesized.
+        [TestMethod]
+        public void Mercedes_ShiftState_IsSynthesizedForTripDetection()
+        {
+            MercedesCar parked = NewMercedesCar();
+            MercedesWebHelper parkedHelper = (MercedesWebHelper)parked.webhelper;
+            parkedHelper.databaseCalls = false;
+            parkedHelper.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
+
+            Assert.AreEqual("P", parkedHelper.ShiftState(),
+                "parking brake engaged, ignition off and no movement must be P");
+
+            MercedesCar driving = NewMercedesCar();
+            MercedesWebHelper drivingHelper = (MercedesWebHelper)driving.webhelper;
+            drivingHelper.databaseCalls = false;
+            drivingHelper.ParseMercedesData(LoadJson("Mercedes_EQV300_driving.json"));
+
+            Assert.AreEqual("D", drivingHelper.ShiftState(),
+                "ignitionstate 4 with a released parking brake must be D");
+
+            // The exact gate of Car.HandleState_OnlineAsync: without it no drive is recorded.
+            string lastShiftState = drivingHelper.GetLastShiftState();
+            Assert.IsTrue(drivingHelper.DrivingState()
+                && (lastShiftState.Equals("R", StringComparison.Ordinal)
+                    || lastShiftState.Equals("N", StringComparison.Ordinal)
+                    || lastShiftState.Equals("D", StringComparison.Ordinal)),
+                "driving plus R/N/D is the condition that opens a drivestate");
+        }
+
+        // Odometer and position move although the parking brake still reports engaged
+        // (pushed car or an outdated signal): only N, never D.
+        [TestMethod]
+        public void Mercedes_MovementWithParkingBrake_IsNeutral()
+        {
+            MercedesCar c = NewMercedesCar();
+            MercedesWebHelper wh = (MercedesWebHelper)c.webhelper;
+            wh.databaseCalls = false;
+
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
+            Assert.AreEqual("P", wh.ShiftState(), "the parked baseline must be P");
+
+            string movingWithBrake = "{\"vin\":\"W1V44780131300001\",\"meta\":{},\"signals\":{"
+                + "\"odometer.odo\":{\"value\":\"28297\",\"retrievalstatus\":\"VALID\",\"timestamp\":\"1797522310\"},"
+                + "\"odometer.ignitionstate\":{\"value\":4,\"retrievalstatus\":\"VALID\",\"timestamp\":\"1797522332\"},"
+                + "\"binarysensors.parkbrakestatus\":{\"value\":1,\"retrievalstatus\":\"VALID\",\"timestamp\":\"1797522332\"},"
+                + "\"location.positionLat\":{\"value\":50.660014,\"retrievalstatus\":\"VALID\",\"timestamp\":\"1797522332\"},"
+                + "\"location.positionLong\":{\"value\":7.317014,\"retrievalstatus\":\"VALID\",\"timestamp\":\"1797522332\"}"
+                + "}}";
+
+            wh.ParseMercedesData(movingWithBrake);
+
+            Assert.IsTrue(wh.DrivingState(), "the odometer delta must be driving");
+            Assert.AreEqual("N", wh.ShiftState(), "movement with an engaged parking brake must be N");
+        }
+
         // Signals whose retrievalstatus is an error code (e.g. 4) must be ignored completely,
         // even when they carry a value.
         [TestMethod]

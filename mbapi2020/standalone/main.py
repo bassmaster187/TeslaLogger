@@ -267,7 +267,9 @@ async def _websocket_loop(client: Client, on_dataload_complete) -> None:
         try:
             await client.attempt_connect(on_dataload_complete, None)
             # async_connect only returns when its reader/queue tasks ended.
-            LOGGER.warning("Websocket handler ended - reconnecting in %s s", RECONNECT_DELAY)
+            # For a parked car this is the normal lifecycle (upstream closes the
+            # websocket to avoid throttling) - real connect errors log as error.
+            LOGGER.debug("Websocket handler ended - reconnecting in %s s", RECONNECT_DELAY)
             await asyncio.sleep(RECONNECT_DELAY)
         except (WebsocketError, aiohttp.ClientError, MBAuthError) as err:
             LOGGER.error("Websocket connect failed: %s - retrying in %s s", err, RECONNECT_DELAY)

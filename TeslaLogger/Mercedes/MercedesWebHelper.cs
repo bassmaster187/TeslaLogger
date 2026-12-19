@@ -1,8 +1,10 @@
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TeslaLogger;
@@ -47,6 +49,18 @@ namespace TeslaLoggerNET8.Mercedes
         private long lastPosTs;
         private DateTime lastMovementUtc = DateTime.MinValue;
         private double speedKmh;
+
+        // No gear/speed signal on Mercedes: parking brake and engine state are the only
+        // hints for "gear selected" (see UpdateShiftState).
+        private int parkbrake = -1;                // binarysensors.parkbrakestatus
+        private int engine_state = -1;             // binarysensors.engineState
+        private string shiftstate = string.Empty;  // synthesized D / N / P
+
+        // Drive archive: raw daemon JSON plus one compact trace line per poll while driving
+        private const int DriveArchiveMaxFiles = 40;
+        private DateTime driveArchiveStartedUtc = DateTime.MinValue;
+        private string driveArchiveTraceFile = string.Empty;
+        private string lastRawJson = string.Empty;
 
         private DateTime lastNewData = DateTime.MinValue;
         private DateTime lastTireTs = DateTime.MinValue;
@@ -118,7 +132,12 @@ namespace TeslaLoggerNET8.Mercedes
             }
 
             if (isDriving)
+            {
+                ArchiveDriveJson();
                 lastIsDriveTimestamp = DateTime.Now;
+            }
+            else
+                CloseDriveJsonArchive();
 
             return isDriving;
         }
@@ -222,6 +241,8 @@ namespace TeslaLoggerNET8.Mercedes
         /// </summary>
         internal void ParseMercedesData(string json)
         {
+            lastRawJson = json;
+
             JObject doc;
             try
             {
@@ -354,6 +375,27 @@ namespace TeslaLoggerNET8.Mercedes
                 }
             }
 
+            // ---- parking brake / engine state ----
+            // Used to synthesize a shift state (see UpdateShiftState): the EQV reports
+            // neither a gear position nor a speed value.
+            var parkBrakeSig = signals["binarysensors.parkbrakestatus"];
+            if (IsValid(parkBrakeSig))
+            {
+                int? parked = AsInt(parkBrakeSig);
+                if (parked.HasValue)
+                    parkbrake = parked.Value;
+            }
+
+            var engineStateSig = signals["binarysensors.engineState"];
+            if (IsValid(engineStateSig))
+            {
+                int? engine = AsInt(engineStateSig);
+                if (engine.HasValue)
+                    engine_state = engine.Value;
+            }
+
+            UpdateShiftState();
+
             // ---- battery / range / charging ----
             var socSig = signals["electric.soc"];
             if (IsValid(socSig))
@@ -482,6 +524,142 @@ namespace TeslaLoggerNET8.Mercedes
             lastMovementUtc = DateTime.UtcNow;
             if (speedKmhValue > 0 && speedKmhValue < 220)
                 speedKmh = speedKmhValue;
+        }
+
+        /// <summary>
+        /// Mercedes sends no gear/shift state, but Car.HandleState_OnlineAsync opens a trip
+        /// only while the last shift state is R, N or D. Synthesize it from the parking
+        /// brake and the movement / ignition state, otherwise no drive is ever detected.
+        /// </summary>
+        private void UpdateShiftState()
+        {
+            bool moving = (DateTime.UtcNow - lastMovementUtc).TotalSeconds < 240;
+            bool ignitionOn = ignitionstate == 4 || ignitionstate == 5;
+
+            string state;
+            if (moving && parkbrake == 1)
+                // Moving although the parking brake still reports engaged: pushed car or a
+                // signal that was not updated - never claim a gear was selected.
+                state = "N";
+            else if ((moving || ignitionOn) && parkbrake != 1)
+                state = "D";
+            else if (!moving && !ignitionOn)
+                state = "P";
+            else
+                state = string.Empty;
+
+            if (state.Equals(shiftstate, StringComparison.Ordinal))
+                return;
+
+            shiftstate = state;
+
+            // SetLastShiftState logs the change and runs the geofence special flags, so the
+            // Mercedes car behaves like the Tesla and Lucid ones.
+            SetLastShiftState(state);
+        }
+
+        internal string ShiftState()
+        {
+            return shiftstate;
+        }
+
+        /// <summary>
+        /// While the car is driving, keep the raw daemon JSON of the first poll and one
+        /// compact trace line per poll in the account's archive directory. Mercedes gives
+        /// no gear or speed signal, so a drive can only be analysed afterwards from the
+        /// signals that were recorded during it.
+        /// </summary>
+        private void ArchiveDriveJson()
+        {
+            if (!databaseCalls)
+                return;
+
+            try
+            {
+                string dir = MercedesDaemon.DriveArchiveDir(car.TeslaName, car.FleetApiAddress, car.Vin);
+
+                if (driveArchiveStartedUtc == DateTime.MinValue)
+                {
+                    Directory.CreateDirectory(dir);
+
+                    string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", Tools.ciEnUS);
+                    string startFile = Path.Combine(dir, stamp + "-drive-start.json");
+                    File.WriteAllText(startFile, lastRawJson);
+
+                    driveArchiveTraceFile = Path.Combine(dir, stamp + "-drive-trace.jsonl");
+                    driveArchiveStartedUtc = DateTime.UtcNow;
+
+                    car.Log("Mercedes drive JSON archive: " + startFile);
+                    PruneDriveArchive(dir);
+                }
+
+                var trace = new
+                {
+                    ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                    lat = latitude,
+                    lng = longitude,
+                    odo = car.CurrentJSON.current_odometer,
+                    speed_kmh = Math.Round(speedKmh, 1),
+                    ignition = ignitionstate,
+                    parkbrake,
+                    engine = engine_state,
+                    shift = shiftstate,
+                    soc = Math.Round(battery_level, 1),
+                    charging = charging_active || charging_status_active
+                };
+
+                File.AppendAllText(driveArchiveTraceFile, JsonConvert.SerializeObject(trace) + "\n");
+            }
+            catch (Exception ex)
+            {
+                // the archive is a diagnostic aid, it must never stop the polling
+                car.Log("Mercedes drive JSON archive failed: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Stores the last JSON of a drive and closes the trace file.
+        /// </summary>
+        private void CloseDriveJsonArchive()
+        {
+            if (!databaseCalls || driveArchiveStartedUtc == DateTime.MinValue)
+                return;
+
+            try
+            {
+                string dir = MercedesDaemon.DriveArchiveDir(car.TeslaName, car.FleetApiAddress, car.Vin);
+                string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", Tools.ciEnUS);
+                string endFile = Path.Combine(dir, stamp + "-drive-end.json");
+
+                File.WriteAllText(endFile, lastRawJson);
+                car.Log("Mercedes drive JSON archive: " + endFile);
+
+                driveArchiveStartedUtc = DateTime.MinValue;
+                driveArchiveTraceFile = string.Empty;
+
+                PruneDriveArchive(dir);
+            }
+            catch (Exception ex)
+            {
+                car.Log("Mercedes drive JSON archive failed: " + ex.Message);
+            }
+        }
+
+        /// <summary>Keeps the newest DriveArchiveMaxFiles files in the archive directory.</summary>
+        private static void PruneDriveArchive(string dir)
+        {
+            try
+            {
+                foreach (FileInfo file in new DirectoryInfo(dir).GetFiles()
+                    .OrderByDescending(f => f.LastWriteTimeUtc).Skip(DriveArchiveMaxFiles))
+                {
+                    file.Delete();
+                }
+            }
+            catch (Exception)
+            {
+                // pruning is optional
+            }
         }
 
         private double? TireBar(JToken sig)
