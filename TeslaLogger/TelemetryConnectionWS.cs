@@ -113,12 +113,36 @@ return;
 
         private void Run()
         {
+            // Make the idle state visible in the logfile: after StopConnection() (car thread exit,
+            // car deleted or deactivated via web interface) this thread waits below forever without
+            // reconnecting. Without logging that state is indistinguishable from a crashed thread -
+            // support case 17.12.2026: one car's telemetry socket died while driving, the client
+            // never attempted a reconnect and nothing was logged about it for hours.
+            DateTime idleSinceUtc = DateTime.MinValue;
+            DateTime lastIdleLogUtc = DateTime.MinValue;
+
             while (true)
             {
                 try
                 {
                     while (!connect)
+                    {
+                        if (idleSinceUtc == DateTime.MinValue)
+                        {
+                            idleSinceUtc = DateTime.UtcNow;
+                            lastIdleLogUtc = idleSinceUtc;
+                            Log("Telemetry idle: no connection requested (connect=false), no reconnect until StartConnection.");
+                        }
+                        else if (DateTime.UtcNow - lastIdleLogUtc >= TimeSpan.FromHours(1))
+                        {
+                            lastIdleLogUtc = DateTime.UtcNow;
+                            Log("Telemetry still idle since " + (int)(DateTime.UtcNow - idleSinceUtc).TotalMinutes + " min.");
+                        }
+
                         Thread.Sleep(1000);
+                    }
+
+                    idleSinceUtc = DateTime.MinValue;
 
                     ConnectToServer();
 
