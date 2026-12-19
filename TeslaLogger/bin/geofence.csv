@@ -120,6 +120,7 @@ Supercharger-V4 AU-Bankstown NSW,-33.93283,151.02808
 Supercharger-V4 AU-Batemans Bay NSW,-35.71907,150.1897
 Supercharger AU-Bathurst NSW,-33.419,149.58676
 Supercharger-V4 AU-Baulkham Hills NSW,-33.7587,150.99147
+Supercharger-V4 AU-Bega NSW,-36.67552,149.84096
 Supercharger AU-Bendigo VIC,-36.77454,144.30648
 Supercharger-V4 AU-Berry NSW,-34.80788,150.6372
 Supercharger AU-Berry NSW,-34.80825,150.6367
@@ -201,6 +202,7 @@ Supercharger-V4 AU-Leichhardt NSW,-33.88703,151.15856
 Supercharger-V3 AU-Lucas VIC,-37.54296,143.78488
 Supercharger-V3 AU-Mackay QLD,-21.09684,149.15942
 Supercharger AU-Macquarie NSW,-33.77778,151.12275
+Supercharger-V4 AU-Maffra VIC,-37.96744,146.975
 Supercharger AU-Majura Park ACT,-35.2943,149.19032
 Supercharger-V4 AU-Mansfield VIC,-37.06047,146.09837
 Supercharger-V3 AU-Margaret River WA,-33.9507,115.0755
@@ -227,6 +229,7 @@ Supercharger-V3 AU-North Lakes QLD,-27.23948,153.01372
 Supercharger-V4 AU-Norwood SA,-34.92184,138.63456
 Supercharger-V4 AU-Oakleigh South VIC,-37.9156,145.1031
 Supercharger-V4 AU-Orange NSW,-33.28363,149.09544
+Supercharger-V4 AU-Orbost VIC,-37.70667,148.4564
 Supercharger-V4 AU-Osborne Park WA,-31.9096,115.81224
 Supercharger AU-Ovens VIC,-36.587,146.7593
 Supercharger-V4 AU-Pakenham VIC,-38.0604,145.45273
@@ -248,6 +251,7 @@ Supercharger-V4 AU-South Melbourne VIC,-37.83194,144.96085
 Supercharger-V4 AU-South Nowra NSW,-34.91595,150.60473
 Supercharger-V3 AU-South Yarra VIC,-37.8385,144.9961
 Supercharger-V4 AU-Southern Cross WA,-31.23247,119.32737
+Supercharger-V4 AU-Southport QLD,-27.97458,153.41956
 Supercharger-V3 AU-Springwood QLD,-27.61454,153.12638
 Supercharger-V3 AU-St Kilda VIC,-37.8682,144.98094
 Supercharger AU-St Leonards NSW,-33.81702,151.19133
@@ -278,6 +282,7 @@ Supercharger AU-Wodonga VIC,-36.12386,146.88996
 Supercharger-V3 AU-Wollongong NSW,-34.43777,150.8631
 Supercharger-V3 AU-Yandina QLD,-26.55463,152.96038
 Supercharger-V4 AU-Yass NSW,-34.84366,148.91403
+Supercharger-V4 AU-Yass NSW Yass Valley Way,-34.80713,148.88313
 Supercharger AU-Yea VIC,-37.2099,145.42605
 
 Supercharger-V3 BE-Aalst,50.92148,4.0326
@@ -587,6 +592,7 @@ Supercharger CH-Lully,46.8323,6.85924,25
 Supercharger CH-Maienfeld,47.00397,9.5258
 Supercharger CH-Martigny,46.1264,7.061
 Supercharger-V3 CH-Martigny,46.12743,7.06012
+Supercharger-V4 CH-Matran,46.7801,7.08894
 Supercharger-V4 CH-Matran,46.78067,7.08842
 Supercharger CH-Melide,45.954,8.95065
 Supercharger CH-Monte Ceneri,46.13924,8.90706
@@ -1190,6 +1196,7 @@ Supercharger CN-Jingdezhen-Xi Shan Lake Gloria Resort,29.292823,117.181115
 Supercharger-V3 CN-Jinghong - Dadugang service-To Jinghong,22.358691,100.999264
 Supercharger-V3 CN-Jingjiang-Jingjiang Binjiang Garden Hotel,31.955449,120.264454
 Supercharger-V3 CN-Jingzhou - Jingzhou Ocean World,30.357842,112.271518
+Supercharger-V4 CN-Jingzhou Changqing City Plaza,29.83614,112.92453
 Supercharger CN-Jinhua - Dongyang Intime City,29.28623,120.208183
 Supercharger CN-Jinhua - Hengdian Dongci Mansion,29.162048,120.319268
 Supercharger-V3 CN-Jinhua - Hilton Yilin Hotel Yongkang,28.890435,120.065333
@@ -1250,6 +1257,7 @@ Supercharger-V3 CN-Lingshui - Blue Bay Resort & SPA,18.415486,109.952882
 Supercharger-V3 CN-Linyi - Linyi Yijinglijia Mall,35.124643,118.353723
 Supercharger CN-Linyi - MIXC ONE LINYI,35.0555,118.343172
 Supercharger CN-Linyi - Tesla Center,35.015687,118.302081
+Supercharger-V4 CN-Linyi Weite Tianyuan Plaza,35.06083,118.36973
 Supercharger CN-LinYi-Pullman,35.07468,118.357699
 Supercharger CN-Lishui - New Century Grand Hotel,28.458219,119.922318
 Supercharger-V3 CN-Liupanshui - Light View Hotel,26.541513,104.903151
@@ -1302,6 +1310,7 @@ Supercharger-V3 CN-Nanjing - Qixia Xianlin Golden Eagle Center,32.099513,118.924
 Supercharger-V3 CN-Nanjing - Red Star Macalline Kazimen Plaza,31.989315,118.798027
 Supercharger-V3 CN-Nanjing - Yanziji MerchantsGarden City,32.12186,118.83309
 Supercharger-V3 CN-Nanjing - Zhongke innovation Plaza,32.070712,118.663932
+Supercharger-V4 CN-Nanjing Jianye International Expo Center Phase III,31.99385,118.71815
 Supercharger-V3 CN-Nanjing-Gulou WuYue Square,32.067714,118.776951
 Supercharger-V3 CN-Nanjing-Nanjing Zidong International,32.08094,118.909157
 Supercharger-V3 CN-Nanning - Angie Hampton Hotel,22.864741,108.297283
@@ -1310,6 +1319,7 @@ Supercharger-V3 CN-Nanning - Fortune International Plaza,22.814746,108.405946
 Supercharger CN-Nanning - Mira Mall,22.809345,108.399338
 Supercharger-V3 CN-Nanning - Sky Square,22.806444,108.375448
 Supercharger-V3 CN-Nanning - Tianjian Pilot,22.769185,108.287968
+Supercharger-V4 CN-Nanning Orange Hotel,22.8081,108.4203
 Supercharger-V3 CN-Nanning-No.67 Chaoyang Road,22.824242,108.316585
 Supercharger-V3 CN-Nanping - Jianfa Yuecheng,27.019743,118.322209
 Supercharger CN-Nanping - Wuyishan Jiayuan Qianxi Hotel,27.635669,117.980849
@@ -1772,6 +1782,7 @@ Supercharger-V3 CN-Wuhan - Wuhan Vanke Future Center,30.554848,114.243331
 Supercharger-V3 CN-Wuhan - Wuhan Yunshang International Fashion Center,30.571091,114.276614
 Supercharger CN-Wuhan - Yuexiu Fortune Center,30.568721,114.249664
 Supercharger-V3 CN-Wuhan - Zhuoer Marriott Hotel,30.669142,114.279915
+Supercharger-V4 CN-Wuhan Changfeng Sports Center,30.61852,114.23248
 Supercharger-V3 CN-Wuhan-Hanyang Renxinhui Shopping Center,30.550121,114.203995
 Supercharger-V3 CN-Wuhan-Moshui Lake Tesla center,30.53945,114.247938
 Supercharger-V3 CN-Wuhan-Optics Valley App Plaza,30.480143,114.401234
@@ -1969,7 +1980,7 @@ Supercharger-V4 CZ-Karlovy Vary,50.2194,12.8085
 Supercharger-V3 CZ-Lovosice,50.511713,14.052644,15
 Supercharger CZ-Olomouc,49.56086,17.26237
 Supercharger-V4 CZ-Ostrava,49.80018,18.22383
-Supercharger CZ-Plzeň,49.72512,13.326045
+Supercharger-V4 CZ-Plzeň,49.72512,13.32605
 Supercharger-V4 CZ-Praha Štěrboholy,50.07136,14.54087
 Supercharger-V4 CZ-Vestec,49.99022,14.49048,60
 Supercharger-V4 CZ-Zličín,50.04965,14.29318
@@ -2091,7 +2102,7 @@ Supercharger-V3 DE-Feucht,49.36594,11.20628,10
 Supercharger-V4 DE-Forchheim,49.70775,11.06985
 Supercharger-V4 DE-Frankenthal,49.55165,8.3479
 Supercharger-V4 DE-Frankfurt Am Flughafen,50.053239,8.5716
-Supercharger-V4 DE-Frankfurt am Main,50.1149,8.6815
+Supercharger-V4 DE-Frankfurt am Main Zeil,50.1149,8.6815
 Supercharger-V3 DE-Frechen,50.91787,6.83338,40
 Supercharger-V4 DE-Freiburg-Gundelfingen,48.03967,7.86103
 Supercharger-V4 DE-Friedland,53.58662,13.41903
@@ -2423,6 +2434,7 @@ Supercharger DK-Aarhus,56.17802,10.138826
 Supercharger-V4 DK-Billund,55.732426,9.134642
 Supercharger-V4 DK-Blokhus,57.252351,9.582592
 Supercharger-V3 DK-Esbjerg,55.465749,8.44405,25
+Supercharger-V4 DK-Faaborg,55.09973,10.24363
 Supercharger-V4 DK-Faaborg,55.10209,10.23156
 Supercharger-V3 DK-Fredericia,55.534407,9.717122
 Supercharger-V3 DK-Frederikshavn,57.3892,10.51035
@@ -2558,6 +2570,7 @@ Supercharger-V4 ES-Ocaña,39.93407,-3.4897
 Supercharger-V3 ES-Ondara,38.816859,0.022245
 Supercharger-V4 ES-Oropesa,39.9198,-5.1842
 Supercharger-V3 ES-Pamplona,42.783886,-1.630849,60
+Supercharger-V4 ES-Pinto,40.2436,-3.68748
 Supercharger-V4 ES-Puebla de Sanabria,42.05826,-6.66216
 Supercharger ES-Reocín,43.355578,-4.09496
 Supercharger-V3 ES-Rivabellosa,42.70117,-2.9195
@@ -2611,6 +2624,7 @@ Supercharger-V3 FI-Hartola,61.578409,26.009758
 Supercharger-V3 FI-Huittinen,61.16836,22.67993,35
 Supercharger-V4 FI-Hämeenlinna,60.9962,24.45549
 Supercharger-V4 FI-Ii,65.28965,25.37474
+Supercharger-V4 FI-Iisalmi,63.56952,27.18782
 Supercharger-V3 FI-Inari,68.906674,27.025661
 Supercharger FI-Jalasjärvi,62.417071,22.791815
 Supercharger-V3 FI-Joensuu,62.60113,29.78203
@@ -2645,11 +2659,13 @@ Supercharger-V3 FI-Rovaniemi,66.501765,25.723048
 Supercharger-V3 FI-Salo,60.41852,23.16233
 Supercharger-V4 FI-Seinäjoki,62.79306,22.79616
 Supercharger-V3 FI-Sodankylä,67.419824,26.591239
+Supercharger-V4 FI-Suomussalmi,64.88394,28.9144
 Supercharger-V4 FI-Tammisaari,59.9756,23.43823
 Supercharger-V4 FI-Tampere IKEA,61.45161,23.76986
 Supercharger-V4 FI-Vaasa,63.11251,21.65643
 Supercharger-V4 FI-Vantaa,60.2779,25.0822
 Supercharger FI-Vierumäki,61.112472,25.929927
+Supercharger-V4 FI-Viitasaari,63.0729,25.8582
 Supercharger-V3 FI-Ylöjärvi,61.556839,23.562433
 Supercharger FI-Äänekoski,62.516741,25.6913
 Supercharger-V4 FI-Åland,60.12874,19.9329
@@ -2707,6 +2723,7 @@ Supercharger-V4 FR-Aulnay-sous-Bois,48.9581,2.47744
 Supercharger-V3 FR-Avallon,47.502121,3.984249
 Supercharger-V3 FR-Avignon - Le Pontet,43.980584,4.879857
 Supercharger-V3 FR-Bailly-Romainvilliers,48.83597,2.79904
+Supercharger-V4 FR-Balma,43.6364,1.502
 Supercharger FR-Barberaz,45.56085,5.949646
 Supercharger-V4 FR-Bayonne,43.4938,-1.4525
 Supercharger-V4 FR-Bayonne Ametzondo,43.481965,-1.445765
@@ -2912,6 +2929,7 @@ Supercharger FR-Saint-Brieuc,48.493466,-2.72263
 Supercharger-V3 FR-Saint-Chamond,45.461071,4.494828
 Supercharger-V3 FR-Saint-Dizier,48.623657,4.963378
 Supercharger-V3 FR-Saint-Dié-des-Vosges,48.293372,6.936533
+Supercharger-V4 FR-Saint-Dié-des-Vosges Rue Marcel Mauss,48.29284,6.93554
 Supercharger-V3 FR-Saint-Gaudens,43.11655,0.767059
 Supercharger-V4 FR-Saint-Geours-de-Maremne,43.711847,-1.232819
 Supercharger-V4 FR-Saint-Germain-les-Corbeil,48.630851,2.494625
@@ -3046,6 +3064,7 @@ Supercharger GB-Eurocentral,55.835903,-3.984203
 Supercharger-V3 GB-Exeter - Exeter Service Centre,50.693941,-3.512121
 Supercharger-V3 GB-Exeter Darts Farm,50.68617,-3.44997
 Supercharger-V3 GB-Exeter Sandygate Roundabout,50.715621,-3.464937
+Supercharger-V4 GB-Falkirk,55.99587,-3.71983
 Supercharger-V4 GB-Faversham,51.3055,0.90214
 Supercharger-V4 GB-Fernwood,53.048,-0.77838
 Supercharger-V3 GB-Ferrybridge,53.698625,-1.265508
@@ -3143,6 +3162,7 @@ Supercharger-V4 GB-Manchester,53.461811,-2.285508
 Supercharger-V3 GB-Manchester - South,53.430305,-2.179438
 Supercharger-V4 GB-Manchester Ashton New Road,53.4821,-2.20388
 Supercharger-V3 GB-Manchester Trafford Centre,53.466824,-2.354047
+Supercharger-V4 GB-Manchester West,53.4677,-2.35267
 Supercharger-V3 GB-Mansfield - East Midlands Designer Outlet,53.10912,-1.31227
 Supercharger-V3 GB-Medway Eastbound,51.34058,0.60854
 Supercharger-V3 GB-Medway Westbound,51.34185,0.60647
@@ -3412,7 +3432,7 @@ Supercharger-V3 IT-Genova North,44.470371,8.900865
 Supercharger-V3 IT-Grandate,45.769049,9.056739
 Supercharger-V4 IT-Grosseto,42.78922,11.11574
 Supercharger-V4 IT-Imola,44.375448,11.732268
-Supercharger IT-Imperia,43.892498,8.039031
+Supercharger-V4 IT-Imperia,43.8925,8.03903
 Supercharger-V4 IT-Ivrea,45.446661,7.853005
 Supercharger-V4 IT-Lagonegro,40.13273,15.76296
 Supercharger-V4 IT-Lecce,40.37623,18.1424
@@ -3473,6 +3493,7 @@ Supercharger-V4 IT-San Giuliano Milanese,45.388636,9.258866
 Supercharger-V3 IT-Sarzana - La Spezia,44.11745,9.94575,35
 Supercharger-V3 IT-Serravalle Scrivia,44.735607,8.839653
 Supercharger-V4 IT-Settimo Torinese,45.127435,7.737372
+Supercharger-V4 IT-Siena,43.34266,11.3043
 Supercharger-V4 IT-Sinigo,46.634373,11.176173
 Supercharger IT-Sondrio,46.16463,9.67732
 Supercharger IT-Tarquinia,42.183306,11.788161
@@ -3946,6 +3967,7 @@ Supercharger-V4 NO-Flå,60.43072,9.45548
 Supercharger-V3 NO-Forus,58.89702,5.70358
 Supercharger-V4 NO-Fosnavåg,62.34297,5.63162
 Supercharger NO-Fredrikstad,59.21152,10.94102
+Supercharger-V4 NO-Fredrikstad Gressvik,59.23058,10.91155
 Supercharger-V3 NO-Fåvang,61.454341,10.189257
 Supercharger-V4 NO-Førde,61.4485,5.88623
 Supercharger-V4 NO-Gardermoen,60.167301,11.152385
@@ -4067,6 +4089,7 @@ Supercharger-V4 NO-Stavanger Mariero,58.93432,5.74416
 Supercharger-V4 NO-Steinkjer,64.01279,11.4905
 Supercharger-V3 NO-Steinkjer,64.019388,11.491386
 Supercharger NO-Stjørdal,63.466385,10.918098
+Supercharger-V4 NO-Stjørdal North,63.47397,10.9049
 Supercharger-V3 NO-Stord,59.77546,5.487
 Supercharger NO-Storjord,66.814045,15.401738
 Supercharger-V3 NO-Stryn,61.904677,6.7258
@@ -4176,6 +4199,7 @@ Supercharger-V4 PL-Załuski,52.51436,20.5288
 
 Supercharger-V4 PT-Alcantarilha,37.1506,-8.36443
 Supercharger-V4 PT-Alcácer do Sal,38.39183,-8.5138
+Supercharger-V4 PT-Caldas da Rainha,39.40306,-9.1481
 Supercharger-V4 PT-Castelo Branco,39.80656,-7.51568
 Supercharger-V4 PT-Fátima,39.63554,-8.68836
 Supercharger-V4 PT-Guarda,40.55898,-7.23102,60
@@ -4190,6 +4214,7 @@ Supercharger PT-Montemor-o-Novo,38.645545,-8.24781
 Supercharger-V4 PT-Portimão,37.14658,-8.54285
 Supercharger-V4 PT-Porto,41.11799,-8.62318
 Supercharger PT-Ribeira de Pena,41.50364,-7.80145,60
+Supercharger-V4 PT-Rio Tinto,41.17545,-8.56572
 
 Supercharger-V3 QA-Doha Festival City Mall,25.38553,51.44085
 
@@ -4281,6 +4306,7 @@ Supercharger-V4 SE-Kungsbacka,57.479,12.08
 Supercharger-V4 SE-Kungälv,57.85816,11.99827
 Supercharger-V3 SE-Lagan,57.02886,14.01488
 Supercharger-V4 SE-Laxå,58.982245,14.623561
+Supercharger-V4 SE-Laxå,58.98368,14.6269
 Supercharger-V3 SE-Linköping,58.435438,15.590951
 Supercharger-V4 SE-Ljungby,56.81435,13.9064
 Supercharger-V3 SE-Ljusdal,61.827747,16.094661
@@ -4331,6 +4357,7 @@ Supercharger SE-Tanum,58.722128,11.344127,40
 Supercharger-V4 SE-Tierp,60.340202,17.487263
 Supercharger-V4 SE-Torsby,60.1297,12.99807
 Supercharger-V4 SE-Torsvik,57.691181,14.155433
+Supercharger-V4 SE-Transtrand,61.03364,13.33853
 Supercharger-V3 SE-Trollhättan,58.31361,12.299
 Supercharger SE-Tystberga,58.91818,17.36792,30
 Supercharger-V4 SE-Tärnaby,65.711569,15.255972
@@ -4368,6 +4395,7 @@ Supercharger-V4 SE-Östersund,63.1758,14.69225
 Supercharger-V4 SE-Överkalix,66.323032,22.8479
 Supercharger-V3 SE-Övertorneå,66.3832,23.65512
 
+Supercharger-V4 SG-AMK Hub,1.36953,103.84816
 Supercharger-V4 SG-Bedok Mall,1.32477,103.9294
 Supercharger-V3 SG-Causeway Point,1.43605,103.78597
 Supercharger-V3 SG-Century Square,1.35246,103.94378
@@ -4438,6 +4466,7 @@ Supercharger-V4 TR-Eskişehir,39.445,31.56873
 Supercharger-V3 TR-Ilgaz Çankırı,40.90657,33.64522
 Supercharger-V4 TR-Isparta,37.91,30.31187
 Supercharger-V3 TR-Istanbul Asia Garage Floor -2,41.003233,29.070793
+Supercharger-V4 TR-İstanbul Gaziosmanpaşa,41.09296,28.919
 Supercharger-V4 TR-İzmit,40.75495,29.94697
 Supercharger-V4 TR-İzmit Kocaeli,40.7739,29.87305
 Supercharger-V4 TR-Keşan,40.8742,26.6419
@@ -4454,7 +4483,9 @@ Supercharger-V4 TR-Çankaya Ankara Çiğdem,39.88323,32.8086
 Supercharger-V4 TW-Changhua Lugong S. 1st Rd,24.07687,120.41194
 Supercharger-V4 TW-Kaohsiung Longhua N. St.,22.65013,120.3438
 Supercharger-V3 TW-Nantou Caotun,23.9664,120.67746
+Supercharger-V4 TW-Pingtung Hesheng Rd,22.66595,120.46843
 Supercharger-V4 TW-Taichung Guanqian Rd,24.1519,120.6637
+Supercharger-V4 TW-Taichung Qingshui Dayong N Rd,24.26895,120.5334
 Supercharger-V3 TW-Tainan Hsinying,23.31127,120.28147
 Supercharger-V3 TW-Tainan Park 17,23.0981,120.28154
 
@@ -4810,6 +4841,7 @@ Supercharger-V4 US-Jurupa Valley CA,34.01256,-117.46048
 Supercharger-V3 US-Kettleman City CA,35.98624,-119.95747
 Supercharger-V3 US-Kettleman City CA,35.9875,-119.96206
 Supercharger-V3 US-King City CA,36.20233,-121.12998
+Supercharger-V4 US-King City CA Broadway St,36.2035,-121.1381
 Supercharger-V3 US-La Mesa CA,32.78104,-117.01346
 Supercharger-V4 US-La Quinta CA CA-111,33.7072,-116.2813
 Supercharger-V4 US-La Verne CA,34.12127,-117.78727
@@ -4825,6 +4857,7 @@ Supercharger-V3 US-Lathrop CA,37.82624,-121.28626
 Supercharger-V3 US-Lawndale CA,33.89312,-118.3535
 Supercharger US-Laytonville CA,39.68894,-123.48317
 Supercharger-V4 US-Lebec CA,34.81662,-118.88453
+Supercharger-V4 US-Lee Vining CA,37.94803,-119.1135
 Supercharger-V3 US-Lincoln CA - Groveland Lane,38.86997,-121.30252
 Supercharger-V3 US-Livermore CA - West Jack London Boulevard,37.69616,-121.8442
 Supercharger-V3 US-Livermore CA Holmes St,37.66132,-121.78
@@ -4917,6 +4950,7 @@ Supercharger-V4 US-Newbury Park CA,34.18263,-118.92787
 Supercharger-V3 US-Newhall CA,34.36785,-118.5098
 Supercharger-V3 US-Northridge CA,34.23472,-118.55323
 Supercharger-V4 US-Northridge CA Reseda Blvd,34.2349,-118.53497
+Supercharger-V4 US-Norwalk CA Rosecrans Ave,33.9015,-118.10107
 Supercharger US-Novato CA,38.08973,-122.55177
 Supercharger-V4 US-Novato CA Diablo Ave,38.10263,-122.57052
 Supercharger-V4 US-Novato CA San Marin Dr,38.1223,-122.60424
@@ -5168,6 +5202,7 @@ Supercharger-V3 US-Truckee CA - Soaring Way,39.31992,-120.15588
 Supercharger-V4 US-Truckee CA Deerfield Dr,39.32283,-120.22577
 Supercharger-V3 US-Turlock CA,37.50928,-120.87638
 Supercharger-V4 US-Turlock CA Fulkerth Rd,37.50683,-120.881
+Supercharger-V4 US-Turlock CA Hotel Dr,37.52318,-120.8832
 Supercharger-V3 US-Tustin CA,33.71115,-117.81667
 Supercharger-V3 US-Tustin CA - Flight Way,33.7039,-117.83727
 Supercharger-V3 US-Tustin CA - Red Hill Avenue,33.72826,-117.8217
@@ -5262,6 +5297,7 @@ Supercharger-V4 US-Greeley CO,40.39315,-104.75064
 Supercharger-V4 US-Greenwood Village CO,39.59197,-104.87844
 Supercharger-V4 US-Greenwood Village CO E Orchard Blvd HiON,39.6092,-104.90153
 Supercharger-V4 US-Gypsum CO,39.64393,-106.8883
+Supercharger-V4 US-Gypsum CO Eldon Wilson Rd Hertz,39.6399,-106.912
 Supercharger-V4 US-Highlands Ranch CO,39.5481,-105.0055
 Supercharger-V3 US-Idaho Springs CO,39.74172,-105.51832
 Supercharger-V3 US-Johnstown CO,40.33388,-104.9831
@@ -5275,6 +5311,7 @@ Supercharger-V3 US-Lamar CO,38.0893,-102.61795
 Supercharger US-Limon CO,39.269,-103.70862
 Supercharger US-Lone Tree CO - Park Meadows Center Drive,39.5625,-104.87337
 Supercharger-V4 US-Longmont CO,40.15315,-105.1069
+Supercharger-V4 US-Louisville CO,39.96272,-105.16223
 Supercharger US-Loveland CO,40.44143,-104.9912
 Supercharger-V3 US-Montrose CO,38.48122,-107.87638
 Supercharger-V3 US-Monument CO,39.09246,-104.8519
@@ -5531,6 +5568,7 @@ Supercharger-V4 US-Pembroke Park FL,25.98497,-80.17496
 Supercharger US-Pembroke Pines FL,26.00732,-80.34898
 Supercharger-V3 US-Pembroke Pines FL - South Hiatus Road,25.99493,-80.29607
 Supercharger-V4 US-Pensacola FL,30.49962,-87.22364
+Supercharger-V4 US-Pensacola FL Bayou Blvd EV Auto,30.47185,-87.20848
 Supercharger-V3 US-Perry FL,30.0865,-83.57138
 Supercharger US-Pinellas Park FL,27.84612,-82.6781
 Supercharger-V4 US-Pinellas Park FL US Hwy 19 N,27.83726,-82.6835
@@ -5578,6 +5616,7 @@ Supercharger-V3 US-Tampa FL - East Bearss Avenue,28.08817,-82.45258
 Supercharger-V3 US-Tampa FL - North Dale Mabry Highway,27.94925,-82.50507
 Supercharger-V3 US-Tampa FL East Bearss Ave,28.08855,-82.4521
 Supercharger-V4 US-Tampa FL N 30th St,28.0532,-82.4273
+Supercharger-V4 US-Tampa FL US-301,27.98094,-82.36157
 Supercharger-V4 US-Tampa FL W Gandy Blvd,27.8928,-82.50476
 Supercharger-V4 US-Tampa FL W Hillsborough Ave,27.99518,-82.47815
 Supercharger US-Tampa FL West Swann Avenue,27.9372,-82.48114
@@ -6338,6 +6377,7 @@ Supercharger US-Sidney NE,41.11538,-102.94968
 
 Supercharger-V3 US-Ashland NH,43.69813,-71.64043
 Supercharger-V3 US-Concord NH,43.2883,-71.5799
+Supercharger-V4 US-Concord NH Manchester St,43.1918,-71.51802
 Supercharger-V3 US-Dover NH,43.18915,-70.88784
 Supercharger-V3 US-Epsom NH,43.2269,-71.35987
 Supercharger-V4 US-Hooksett NH,43.0462,-71.45973
@@ -6446,8 +6486,6 @@ Supercharger-V4 US-Paramus NJ Bergen Town Center,40.91276,-74.0575
 Supercharger-V4 US-Paramus NJ Rt 4,40.9256,-74.08774
 Supercharger-V3 US-Parsippany NJ,40.84984,-74.35168
 Supercharger US-Paulsboro NJ,39.82158,-75.24085
-Supercharger-V3 US-Pedricktown NJ - Clara Barton,39.6974,-75.39656
-Supercharger-V3 US-Pedricktown NJ Clara Barton,39.69807,-75.3955
 Supercharger-V3 US-Pedricktown NJ John Fenwick,39.69537,-75.39767
 Supercharger-V4 US-Pennsauken Township NJ,39.96414,-75.05086
 Supercharger-V4 US-Pennsville NJ,39.66773,-75.5075
@@ -6774,6 +6812,7 @@ Supercharger-V3 US-Oklahoma City OK,35.4617,-97.6514
 Supercharger-V4 US-Oklahoma City OK N Lincoln Blvd Francis Energy,35.52566,-97.5038
 Supercharger-V4 US-Oklahoma City OK N Western Ave JINYA Ramen Bar,35.54063,-97.529
 Supercharger-V3 US-Oklahoma City OK NE 36th St,35.50878,-97.5014
+Supercharger-V4 US-Oklahoma City OK NW 23rd St Francis Energy,35.49408,-97.60138
 Supercharger-V4 US-Oklahoma City OK S May Ave Francis Energy,35.36287,-97.56768
 Supercharger-V4 US-Oklahoma City OK W Memorial Rd,35.6106,-97.57807
 Supercharger-V4 US-Owasso OK Francis Energy,36.29283,-95.83873
@@ -6918,6 +6957,7 @@ Supercharger-V3 US-Monroeville PA,40.44533,-79.7604
 Supercharger-V3 US-Montgomery PA,41.1868,-76.91408
 Supercharger US-Moosic PA,41.36183,-75.6772
 Supercharger-V4 US-New Castle PA,41.01412,-80.39777
+Supercharger-V4 US-New Castle PA,41.01434,-80.3975
 Supercharger-V4 US-Newburg PA,40.15218,-77.61212
 Supercharger-V4 US-Newtown PA,40.22825,-74.90337
 Supercharger US-North Huntingdon PA,40.31408,-79.6714
@@ -7060,6 +7100,7 @@ Supercharger-V4 US-Wildersville TN,35.78843,-88.39048
 Supercharger-V3 US-Abbott TX,31.89886,-97.09095
 Supercharger-V4 US-Abilene TX,32.4062,-99.76675
 Supercharger-V3 US-Allen TX,33.12964,-96.67418
+Supercharger-V4 US-Allen TX Garden Park Dr,33.0865,-96.68477
 Supercharger US-Amarillo TX,35.1891,-101.9315
 Supercharger-V3 US-Amarillo TX - East Interstate 40,35.19332,-101.74458
 Supercharger-V4 US-Amarillo TX I-40,35.19182,-101.72226
@@ -7117,6 +7158,7 @@ Supercharger-V3 US-Dallas TX Belt Line Road,32.95016,-96.81857
 Supercharger-V3 US-Dallas TX North Westmoreland Road,32.771,-96.8735
 Supercharger-V3 US-Dallas TX Park Lane,32.86788,-96.76717
 Supercharger-V4 US-Dallas TX S Riverfront Blvd,32.76734,-96.80782
+Supercharger-V4 US-Dallas TX S Saint Augustine Dr Victron Energy,32.68115,-96.6576
 Supercharger-V4 US-Dallas TX Skillman St,32.86488,-96.74543
 Supercharger-V3 US-Dallas TX South Riverfront Boulevard,32.7671,-96.8079
 Supercharger-V4 US-Decatur TX,33.20214,-97.56815
@@ -7165,6 +7207,7 @@ Supercharger-V4 US-Houston TX FM 1960,29.95952,-95.54968
 Supercharger-V4 US-Houston TX Franklin St,29.7666,-95.36612
 Supercharger-V3 US-Houston TX Hempstead Hwy,29.913,-95.61584
 Supercharger-V4 US-Houston TX Hwy 6 S,29.70547,-95.643
+Supercharger-V4 US-Houston TX Katy Fwy,29.78382,-95.7155
 Supercharger-V3 US-Houston TX Queensbury Lane,29.77892,-95.5592
 Supercharger-V4 US-Houston TX S Sam Houston Pkwy E,29.6015,-95.26502
 Supercharger-V4 US-Houston TX S Sam Houston Pkwy W,29.64428,-95.53658
@@ -7227,6 +7270,7 @@ Supercharger-V3 US-Quanah TX,34.29196,-99.75597
 Supercharger-V3 US-Red Oak TX,32.51705,-96.82152
 Supercharger-V4 US-Refugio TX,28.3073,-97.27518
 Supercharger-V3 US-Richardson TX,32.99896,-96.69748
+Supercharger-V4 US-Richardson TX N Jupiter Rd,32.9598,-96.6832
 Supercharger US-Richmond TX,29.56153,-95.69525
 Supercharger-V4 US-Robstown TX,27.7932,-97.6512
 Supercharger-V3 US-Round Rock TX,30.50978,-97.6877
@@ -7550,6 +7594,7 @@ Supercharger US-Howard WI,44.53627,-88.07773
 Supercharger-V4 US-Hudson WI,44.96533,-92.72262
 Supercharger-V3 US-Janesville WI,42.7177,-88.9947
 Supercharger-V3 US-Kenosha WI,42.56902,-87.94715
+Supercharger-V4 US-Kenosha WI 29th St,42.61394,-87.95114
 Supercharger US-La Crosse WI,43.87917,-91.18802
 Supercharger-V3 US-Lake Delton WI,43.5773,-89.779
 Supercharger US-Lake Geneva WI,42.60916,-88.40736
@@ -8994,6 +9039,7 @@ Allego FR-Thiais Rue du Luxembourg,48.75427,2.3734,8
 Allego FR-Venette Av. de l’Europe,49.40815,2.78088,30
 Allego FR-Vernon Bd Isambard,49.09016,1.47178
 Allego FR-Épinal Rue du Saut le Cerf,48.1974,6.4775
+Allego GB-Peterborough Wentworth St,52.57053,-0.2439
 Allego NL-De Koog Pelikaanweg,53.0817,4.76146
 Allego NL-Eelderwolde Borchsingel,53.19675,6.5161,30
 Allego NL-Eindhoven Stationsplein,51.4419,5.4804
@@ -9225,7 +9271,7 @@ Applegreen-Electric US-Newark DE JFK Memorial Hwy,39.6627,-75.6905,30
 Applegreen-Electric US-Newburg PA Blue Mountain Plaza,40.16614,-77.59703,30
 Applegreen-Electric US-North Haven CT Upper State St,41.39788,-72.87056,30
 Applegreen-Electric US-Pattersonville NY Thruway Mile Post 168 W,42.8964,-74.09674,30
-Applegreen-Electric US-Pedricktown NJ Stumpy Rd,39.69803,-75.39597,30
+Applegreen-Electric US-Pedricktown NJ Stumpy Rd,39.69825,-75.39546
 Applegreen-Electric US-Pedricktown NJ Turnpike Milepost 5 N,39.69557,-75.39706,30
 Applegreen-Electric US-Phelps NY NY State Thruway,42.9588,-76.91741
 Applegreen-Electric US-Planfield CT S Between Exits 32 & 35,41.75483,-71.87847,30
@@ -10756,7 +10802,6 @@ ChargePoint US-East Lansing MI W Lake Lansing Rd,42.76255,-84.49879
 ChargePoint US-Fairburn GA Senoia Rd,33.53845,-84.5758
 ChargePoint US-Fruita CO N Elm St,39.15988,-108.73062
 ChargePoint US-Grand Junction CO Hwy 50,39.11486,-108.65296
-ChargePoint US-Gypsum CO Eldon Wilson Rd,39.63987,-106.91211
 ChargePoint US-Kalkaska MI US-131,44.74319,-85.17578
 ChargePoint US-Kanab UT N 100 E,37.04846,-112.52624
 ChargePoint US-Kawkawlin MI E Beaver Rd,43.66771,-84.01506
@@ -12134,6 +12179,8 @@ Compleo DE-Zwickau Uhdestraße,50.70933,12.50408
 Compleo DE-Zwingenberg Gießer Weg,49.72307,8.60184
 Compleo GB-Leeds Princes Exchange,53.7949,-1.54902
 
+Connekt GB-Inveraray Front St E,56.2314,-5.07364
+
 Contipark DE-Berchtesgaden Salzburger Straße,47.63887,13.01533
 
 Costco US-Rocklin CA Sierra College Blvd,38.80773,-121.20377
@@ -12567,6 +12614,7 @@ E.ON DE-Berlin Reinhardtstraße,52.52283,13.38095
 E.ON DE-Berlin Schloßstrasse 1A,52.51892,13.29572
 E.ON DE-Berlin Sonnenallee 224,52.47153,13.4562
 E.ON DE-Berlin Treptower Straße 97,52.47776,13.44755
+E.ON DE-Berlin Westerwaldstraße,52.54924,13.17695
 E.ON DE-Berlin Wildenbruchplatz 1,52.48397,13.44362
 E.ON DE-Borna Magdeborner Straße,51.12713,12.51052
 E.ON DE-Bottrop Am Hauptbahnhof 1,51.5092,6.93565
@@ -21484,6 +21532,7 @@ Fastned FR-Aire d’Ecot Sud,47.4405,6.7288
 Fastned FR-Aire-jardin des Causses du Lot,44.65791,1.56825,30
 Fastned FR-Dracé Aire de Dracé,46.14327,4.76785
 Fastned FR-Romagnieu Aire du Guiers A43,45.57763,5.63085
+Fastned GB-Glasgow Helen St,55.85304,-4.3192
 Fastned GB-London Ramac Way,51.48714,0.02359
 Fastned GB-Newcastle upon Tyne Wellington St,54.97426,-1.62511
 Fastned GB-Whitley Bay Cromer Gardens,55.04968,-1.45075
@@ -27373,6 +27422,7 @@ OVAG DE-Altenstadt Wiesenstraße,50.28335,8.94242
 OVAG DE-Antrifttal Seehotel Antrifttal,50.77363,9.20262
 OVAG DE-Bad Homburg Josef-Baumann-Straße,50.22697,8.67873
 OVAG DE-Bad Nauheim b. d. Warth,50.3469,8.76423
+OVAG DE-Bad Nauheim b. d. Warth,50.3473,8.76527
 OVAG DE-Butzbach Griedeler Straße,50.43538,8.67642
 OVAG DE-Butzbach Weiseler Straße,50.43097,8.6719
 OVAG DE-Büdingen Altstadt,50.29145,9.11605
@@ -29674,7 +29724,7 @@ Shell DE-St. Peter-Ording Maleens Knoll,54.31634,8.60448,25
 Shell DE-St. Peter-Ording Schulstraße,54.30681,8.63652
 Shell DE-St. Wendel Linxweilerstraße,49.4613,7.15652
 Shell DE-Stade Harsefelder Straße,53.58488,9.47198
-Shell DE-Steinen Gewerbestraße,47.6407,7.74658
+Shell DE-Steinen-Höllstein Gewerbestraße,47.6405,7.74558
 Shell DE-Stockach Messkircher Straße,47.85843,9.00436
 Shell DE-Stollberg Auerstraße,50.71243,12.76158
 Shell DE-Straelen Wankumer Straße,51.43224,6.27425
@@ -32776,6 +32826,7 @@ wind2move DE-Aldenhoven Industriestraße,50.9012,6.30527
 Windenergie-Dipbach DE-Neubrunn Point,49.7321,9.67774
 
 Wirelane DE-Achim Uphusener Dorfstraße,53.0282,8.97063
+Wirelane DE-Ahlen Beckumer Straße,51.76384,7.90605
 Wirelane DE-Bad Mergentheim Dieselstraße,49.49522,9.76658
 Wirelane DE-Bad Sachsa Bismarckstraße,51.5993,10.54702
 Wirelane DE-Berlin Leipziger Straße,52.5107,13.4008
