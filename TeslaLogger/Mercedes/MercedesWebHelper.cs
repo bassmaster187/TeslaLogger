@@ -22,7 +22,15 @@ namespace TeslaLoggerNET8.Mercedes
     {
         // Parsed signal state
         private double battery_level;
-        private double ideal_battery_range;      // km
+        private double ideal_battery_range;      // km - derived from soc x maxrange (see ParseMercedesData)
+        private double range_electric_km = -1;   // electric.rangeelectric - diagnostic only, it jumps
+        private double max_range_km;             // electric.maxrange - 100 % range, temperature corrected
+
+        // Mercedes on-board computer trip values (kWh/100 km and km "since start"). They are
+        // recorded in the drive archive only; using them for the real per-trip consumption
+        // needs a rework of the shared trip view / Grafana (affects all brands) - later.
+        private double consumption_start_kwh100 = -1;    // electric.electricconsumptionstart
+        private double distance_electrical_start_km = -1; // electric.distanceElectricalStart
         private double odometer_km;
         private double charging_power_kw;
         private bool charging_active;            // electric.chargingactive
@@ -409,15 +417,55 @@ namespace TeslaLoggerNET8.Mercedes
                 }
             }
 
+            // ---- range / consumption signals ----
+            // electric.rangeelectric is the *dynamic* range: Mercedes recomputes it in steps,
+            // observed 111 -> 116 -> 113 -> 109 -> 103 -> 122 km for a 36 % -> 32 % SOC drive.
+            // TeslaLogger computes the trip consumption as (StartRange - EndRange) * wh_tr in
+            // the shared trip view (sqlschema.sql), so such a jump at the end of a drive makes
+            // the consumption negative. It is therefore only kept for diagnostics here.
             var rangeSig = signals["electric.rangeelectric"];
             if (IsValid(rangeSig))
+                range_electric_km = AsDouble(rangeSig) ?? -1;
+
+            // electric.maxrange is the range at 100 % SOC, temperature and efficiency corrected
+            // (308 km for the EQV 300 in December). It changes slowly, so soc x maxrange gives a
+            // range curve that falls monotonically over a drive and yields a plausible consumption.
+            var maxRangeSig = signals["electric.maxrange"];
+            if (IsValid(maxRangeSig))
             {
-                double? range = AsDouble(rangeSig);
-                if (range.HasValue)
-                {
-                    ideal_battery_range = Math.Round(range.Value);
-                    car.CurrentJSON.current_ideal_battery_range_km = ideal_battery_range;
-                }
+                double? maxRange = AsDouble(maxRangeSig);
+                if (maxRange.HasValue && maxRange.Value > 0 && maxRange.Value < 2000)
+                    max_range_km = maxRange.Value;
+            }
+
+            if (battery_level > 0 && max_range_km > 0)
+                ideal_battery_range = Math.Round(battery_level / 100.0 * max_range_km);
+            else if (range_electric_km >= 0)
+                // First snapshot without soc / maxrange yet: fall back to the reported range.
+                ideal_battery_range = Math.Round(range_electric_km);
+
+            car.CurrentJSON.current_ideal_battery_range_km = ideal_battery_range;
+
+            // On-board computer values - currently recorded in the drive archive only.
+            // They report the real measured consumption (kWh/100 km) and distance (km) of the
+            // current "since start" trip and would be the better source for the per-drive
+            // consumption. Wiring them into the drivestate / trip view is a bigger change that
+            // touches the shared view and the Grafana dashboards of every brand, so it is left
+            // for a later step.
+            var consumptionStartSig = signals["electric.electricconsumptionstart"];
+            if (IsValid(consumptionStartSig))
+            {
+                double? consumption = AsDouble(consumptionStartSig);
+                if (consumption.HasValue && consumption.Value >= 0)
+                    consumption_start_kwh100 = consumption.Value;
+            }
+
+            var distanceElectricalSig = signals["electric.distanceElectricalStart"];
+            if (IsValid(distanceElectricalSig))
+            {
+                double? distance = AsDouble(distanceElectricalSig);
+                if (distance.HasValue && distance.Value >= 0)
+                    distance_electrical_start_km = distance.Value;
             }
 
             var maxSocSig = signals["electric.maxSoc"];
@@ -605,6 +653,11 @@ namespace TeslaLoggerNET8.Mercedes
                     engine = engine_state,
                     shift = shiftstate,
                     soc = Math.Round(battery_level, 1),
+                    range = Math.Round(ideal_battery_range, 1),
+                    range_electric = Math.Round(range_electric_km, 1),
+                    maxrange = Math.Round(max_range_km, 1),
+                    consumption_start_kwh100 = Math.Round(consumption_start_kwh100, 1),
+                    distance_electrical_start_km = Math.Round(distance_electrical_start_km, 1),
                     charging = charging_active || charging_status_active
                 };
 

@@ -1496,7 +1496,8 @@ namespace UnitTestsTeslalogger
             {
                 string content = System.IO.File.ReadAllText(GetLanguageFilePath(language));
                 foreach (string key in keys)
-                    Assert.IsTrue(content.Contains("\r\n" + key + "=") || content.StartsWith(key + "="),
+                    // "\n" + key matches both LF (the endings git stores these files with) and CRLF
+                    Assert.IsTrue(content.Contains("\n" + key + "=") || content.StartsWith(key + "="),
                         language + ": key is missing in language-" + language + ".txt: " + key);
             }
 

@@ -25,7 +25,7 @@ namespace UnitTestsTeslalogger
             wh.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
 
             Assert.AreEqual(41, c.CurrentJSON.current_battery_level, "electric.soc = 41");
-            Assert.AreEqual(154, c.CurrentJSON.current_ideal_battery_range_km, "electric.rangeelectric = 154 km");
+            Assert.AreEqual(131, c.CurrentJSON.current_ideal_battery_range_km, "soc 41 % x maxrange 320 km = 131 km");
             Assert.AreEqual(28282, c.CurrentJSON.current_odometer, "odometer.odo = 28282 km");
             Assert.AreEqual(80, c.CurrentJSON.charge_limit_soc, "electric.maxSoc = 80 %");
             Assert.AreEqual(50.658545, c.CurrentJSON.GetLatitude(), 6, "location.positionLat");
@@ -202,6 +202,28 @@ namespace UnitTestsTeslalogger
                 "soc with retrievalstatus 4 must be ignored even though it has a value");
             Assert.AreEqual(120, c.CurrentJSON.current_ideal_battery_range_km,
                 "the VALID rangeelectric signal must still be processed");
+        }
+
+        // The ideal range must be derived from soc x maxrange, not from the jumping
+        // electric.rangeelectric: the shared trip view computes the drive consumption from the
+        // range delta, and Mercedes recomputes rangeelectric in steps (111 -> 122 km within one
+        // drive) which would make the consumption negative.
+        [TestMethod]
+        public void Mercedes_IdealRange_IsDerivedFromSocAndMaxrange()
+        {
+            MercedesCar c = NewMercedesCar();
+            MercedesWebHelper wh = (MercedesWebHelper)c.webhelper;
+            wh.databaseCalls = false;
+
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_parked.json"));
+            Assert.AreEqual(131, c.CurrentJSON.current_ideal_battery_range_km,
+                "soc 41 % x maxrange 320 km = 131 km (rangeelectric 154 must not be used)");
+
+            // A jumpy rangeelectric on the same car with a lower soc must not raise the range:
+            // parked 41 % / 154 km then driving 38 % / 139 km -> 41 x 3.2 = 131 then 38 x 3.2 = 122.
+            wh.ParseMercedesData(LoadJson("Mercedes_EQV300_driving.json"));
+            Assert.AreEqual(122, c.CurrentJSON.current_ideal_battery_range_km,
+                "soc 38 % x maxrange 320 km = 122 km, monotonically below the parked value");
         }
 
         // VIN pre-filter: Mercedes WMIs only - BMW / VW / Tesla must not match, and the decoder

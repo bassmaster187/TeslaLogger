@@ -73,6 +73,13 @@
       "timestamp": "1797522332",
       "display_value": "139"
     },
+    "electric.maxrange": {
+      "value": "320",
+      "unit": "KILOMETERS",
+      "retrievalstatus": "VALID",
+      "timestamp": "1797522332",
+      "display_value": "320"
+    },
     "electric.soc": {
       "value": "38",
       "unit": "PERCENT",
