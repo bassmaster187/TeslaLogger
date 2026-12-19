@@ -930,7 +930,12 @@ namespace TeslaLoggerNET8.Mercedes
                                     reason = stderr.Trim();
                             }
 
-                            error = "Error: " + (string.IsNullOrEmpty(reason) ? "listcars.py exit code " + process.ExitCode : reason);
+                            // Exactly one "Error: " prefix - the page only renders an alert for
+                            // strings starting with "Error:", and listcars.py already prefixes
+                            // its reason line, so "Error: Error: ..." must not appear.
+                            if (string.IsNullOrEmpty(reason))
+                                reason = "listcars.py exit code " + process.ExitCode;
+                            error = reason.StartsWith("Error:", StringComparison.Ordinal) ? reason : "Error: " + reason;
                             Logfile.Log("MercedesListCars error: " + error);
                             return string.Empty;
                         }

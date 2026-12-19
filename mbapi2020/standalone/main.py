@@ -19,6 +19,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 from pathlib import Path
 import sys
 import time
@@ -109,10 +110,18 @@ def build_entry(config: dict, entry_file: Path) -> ConfigEntry:
 
     def _persist() -> None:
         entry_file.parent.mkdir(parents=True, exist_ok=True)
-        tmp = entry_file.with_suffix(".json.tmp")
-        with tmp.open("w", encoding="utf-8") as current_file:
-            json.dump(entry.as_dict(), current_file, indent=2, ensure_ascii=False)
-        tmp.replace(entry_file)
+        # The pid keeps the temp name unique: the wizard (listcars.py) and the daemon
+        # share this directory, and two concurrent writers must not steal each other's
+        # temp file before the atomic replace - that lost race showed up in the field
+        # as a confusing "[Errno 2] No such file or directory: *.json.tmp -> *.json".
+        tmp = entry_file.with_name(f"{entry_file.name}.{os.getpid()}.tmp")
+        try:
+            with tmp.open("w", encoding="utf-8") as current_file:
+                json.dump(entry.as_dict(), current_file, indent=2, ensure_ascii=False)
+            tmp.replace(entry_file)
+        finally:
+            if tmp.exists():
+                tmp.unlink(missing_ok=True)
 
     entry.persist = _persist
     _persist()
@@ -257,8 +266,21 @@ async def run(config: dict) -> None:
         if connect_task is not None:
             connect_task.cancel()
         await writer.flush(hass, client.cars)
-        if not session.closed:
-            await session.close()
+        await _close_oauth_sessions(client, session)
+
+
+async def _close_oauth_sessions(client: Client, session: aiohttp.ClientSession) -> None:
+    """Close the aiohttp session plus the one the login flow replaced it with.
+
+    custom_components/mbapi2020/oauth.py swaps in its own ClientSession during
+    the interactive login; without closing it the interpreter shutdown ends with
+    a noisy "ERROR asyncio: Unclosed connector".
+    """
+    oauth_session = getattr(client.oauth, "_session", None)
+    if oauth_session is not None and oauth_session is not session and not oauth_session.closed:
+        await oauth_session.close()
+    if not session.closed:
+        await session.close()
 
 
 async def _websocket_loop(client: Client, on_dataload_complete) -> None:

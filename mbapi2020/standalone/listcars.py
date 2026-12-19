@@ -45,7 +45,7 @@ from homeassistant.core import HomeAssistant  # noqa: E402 - shim
 
 # Reuse the fork layer's login/token-cache flow instead of duplicating it.
 # main.py only defines functions at import time; its CLI stays inactive.
-from main import build_entry, login  # noqa: E402
+from main import _close_oauth_sessions, build_entry, login  # noqa: E402
 
 LOGGER = logging.getLogger("mbapi2020.listcars")
 
@@ -105,8 +105,8 @@ async def run(args: argparse.Namespace) -> list[dict]:
                 }
             )
     finally:
-        if not session.closed:
-            await session.close()
+        # also closes the session the oauth login flow swapped in (Unclosed connector noise)
+        await _close_oauth_sessions(client, session)
 
     return result
 
@@ -126,6 +126,14 @@ def main() -> None:
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.WARNING, format="%(levelname)-7s %(name)s: %(message)s")
+    # Upstream oauth logs token cache states at WARNING - for a fresh account
+    # "Refresh token is missing - reauth required" is the normal start of a
+    # password login, not an error. listcars reports real failures as its own
+    # "Error:" line, so only oauth errors are of interest here.
+    logging.getLogger("custom_components.mbapi2020.oauth").setLevel(logging.ERROR)
+    # Same as in main.py: accounts without the geofencing service answer 403 on
+    # every poll - permanent noise for a one-shot listing, not an error.
+    logging.getLogger("custom_components.mbapi2020.webapi").setLevel(logging.WARNING)
 
     try:
         vehicles = asyncio.run(run(args))
