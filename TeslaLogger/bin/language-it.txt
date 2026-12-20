@@ -674,6 +674,7 @@ Vehicle=Veicolo
 New Geofence=Nuovo geofence
 Edit Geofence=Modifica geofence
 FatalErrorMaxConfigs=Troppe app di terze parti collegate a questo veicolo!<br>Rimuovi un'app dal veicolo e riavvia Teslalogger.
+FatalErrorUnsupportedHardware=Questo veicolo non è supportato dalla Fleet API.<br>Tornare alla vecchia Owners API: {LINK}
 DisplayName=Nome visualizzato
 FatalErrorMissingKey=Chiave virtuale mancante!<br>Completa la configurazione qui: {LINK}<br>E riavvia Teslalogger.
 PF_SUBSCRIPTION=Sottoscrivi un abbonamento per ricevere i dati da Tesla

@@ -1242,6 +1242,49 @@ namespace UnitTestsTeslalogger
         }
 
         [TestMethod]
+        public void LoginRespone_UnsupportedHardware_ShowsOwnFatalErrorNotMissingKey()
+        {
+            // Tesla reports cars that can never pair a virtual key (e.g. old Model S/X) in
+            // unsupported_hardware and missing_key at the same time — the own marker lets the
+            // dashboard offer the Owners API instead of the tesla.com/_ak setup page.
+            Car c = new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "5YJSA7H23FF083440", "", null, false);
+
+            var telemetry = new TelemetryParser(c);
+            telemetry.databaseCalls = false;
+
+            var testWebHelper = new TestWebHelper(c);
+            c.webhelper = testWebHelper;
+
+            string json = @"{ ""Teslalogger"": ""LoginRespone"", ""Response"": { ""updated_vehicles"": 0, ""skipped_vehicles"": { ""missing_key"": [ ""5YJSA7H23FF083440"" ], ""unsupported_hardware"": [ ""5YJSA7H23FF083440"" ], ""unsupported_firmware"": [], ""max_configs"": [] } } }";
+
+            telemetry.handleMessageAsync(json).Wait();
+
+            Assert.AreEqual("unsupported_hardware", c.CurrentJSON.FatalError);
+            Assert.IsFalse(testWebHelper.getTokenCalled, "GetToken() should not be called for unsupported_hardware!");
+        }
+
+        [TestMethod]
+        public void LoginRespone_UnsupportedHardware_ReplacesStoredMissingKeyFatalError()
+        {
+            // A "missing_key" stored by an earlier version has to be replaced by the
+            // unsupported_hardware marker so the dashboard offers the right action.
+            Car c = new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "5YJSA7H23FF083440", "", null, false);
+            c.CurrentJSON.FatalError = "missing_key";
+
+            var telemetry = new TelemetryParser(c);
+            telemetry.databaseCalls = false;
+
+            var testWebHelper = new TestWebHelper(c);
+            c.webhelper = testWebHelper;
+
+            string json = @"{ ""Teslalogger"": ""LoginRespone"", ""Response"": { ""updated_vehicles"": 0, ""skipped_vehicles"": { ""missing_key"": [ ""5YJSA7H23FF083440"" ], ""unsupported_hardware"": [ ""5YJSA7H23FF083440"" ], ""unsupported_firmware"": [], ""max_configs"": [] } } }";
+
+            telemetry.handleMessageAsync(json).Wait();
+
+            Assert.AreEqual("unsupported_hardware", c.CurrentJSON.FatalError);
+        }
+
+        [TestMethod]
         public void LoginRespone_TokenExpired_RepeatedRejection_PausesBeforeRelogin()
         {
             // Ein frisches Token hilft nicht, wenn Tesla die Config trotzdem ablehnt: ab dem zweiten

@@ -476,6 +476,10 @@ else
 					$fleetAPICheckBox = GetCheckbox($v->{"fleetAPI"});
 
 				$virtualKeyCheckBox = GetCheckbox($v->{"virtualkey"});
+				// Tesla reports cars that can never pair a virtual key (e.g. old Model S/X) as
+				// unsupported_hardware — show "not applicable" instead of a missing key
+				if (isset($v->{"fleetTelemetryUnsupported"}) && $v->{"fleetTelemetryUnsupported"} == "1")
+					$virtualKeyCheckBox = "<span class='tl-muted'>&ndash;</span>";
 
 				$activeCheckBox = GetCheckbox(!$inactive);
 

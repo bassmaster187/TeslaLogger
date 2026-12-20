@@ -674,6 +674,7 @@ Vehicle=Vehículo
 New Geofence=Nuevo geofence
 Edit Geofence=Editar geofence
 FatalErrorMaxConfigs=¡Demasiadas aplicaciones de terceros vinculadas a este vehículo!<br>Elimine una aplicación del vehículo y reinicie Teslalogger.
+FatalErrorUnsupportedHardware=Este vehículo no es compatible con Fleet API.<br>Volver a la antigua Owners API: {LINK}
 Ziel=Destino
 Geschwindigkeit und Temperatur=Velocidad y temperatura
 Verbrauchsdaten=Datos de consumo

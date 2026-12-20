@@ -1424,6 +1424,18 @@ namespace TeslaLogger
             return false;
         }
 
+        // Remove a fatal error that turns out not to apply to this car, e.g. a "missing_key"
+        // stored by an earlier version. The dashboard keeps showing FatalError until
+        // CreateCurrentJSON runs again with an empty value.
+        private void ClearFatalError(string expected)
+        {
+            if (car.CurrentJSON.FatalError == expected)
+            {
+                car.CurrentJSON.FatalError = null;
+                car.CurrentJSON.CreateCurrentJSON();
+            }
+        }
+
         private void handleLoginResponse(dynamic j)
         {
             try
@@ -1434,6 +1446,11 @@ namespace TeslaLogger
                 if (updated_vehicles == "1")
                 {
                     ResetTelemetryLoginBackoff();
+                    if (databaseCalls)
+                        car.DbHelper.UpdateCarColumn("fleetTelemetryUnsupported", "0");
+                    // the car streams now: markers stored by an earlier login are outdated
+                    ClearFatalError("missing_key");
+                    ClearFatalError("unsupported_hardware");
                     string cfg = j["Config"];
                     Log("LoginRespone: OK / Config: " + cfg);
                     return;
@@ -1443,6 +1460,23 @@ namespace TeslaLogger
 
                 if (skipped_vehicles != null)
                 {
+                    // Tesla lists cars that can never pair a key (e.g. old Model S/X without
+                    // command signing hardware) in unsupported_hardware and in missing_key at
+                    // the same time. The "Virtual Key missing" message would send the user to a
+                    // setup page at tesla.com/_ak that does not offer these cars. Use a own
+                    // marker instead: the dashboard shows a message with a link back to the
+                    // Owners API credentials page and remembers the result in the car table, so
+                    // the credentials page can show the virtual key as "not applicable".
+                    if (IsSkippedForVin(skipped_vehicles["unsupported_hardware"]))
+                    {
+                        Log("LoginRespone: unsupported_hardware -- no fleet telemetry and no virtual key for this car");
+                        if (databaseCalls)
+                            car.DbHelper.UpdateCarColumn("fleetTelemetryUnsupported", "1");
+                        car.CurrentJSON.FatalError = "unsupported_hardware";
+                        car.CurrentJSON.CreateCurrentJSON();
+                        return;
+                    }
+
                     if (IsSkippedForVin(skipped_vehicles["missing_key"]))
                     {
                         Log("LoginRespone: missing_key");

@@ -66,6 +66,7 @@ km/h=km/h
 Please update to latest docker-compose.yml file. Check: {LINK}=Bitte aktualisieren Sie auf die neueste docker-compose.yml-Datei. Prüfen: {LINK}
 FatalErrorMissingKey=Virtual Key nicht gefunden!<br>Installation fortsetzen: {LINK}<br>Dann Teslalogger neu starten.
 FatalErrorMaxConfigs=Zu viele Drittanbieter-Apps mit diesem Fahrzeug verknüpft!<br>Entfernen Sie eine App aus dem Fahrzeug und starten Sie Teslalogger neu.
+FatalErrorUnsupportedHardware=Dieses Fahrzeug wird von der Fleet API nicht unterstützt.<br>Zurück auf die alte Owners API wechseln: {LINK}
 Follow vehicle=Fahrzeug folgen
 No connection to Teslalogger=Keine Verbindung zum Teslalogger
 

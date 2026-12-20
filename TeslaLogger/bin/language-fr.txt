@@ -655,6 +655,7 @@ Vehicle=Véhicule
 New Geofence=Nouveau geofence
 Edit Geofence=Modifier le geofence
 FatalErrorMaxConfigs=Trop d'applications tierces sont associées à ce véhicule !<br>Supprimez une application du véhicule et redémarrez Teslalogger.
+FatalErrorUnsupportedHardware=Ce véhicule n'est pas pris en charge par la Fleet API.<br>Revenir à l'ancienne Owners API : {LINK}
 DisplayName=Nom affiché
 FatalErrorMissingKey=Clé virtuelle manquante !<br>Terminez la configuration ici : {LINK}<br>Puis redémarrez Teslalogger.
 INFO_DEPRECATED_DOCKER=Version Docker obsolète. Veuillez mettre à jour vers la version NET8.

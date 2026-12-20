@@ -393,6 +393,13 @@ namespace TeslaLogger
                                 ExitCarThread("Car not supported by Fleet Telemetry");
                             }
                         }
+                        else
+                        {
+                            // The car uses the Owners API: a fatal error reported by a former
+                            // fleet telemetry login (e.g. unsupported_hardware of an old Model
+                            // S/X) must not stay on the dashboard forever.
+                            ClearTelemetryLoginFatalError();
+                        }
                     }
                     else
                     {
@@ -514,6 +521,19 @@ namespace TeslaLogger
 
             return true;
             */
+        }
+
+        // Fatal errors set by the fleet telemetry login (missing_key, unsupported_hardware,
+        // max_configs) do not apply once the car uses the Owners API - e.g. after switching
+        // an old Model S/X back. Without this the red dashboard error would never disappear.
+        private void ClearTelemetryLoginFatalError()
+        {
+            string error = currentJSON.FatalError;
+            if (error == "missing_key" || error == "unsupported_hardware" || error == "max_configs")
+            {
+                currentJSON.FatalError = null;
+                currentJSON.CreateCurrentJSON();
+            }
         }
 
         private async Task InitStage3Async()

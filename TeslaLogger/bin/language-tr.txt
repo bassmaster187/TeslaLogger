@@ -679,6 +679,7 @@ Vehicle=Araç
 New Geofence=Yeni geofence
 Edit Geofence=Geofence düzenle
 FatalErrorMaxConfigs=Bu araçla çok fazla üçüncü taraf uygulama bağlantılı!<br>Araçtan bir uygulamayı kaldırın ve Teslalogger'ı yeniden başlatın.
+FatalErrorUnsupportedHardware=Bu araç Fleet API tarafından desteklenmiyor.<br>Eski Owners API'ye geri dönün: {LINK}
 Ziel=Hedef
 Geschwindigkeit und Temperatur=Hız ve sıcaklık
 Verbrauchsdaten=Tüketim verileri

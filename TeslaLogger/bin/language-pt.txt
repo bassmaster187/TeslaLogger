@@ -635,6 +635,7 @@ Vehicle=Veículo
 New Geofence=Novo geofence
 Edit Geofence=Editar geofence
 FatalErrorMaxConfigs=Demasiadas aplicações de terceiros associadas a este veículo!<br>Remova uma aplicação do veículo e reinicie o Teslalogger.
+FatalErrorUnsupportedHardware=Este veículo não é suportado pela Fleet API.<br>Voltar para a antiga Owners API: {LINK}
 DisplayName=Nome de exibição
 Außentemperatur=Temperatura exterior
 INFO_DEPRECATED_DOCKER=Versão Docker descontinuada. Atualize para a versão NET8.

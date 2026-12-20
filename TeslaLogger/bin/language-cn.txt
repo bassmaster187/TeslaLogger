@@ -656,6 +656,7 @@ Vehicle=车辆
 New Geofence=新的地理围栏
 Edit Geofence=编辑地理围栏
 FatalErrorMaxConfigs=与该车辆关联的第三方应用过多！<br>请从车辆中移除一个应用，然后重新启动 Teslalogger。
+FatalErrorUnsupportedHardware=此车辆不受 Fleet API 支持。<br>切换回旧版 Owners API：{LINK}
 Ziel=目的地
 Geschwindigkeit und Temperatur=速度与温度
 Verbrauchsdaten=能耗数据

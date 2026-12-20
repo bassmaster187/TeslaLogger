@@ -209,6 +209,7 @@ Consumption=Consumption
 Please update to latest docker-compose.yml file. Check: {LINK}=Please update to latest docker-compose.yml file. Check: {LINK}
 FatalErrorMissingKey=Virtual Key Missig!<br>Finish Setup at: {LINK}<br>And restart Teslalogger.
 FatalErrorMaxConfigs=Too many third-party apps linked to this vehicle!<br>Remove an app from the vehicle and restart Teslalogger.
+FatalErrorUnsupportedHardware=This vehicle is not supported by Fleet API.<br>Switch back to the old Owners API: {LINK}
 Follow vehicle=Follow vehicle
 No connection to Teslalogger=No connection to Teslalogger
 

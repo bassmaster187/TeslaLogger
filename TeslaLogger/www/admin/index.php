@@ -212,6 +212,11 @@ $_SESSION["carid"] = $carid;
 					errortext = "<?php t("FatalErrorMissingKey"); ?>";
 					errortext = errortext.replace("{LINK}", '<a href="https://www.tesla.com/_ak/teslalogger.de" target="_blank">LINK</a>');
 				}
+				else if (jsonData["FatalError"] == "unsupported_hardware")
+				{
+					errortext = "<?php t("FatalErrorUnsupportedHardware"); ?>";
+					errortext = errortext.replace("{LINK}", '<a href="' + credentials_link + '">LINK</a>');
+				}
 				else if (jsonData["FatalError"] == "max_configs")
 				{
 					errortext = "<?php t("FatalErrorMaxConfigs"); ?>";
@@ -832,6 +837,10 @@ function getZoomLevel()
 	 	echo "true";
 	else 
 		echo "false";?>;
+
+	// credentials link for fatal errors that need the user's action: menu() only knows
+	// $carVIN while the body is rendered, so the head script uses this variable
+	var credentials_link = "password.php?id=<?= $carid ?>&vin=<?= isset($carVIN) ? $carVIN : "" ?>";
 
 	<?php require_once("info.php"); ?>
   </script>

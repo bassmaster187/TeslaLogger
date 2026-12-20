@@ -679,6 +679,7 @@ Vehicle=Fordon
 New Geofence=Ny geofence
 Edit Geofence=Redigera geofence
 FatalErrorMaxConfigs=För många tredjepartsappar är kopplade till detta fordon!<br>Ta bort en app från fordonet och starta om Teslalogger.
+FatalErrorUnsupportedHardware=Denna bil stöds inte av Fleet API.<br>Byt tillbaka till den gamla Owners API: {LINK}
 Ziel=Resmål
 Geschwindigkeit und Temperatur=Hastighet och temperatur
 Verbrauchsdaten=Förbruksdata

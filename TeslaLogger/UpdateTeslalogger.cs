@@ -1248,6 +1248,13 @@ PRIMARY KEY(id)
                 AssertAlterDB();
                 DBHelper.ExecuteSQLQuery(@"ALTER TABLE `cars` ADD `virtualkey` TINYINT UNSIGNED  NULL DEFAULT '0'", 600);
             }
+
+            if (!DBHelper.ColumnExists("cars", "fleetTelemetryUnsupported"))
+            {
+                Logfile.Log("ALTER TABLE cars ADD Column fleetTelemetryUnsupported");
+                AssertAlterDB();
+                DBHelper.ExecuteSQLQuery(@"ALTER TABLE `cars` ADD `fleetTelemetryUnsupported` TINYINT UNSIGNED NOT NULL DEFAULT '0'", 600);
+            }
         }
 
         private static void CheckDBSchema_can()
