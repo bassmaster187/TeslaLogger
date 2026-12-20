@@ -72,7 +72,7 @@ response: JSON
 
 Converts the power values of a drive (_driveID_ = drivestate.id) which were converted from kW to PS twice by versions 1.63.12.0 to 1.64.2.0 (issue #1790). The automatic migration can not detect datasets whose wrong value looks like an API value by chance, this endpoint converts all datasets of the drive unconditionally and recalculates the drive statistics. The drive is marked in the kvs table and a second call returns HTTP 409, `?force=1` converts it again (also allows a drive from before the bug).
 
-Only use it for a drive whose values were not converted by the automatic migration, a drive which was already converted correctly would be converted a second time.
+Only use it for a drive whose values were not converted by the automatic migration, a drive which was already converted correctly would be converted a second time. The same applies to a drive which the migration corrected only in part: the migration corrects the surroundings of the datasets it recognizes as wrong and leaves a value which looks like an API value by chance untouched, so a conversion afterwards divides the datasets which are already correct as well. Check `power_max` / `power_min` of the drive afterwards; a drive with a few untouched datasets is often better left as it is.
 
 Example: /convertdrive/39756
 

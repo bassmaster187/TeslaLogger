@@ -374,6 +374,44 @@ namespace UnitTestsTeslalogger
         }
 
         [TestMethod]
+        public void GetMigrationTimestamp_DetectsAValueStoredWithoutTime()
+        {
+            // issue #1790: the first builds of the fix stored their timestamps in the ts column of the kvs
+            // table, which is a DATE. CorrectTelemetryPowerUpdateDay() must not change anything when it only
+            // knows the day of the update.
+            if (!TelemetryPowerDatabaseAvailable())
+                Assert.Inconclusive("no Teslalogger database: start 'docker compose up -d database' to run this test");
+
+            const string key = "UnitTestTelemetryPowerMigrationTimestamp";
+            DBHelper.ExecuteSQLQuery($"delete from kvs where id = '{key}'");
+
+            try
+            {
+                // current code: the timestamp is stored in longvalue, the ts column stays NULL
+                KVS.InsertOrUpdate(key, new DateTimeOffset(new DateTime(2026, 12, 18, 14, 30, 0)).ToUnixTimeMilliseconds());
+                DateTime withTime = DBHelper.GetMigrationTimestamp(key, out bool timeKnownWithTime);
+                Assert.IsTrue(timeKnownWithTime);
+                Assert.AreEqual(new DateTime(2026, 12, 18, 14, 30, 0), withTime);
+
+                // a build of 14.12.2026: the timestamp was stored in the ts DATE column
+                DBHelper.ExecuteSQLQuery($"delete from kvs where id = '{key}'");
+                DBHelper.ExecuteSQLQuery($"insert into kvs (id, ts) values ('{key}', '2026-12-14')");
+                DateTime dateOnly = DBHelper.GetMigrationTimestamp(key, out bool timeKnownDateOnly);
+                Assert.IsFalse(timeKnownDateOnly);
+                Assert.AreEqual(new DateTime(2026, 12, 14), dateOnly);
+
+                // GetMigrationTimestamp() copies the date into longvalue, the ts column keeps the information
+                DateTime secondRead = DBHelper.GetMigrationTimestamp(key, out bool timeKnownSecondRead);
+                Assert.IsFalse(timeKnownSecondRead);
+                Assert.AreEqual(new DateTime(2026, 12, 14), secondRead);
+            }
+            finally
+            {
+                DBHelper.ExecuteSQLQuery($"delete from kvs where id = '{key}'");
+            }
+        }
+
+        [TestMethod]
         public void PrintKW_ReturnsKilowatt()
         {
             // issue #1790: InsertPosAsync expects kW and converts it to PS, the telemetry

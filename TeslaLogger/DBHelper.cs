@@ -7524,7 +7524,14 @@ WHERE
 
                 DateTime fixedVersionStart = GetMigrationTimestamp(kvskey_TelemetryPowerMigrationFirstStart);
                 if (fixedVersionStart == DateTime.MinValue)
-                    fixedVersionStart = DateTime.Now;
+                {
+                    // SetTelemetryPowerMigrationFirstStart() runs at the startup before this migration. Without
+                    // this value the end of the affected range is unknown and the correction would reach the
+                    // datasets of the fixed version, so nothing is corrected and the run is repeated later
+                    SetMigrationTimestamp(kvskey_TelemetryPowerMigrationRetry, DateTime.Now.AddHours(6));
+                    Logfile.Log("MigrateTelemetryPowerUnit() skipped: no first start of the fixed version, retried in 6 hours");
+                    return;
+                }
 
                 DateTime bugStart = telemetryPowerBugStart;
                 DateTime efficiencyStart = telemetryPowerEfficiencyStart;
@@ -7686,9 +7693,8 @@ WHERE
                     KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationLucidPass, 1);
                     Logfile.Log($"MigrateTelemetryPowerUnit() finished: cars {totalCars}, pos datasets {totalRows}, drives {totalDrives}, duration {(DateTime.Now - migrationStart).TotalSeconds:F1}s");
 
-                    // the range of the day this program was updated on is corrected separately, so an
-                    // installation which has already finished with a start value truncated to midnight
-                    // (the kvs ts column is a DATE) gets its drives of that day, too
+                    // the update day check only sets its marker now: a correction behind the first start of
+                    // the fixed version would divide correct values, see CorrectTelemetryPowerUpdateDay()
                     CorrectTelemetryPowerUpdateDay();
                 }
                 else
@@ -7793,8 +7799,11 @@ WHERE
                 DateTime fixedVersionStart = GetMigrationTimestamp(kvskey_TelemetryPowerMigrationFirstStart);
                 if (fixedVersionStart == DateTime.MinValue)
                 {
-                    SetTelemetryPowerMigrationFirstStart();
-                    fixedVersionStart = GetMigrationTimestamp(kvskey_TelemetryPowerMigrationFirstStart);
+                    // without the first start of the fixed version the end of the affected range is unknown:
+                    // the correction would divide datasets which are already correct
+                    SetMigrationTimestamp(kvskey_TelemetryPowerLucidPassRetry, DateTime.Now.AddHours(6));
+                    Logfile.Log("CorrectTelemetryPowerLucidChains() skipped: no first start of the fixed version, retried in 6 hours");
+                    return;
                 }
 
                 if (fixedVersionStart <= telemetryPowerBugStart)
@@ -7908,12 +7917,46 @@ FROM
         }
 
         /// <summary>
-        /// Nachkorrektur des Tages, an dem das Programm aktualisiert wurde: die kvs-Tabelle hielt den
-        /// gemerkten Startzeitpunkt in einer DATE-Spalte, Installationen mit einer bereits abgeschlossenen
-        /// Korrektur haben deshalb nur bis Mitternacht korrigiert und die Fahrten vor dem Neustart des
-        /// Programms sind unverändert. Der Bereich wird genau einmal nachgearbeitet und endet am letzten
-        /// dort gefundenen fehlerhaften Intervall: alles nach dem Neustart ist korrekt geschrieben und
-        /// muss unberührt bleiben - see issue #1790
+        /// Migration timestamp together with the information whether its time of day is known. The first
+        /// builds of the fix (14. and 15.12.2026) stored their timestamps in the ts column of the kvs table,
+        /// which is a DATE: for those keys only the day is known, not the moment. Must be called before
+        /// GetMigrationTimestamp(), which copies a ts value into longvalue - see issue #1790
+        /// </summary>
+        /// <param name="key">kvs key</param>
+        /// <param name="timeOfDayIsKnown">false when the stored value is a date without a time</param>
+        /// <returns>stored timestamp or DateTime.MinValue when the key does not exist</returns>
+        internal static DateTime GetMigrationTimestamp(string key, out bool timeOfDayIsKnown)
+        {
+            timeOfDayIsKnown = true;
+
+            // the current code writes the timestamp into longvalue, a ts value of the key comes from a
+            // build without a time
+            using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
+            {
+                con.Open();
+                using (MySqlCommand cmd = new MySqlCommand(@"
+SELECT
+    ts
+FROM
+    kvs
+WHERE
+    id = @id", con))
+                {
+                    cmd.Parameters.AddWithValue("@id", key);
+                    using (MySqlDataReader dr = SQLTracer.TraceDR(cmd))
+                    {
+                        if (dr.Read() && dr[0] != DBNull.Value)
+                            timeOfDayIsKnown = false;
+                    }
+                }
+            }
+
+            return GetMigrationTimestamp(key);
+        }
+
+        /// <summary>
+        /// The automatic correction of the update day is disabled, the kvs marker is only set so that the
+        /// check does not run again on every start - see issue #1790
         /// </summary>
         private static void CorrectTelemetryPowerUpdateDay()
         {
@@ -7923,104 +7966,34 @@ FROM
                     && checkedDone == 1)
                     return;
 
-                DateTime windowStart = GetMigrationTimestamp(kvskey_TelemetryPowerMigrationFirstStart);
+                DateTime windowStart = GetMigrationTimestamp(kvskey_TelemetryPowerMigrationFirstStart, out bool timeOfDayIsKnown);
                 if (windowStart == DateTime.MinValue)
                 {
-                    // nothing corrected so far, the migration itself covers the whole affected range
+                    // the migration did not correct anything, it covers the whole affected range itself
                     KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationUpdateDayCheck, 1);
                     return;
                 }
 
-                // never correct more than two days after the stored start of the fixed version
-                DateTime hardEnd = windowStart.AddDays(2);
+                // A correction behind windowStart would divide correct values a second time:
+                //
+                // MigrateTelemetryPowerUnit() corrects everything before windowStart, so with the exact time
+                // of the update nothing is left to correct. When only the day is known, the datasets between
+                // midnight and the update are wrong and the datasets behind it are correct, but the two cannot
+                // be told apart: sqlNotApiPowerValue only recognizes values which are no integer kW * 1.35962,
+                // and the telemetry path rounds to 0.1 kW (TelemetryParser.PrintKW()) instead of whole kW
+                // like the Owner-/Fleet API. About a quarter of the correct datasets is detected as wrong as
+                // well, so a chain of correct datasets reaches MinDetectedRatio and the whole chain is
+                // divided. The chain builder can not help here, a chain of that range is written completely
+                // by the fixed version.
+                //
+                // Nothing is changed automatically. Affected drives are converted one by one with the REST API
+                // /convertdrive/{driveId}, which converts all datasets of a drive unconditionally.
+                if (timeOfDayIsKnown)
+                    Logfile.Log($"MigrateTelemetryPowerUnit() update day check skipped: the migration corrected every dataset before {windowStart:yyyy-MM-dd HH:mm:ss}, the datasets behind it are written by the fixed version");
+                else
+                    Logfile.Log($"MigrateTelemetryPowerUnit() update day check skipped: only the day of the update ({windowStart:yyyy-MM-dd}) is known, wrong and correct datasets of that day can not be separated - convert the affected drives with /convertdrive/{{driveId}}");
 
-                if (!MigrateTelemetryPowerUnitTablesFree())
-                {
-                    Logfile.Log("MigrateTelemetryPowerUnit() update day check skipped: tables blocked, retried at the next start");
-                    return;
-                }
-
-                DateTime efficiencyStart = telemetryPowerEfficiencyStart;
-                DateTime updateDayStart = DateTime.Now;
-                int checkedCars = 0;
-                int totalRows = 0;
-                int totalDrives = 0;
-                int errorCars = 0;
-
-                foreach (Tuple<int, bool> car in GetTelemetryPowerMigrationCars())
-                {
-                    int carID = car.Item1;
-                    checkedCars++;
-
-                    try
-                    {
-                        DateTime lastWrong = DateTime.MinValue;
-                        using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
-                        {
-                            con.Open();
-                            SetMigrationLockTimeout(con);
-                            using (MySqlCommand cmd = new MySqlCommand($@"
-SELECT
-    MAX(Datum) AS lastwrong
-FROM
-    pos
-WHERE
-    CarID = @CarID
-    AND Datum >= @from
-    AND Datum < @to
-    AND power IS NOT NULL
-    AND {sqlNotApiPowerValue}", con))
-                            {
-                                cmd.CommandTimeout = 600;
-                                cmd.Parameters.AddWithValue("@CarID", carID);
-                                cmd.Parameters.AddWithValue("@from", windowStart);
-                                cmd.Parameters.AddWithValue("@to", hardEnd);
-                                MySqlDataReader dr = SQLTracer.TraceDR(cmd);
-                                if (dr.Read() && dr[0] != DBNull.Value)
-                                    lastWrong = Convert.ToDateTime(dr[0]);
-                            }
-                        }
-
-                        if (lastWrong == DateTime.MinValue)
-                            continue;
-
-                        // the chains are built around the detected datasets, a small reserve behind the last
-                        // one is enough to correct the datasets of a chain which is only partly detected
-                        DateTime windowEnd = lastWrong.AddSeconds(120);
-                        if (windowEnd > hardEnd)
-                            windowEnd = hardEnd;
-
-                        double factorBefore = 1.3596;
-                        double factorAfter = car.Item2 ? 1.3596 : 1.3596 * 0.9;
-
-                        CorrectTelemetryPowerCarDatasets(carID, car.Item2, windowStart, windowEnd, efficiencyStart,
-                            factorBefore, factorAfter, out int carRows, out int carChains, out int carCorrectedChains,
-                            out int carRanges, out DateTime firstAffected, out DateTime lastAffected);
-
-                        if (carRows > 0)
-                        {
-                            RecalculateTelemetryPowerStatistics(carID, firstAffected, lastAffected,
-                                out int carDrives, out double maxDriveMs, out int exportDatasets);
-
-                            totalRows += carRows;
-                            totalDrives += carDrives;
-                            Logfile.Log($"MigrateTelemetryPowerUnit() update day check CarID {carID}: datasets corrected from {windowStart:yyyy-MM-dd HH:mm:ss} to {windowEnd:yyyy-MM-dd HH:mm:ss}, rows {carRows}, chains {carChains}, corrected {carCorrectedChains}, ranges {carRanges}, drives {carDrives}, exports {exportDatasets}, slowest drive {maxDriveMs:F0}ms");
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        errorCars++;
-                        // identity = tasker_hash of that car, so the event can be joined with the fleet tables
-                        ex.ToExceptionless().AddObject(carID, "CarID").Submit();
-                        Logfile.Log($"MigrateTelemetryPowerUnit() update day check CarID {carID}: {ex}");
-                    }
-                }
-
-                // a car which failed is retried at the next start, the correction is idempotent
-                if (errorCars == 0 && checkedCars > 0)
-                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationUpdateDayCheck, 1);
-
-                Logfile.Log($"MigrateTelemetryPowerUnit() update day check: window from {windowStart:yyyy-MM-dd HH:mm:ss}, cars {checkedCars}, rows {totalRows}, drives {totalDrives}, duration {(DateTime.Now - updateDayStart).TotalSeconds:F1}s");
+                KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationUpdateDayCheck, 1);
             }
             catch (Exception ex)
             {
