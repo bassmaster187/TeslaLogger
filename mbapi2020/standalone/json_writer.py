@@ -15,8 +15,17 @@ File layout::
         "odometer.odo": {"value": 12345, "unit": "km",
                          "retrievalstatus": "VALID", "timestamp": 1766000000},
         "electric.soc": {...}
-      }
+      },
+      "charging_sessions": [
+        {"start": "2026-12-20T01:30:00+01:00", "stop": "2026-12-20T05:00:00+01:00",
+         "energy_kwh": 10.4, "cost": 3.2, "currency": "EUR",
+         "type": "PRIVATE_HOME", "location": "..."}
+      ]
     }
+
+``charging_sessions`` is the account's finished charging history from the
+Mercedes backend (the list the app shows). Unlike the signals it is replaced
+wholly on every write, never merged.
 
 Merge rules (the requirement "keep old signals, overwrite with new ones"):
 
@@ -116,6 +125,13 @@ class JsonSignalWriter:
         self._include_capabilities = include_capabilities
         self._dirty: set[str] = set()
         self._attached: set[str] = set()
+        # Finished charging sessions per VIN, handed in by main.py from
+        # client.charging_transactions; None/empty until the backend list was read.
+        self._sessions: dict[str, list] = {}
+
+    def set_sessions(self, sessions_by_vin: dict[str, list]) -> None:
+        """Replace the charging sessions written into the car documents."""
+        self._sessions = dict(sessions_by_vin)
 
     def attach(self, car: Car) -> None:
         """Register the dirty-marking listener on a car and mark it once."""
@@ -146,7 +162,6 @@ class JsonSignalWriter:
     def build_document(self, car: Car) -> dict:
         """Collect every current signal of a car into a fresh document."""
         signals: dict[str, dict] = {}
-
         for component_name in COMPONENTS:
             component = getattr(car, component_name, None)
             if component is None:
@@ -181,13 +196,39 @@ class JsonSignalWriter:
         if self._include_capabilities:
             meta["capabilities"] = _jsonable(car.capabilities)
 
-        return {
+        document: dict[str, Any] = {
             "vin": car.finorvin,
             "licenseplate": car.licenseplate,
             "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "meta": meta,
             "signals": signals,
         }
+
+        # Finished charging sessions from the account's Mercedes backend list; they
+        # carry the energy per session that no car signal provides.
+        sessions = self._sessions_for(car)
+        if sessions is not None:
+            document["charging_sessions"] = sessions
+
+        return document
+
+    def _sessions_for(self, car: Car) -> list[dict[str, Any]] | None:
+        """Render the known charging sessions of a car, None when none are loaded."""
+        sessions = self._sessions.get(car.finorvin)
+        if not sessions:
+            return None
+        return [
+            {
+                "start": _jsonable(session.start),
+                "stop": _jsonable(session.stop),
+                "energy_kwh": session.energy_kwh,
+                "cost": session.cost,
+                "currency": session.currency,
+                "type": session.session_type,
+                "location": session.location_name,
+            }
+            for session in sessions
+        ]
 
     def _path_for(self, vin: str) -> Path:
         """Return the output file for one VIN, sanitized for the filesystem."""
@@ -243,6 +284,11 @@ class JsonSignalWriter:
         merged["vin"] = fresh.get("vin") or previous.get("vin")
         merged["licenseplate"] = fresh.get("licenseplate") or previous.get("licenseplate")
         merged["updated_at"] = fresh["updated_at"]
+        # charging sessions are a complete backend list: replace, never merge.
+        if "charging_sessions" in fresh:
+            merged["charging_sessions"] = fresh["charging_sessions"]
+        else:
+            merged.pop("charging_sessions", None)
         return merged
 
     def flush_sync(self, cars: dict[str, Car]) -> None:

@@ -184,6 +184,13 @@ class _CoordinatorShim:
         self.client = client
 
 
+def _store_sessions(writer: JsonSignalWriter, client: Client) -> None:
+    """Hand the per-car charging sessions of the account to the JSON writer."""
+    writer.set_sessions(
+        {vin: client.charging_transactions.sessions_for(vin) for vin in client.cars}
+    )
+
+
 async def run(config: dict) -> None:
     """Run the standalone collector until interrupted."""
     data_dir = Path(config.get("data_dir", HERE / "mbapi_data"))
@@ -223,6 +230,11 @@ async def run(config: dict) -> None:
             LOGGER.info("Car set up: %s (%s)", loghelper.Mask_VIN(vin), client.cars[vin].licenseplate)
         writer.attach_all(client.cars)
 
+        # The account's finished charging sessions carry the energy per session;
+        # ChargingTransactions gates its own hourly fetch.
+        await client.charging_transactions.async_update()
+        _store_sessions(writer, client)
+
         connect_task = hass.loop.create_task(_websocket_loop(client, _on_dataload_complete))
         try:
             await asyncio.wait_for(dataload_complete.wait(), INITIAL_DATALOAD_TIMEOUT)
@@ -253,6 +265,16 @@ async def run(config: dict) -> None:
             try:
                 for vin in list(client.cars):
                     await client.update_poll_states(vin)
+                if await client.charging_transactions.async_update():
+                    LOGGER.info(
+                        "Charging sessions re-read: %s",
+                        ", ".join(
+                            f"{loghelper.Mask_VIN(vin)} "
+                            f"{len(client.charging_transactions.sessions_for(vin))}"
+                            for vin in client.cars
+                        ) or "none",
+                    )
+                _store_sessions(writer, client)
             except (aiohttp.ClientError, TimeoutError, MBAuthError, MBAuthTemporaryError) as err:
                 LOGGER.warning("Polling failed: %s", err)
                 if now - last_reauth_attempt > 300:

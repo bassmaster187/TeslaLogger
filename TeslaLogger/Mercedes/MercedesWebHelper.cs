@@ -33,6 +33,28 @@ namespace TeslaLoggerNET8.Mercedes
         private double distance_electrical_start_km = -1; // electric.distanceElectricalStart
         private double odometer_km;
         private double charging_power_kw;
+
+        // Estimated charged energy: Mercedes reports no added-energy signal, so the charging
+        // power is integrated over the session (the same session-total per charging row the
+        // Tesla API provides; chargingstate.charge_energy_added is derived from it unchanged).
+        private double session_energy_kwh;
+        private DateTime lastEnergySampleUtc = DateTime.MinValue;
+
+        // Finished charging sessions from the Mercedes backend account list (the app's charging
+        // history): real kWh per session, listed a while after the session has ended. They
+        // correct the integrated estimate above (see ApplyBackendSessionEnergy).
+        private DateTime backendSessionsParsedUtc = DateTime.MinValue;
+        private readonly System.Collections.Generic.List<MercedesChargingSession> backend_sessions
+            = new System.Collections.Generic.List<MercedesChargingSession>();
+
+        /// <summary>One finished charging session of the Mercedes backend list.</summary>
+        internal class MercedesChargingSession
+        {
+            public DateTime StartUtc;
+            public DateTime StopUtc;
+            public double EnergyKwh;
+            public string SessionType;
+        }
         private bool charging_active;            // electric.chargingactive
         private bool charging_status_active;     // electric.chargingstatus charging/slow/fast
         private bool hvac_preconditioning;
@@ -64,10 +86,13 @@ namespace TeslaLoggerNET8.Mercedes
         private int engine_state = -1;             // binarysensors.engineState
         private string shiftstate = string.Empty;  // synthesized D / N / P
 
-        // Drive archive: raw daemon JSON plus one compact trace line per poll while driving
-        private const int DriveArchiveMaxFiles = 40;
+        // Drive / charge archives: raw daemon JSON plus one compact trace line per poll
+        private const int ArchiveMaxFiles = 40;
         private DateTime driveArchiveStartedUtc = DateTime.MinValue;
         private string driveArchiveTraceFile = string.Empty;
+        private DateTime chargeArchiveStartedUtc = DateTime.MinValue;
+        private string chargeArchiveTraceFile = string.Empty;
+        private int charging_status_code = -1;      // raw electric.chargingstatus value
         private string lastRawJson = string.Empty;
 
         private DateTime lastNewData = DateTime.MinValue;
@@ -155,10 +180,21 @@ namespace TeslaLoggerNET8.Mercedes
             GetNewData();
 
             var charging = charging_active || charging_status_active;
-            var ts = Tools.ToUnixTime(DateTime.UtcNow) * 1000;
+            var nowUtc = DateTime.UtcNow;
+            var ts = Tools.ToUnixTime(nowUtc) * 1000;
+
+            UpdateSessionEnergy(charging, charging_power_kw, nowUtc);
+
+            ApplyBackendSessionEnergy();
+
+            if (charging)
+                ArchiveChargingJson();
+            else
+                CloseChargingJsonArchive();
 
             string chargerPower = ((int)Math.Round(charging_power_kw)).ToString();
             string batteryLevel = ((int)Math.Round(battery_level)).ToString();
+            string chargeEnergyAdded = Math.Round(session_energy_kwh, 1).ToString(Tools.ciEnUS);
 
             if (!justCheck || charging)
             {
@@ -167,11 +203,135 @@ namespace TeslaLoggerNET8.Mercedes
                 car.Log("Insert Charging " + batteryLevel);
                 _ = SendDataToAbetterrouteplannerAsync(ts, car.CurrentJSON.current_battery_level, 0, true, charging_power_kw, car.CurrentJSON.GetLatitude(), car.CurrentJSON.GetLongitude());
 
-                // Mercedes does not report the added energy per charging point, so charge_energy_added stays 0.
-                car.DbHelper.InsertCharging(ts.ToString(), batteryLevel, "0", chargerPower, (double)Tools.KmToMl(ideal_battery_range, 1), (double)Tools.KmToMl(ideal_battery_range, 1), "0", "0", "0", car.CurrentJSON.current_outside_temperature, forceInsert, "0", "0");
+                // charge_energy_added is the session total estimated from the charging power
+                // (see UpdateSessionEnergy) and corrected from the backend session list
+                // (see ApplyBackendSessionEnergy) - Mercedes has no added-energy signal.
+                car.DbHelper.InsertCharging(ts.ToString(), batteryLevel, chargeEnergyAdded, chargerPower, (double)Tools.KmToMl(ideal_battery_range, 1), (double)Tools.KmToMl(ideal_battery_range, 1), "0", "0", "0", car.CurrentJSON.current_outside_temperature, forceInsert, "0", "0");
             }
 
             return charging;
+        }
+
+        /// <summary>
+        /// Integrates the charging power into a per-session kWh total, reset when charging
+        /// ends - mirroring the session counter the Tesla API reports. The 2 h interval cap
+        /// ignores gaps from daemon or program restarts instead of inventing energy for them.
+        /// </summary>
+        internal void UpdateSessionEnergy(bool charging, double powerKw, DateTime nowUtc)
+        {
+            if (!charging)
+            {
+                session_energy_kwh = 0;
+                lastEnergySampleUtc = DateTime.MinValue;
+                return;
+            }
+
+            if (lastEnergySampleUtc != DateTime.MinValue)
+            {
+                double dtHours = (nowUtc - lastEnergySampleUtc).TotalHours;
+                if (dtHours > 0 && dtHours < 2 && powerKw > 0)
+                    session_energy_kwh += powerKw * dtHours;
+            }
+            lastEnergySampleUtc = nowUtc;
+        }
+
+        internal double SessionEnergyKwh()
+        {
+            return session_energy_kwh;
+        }
+
+        /// <summary>
+        /// Replaces the integrated estimate by the metered energy of a finished session from
+        /// the Mercedes backend account list (the app's charging history). The backend lists
+        /// a session some time after it ended (the list is read hourly), so the correction
+        /// lands while the session is still open - the charging rows keep the cumulative
+        /// session-total semantics and the chargingstate total is recalculated afterwards
+        /// (UpdateChargeEnergyAdded picks the maximum row of the session).
+        /// </summary>
+        internal void ApplyBackendSessionEnergy()
+        {
+            if (backend_sessions.Count == 0 || !charging_active && !charging_status_active)
+                return;
+
+            foreach (MercedesChargingSession session in Enumerable.Reverse(backend_sessions))
+            {
+                // a session started at most 1 h before the running charging state opened
+                if ((DateTime.UtcNow - session.StopUtc) > TimeSpan.FromHours(36))
+                    break;
+
+                if ((session.StartUtc - DateTime.UtcNow).TotalHours > 1)
+                    continue;
+
+                if (Math.Abs(session_energy_kwh - session.EnergyKwh) > 0.05)
+                    session_energy_kwh = session.EnergyKwh;
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Replaces the stored finished charging sessions when the JSON document carries a
+        /// charging_sessions section (the daemon fetches the list hourly). The comparison
+        /// timestamp of a session can shift when a newer session is found late, the energy
+        /// never does - so the newest session is compared 1 h around its stop time.
+        /// </summary>
+        private void ParseChargingSessions(JArray sessions)
+        {
+            if (sessions == null)
+                return;
+
+            // The file only changes when the list was re-read (at most hourly); re-parse at
+            // most every 10 min then.
+            if ((DateTime.UtcNow - backendSessionsParsedUtc).TotalMinutes < 10)
+                return;
+            backendSessionsParsedUtc = DateTime.UtcNow;
+
+            var parsed = new System.Collections.Generic.List<MercedesChargingSession>();
+            foreach (JToken token in sessions)
+            {
+                JToken energy = token["energy_kwh"];
+                DateTime start = ParseBackendTime(token["start"]);
+                DateTime stop = ParseBackendTime(token["stop"]);
+                if (energy == null || start == DateTime.MinValue || stop == DateTime.MinValue)
+                    continue;
+
+                parsed.Add(new MercedesChargingSession
+                {
+                    StartUtc = start,
+                    StopUtc = stop,
+                    EnergyKwh = energy.Value<double>(),
+                    SessionType = token["type"]?.Value<string>() ?? string.Empty,
+                });
+            }
+
+            if (parsed.Count == 0)
+                return;
+
+            MercedesChargingSession newest = parsed[parsed.Count - 1];
+            if (backend_sessions.Count > 0)
+            {
+                MercedesChargingSession stored = backend_sessions[backend_sessions.Count - 1];
+                bool sameNewest = Math.Abs(stored.EnergyKwh - newest.EnergyKwh) < 0.001
+                    && (stored.StopUtc - newest.StopUtc).Duration() < TimeSpan.FromHours(1);
+                if (sameNewest && parsed.Count == backend_sessions.Count)
+                    return;
+            }
+
+            backend_sessions.Clear();
+            backend_sessions.AddRange(parsed);
+            car.Log($"Mercedes: {parsed.Count} backend charging sessions loaded, "
+                + $"last {newest.StopUtc:yyyy-MM-dd HH:mm} UTC "
+                + $"{newest.EnergyKwh.ToString("0.0", Tools.ciEnUS)} kWh");
+        }
+
+        /// <summary>Backend timestamps are ISO 8601 with offset; stored as UTC.</summary>
+        private static DateTime ParseBackendTime(JToken token)
+        {
+            if (token == null)
+                return DateTime.MinValue;
+            if (DateTimeOffset.TryParse(token.Value<string>(), CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind, out DateTimeOffset dto))
+                return dto.UtcDateTime;
+            return DateTime.MinValue;
         }
 
         public override async Task<double> GetOdometerAsync()
@@ -486,11 +646,17 @@ namespace TeslaLoggerNET8.Mercedes
             {
                 int? status = AsInt(chargingStatusSig);
                 charging_status_active = status == 0 || status == 5 || status == 6;
+                charging_status_code = status ?? -1;
             }
 
             var chargingPowerSig = signals["electric.chargingPower"];
             if (IsValid(chargingPowerSig))
                 charging_power_kw = AsDouble(chargingPowerSig) ?? 0;
+
+            // ---- finished charging sessions of the account (backend history list) ----
+            ParseChargingSessions(doc["charging_sessions"] as JArray);
+
+            ApplyBackendSessionEnergy();
 
             // ---- climate ----
             var precondSig = signals["precond.precondActive"];
@@ -612,6 +778,20 @@ namespace TeslaLoggerNET8.Mercedes
         }
 
         /// <summary>
+        /// The parsed backend sessions that ended at or before nowUtc and not more than
+        /// 36 h before it - the window ApplyBackendSessionEnergy matches within. Accessor
+        /// for the unit tests, the parser keeps the list in the order of the JSON array.
+        /// </summary>
+        internal System.Collections.Generic.List<MercedesChargingSession> ChargingSessionsFor(DateTime nowUtc)
+        {
+            var list = new System.Collections.Generic.List<MercedesChargingSession>();
+            foreach (MercedesChargingSession session in backend_sessions)
+                if (session.StopUtc <= nowUtc && (nowUtc - session.StopUtc) < TimeSpan.FromHours(36))
+                    list.Add(session);
+            return list;
+        }
+
+        /// <summary>
         /// While the car is driving, keep the raw daemon JSON of the first poll and one
         /// compact trace line per poll in the account's archive directory. Mercedes gives
         /// no gear or speed signal, so a drive can only be analysed afterwards from the
@@ -638,7 +818,7 @@ namespace TeslaLoggerNET8.Mercedes
                     driveArchiveStartedUtc = DateTime.UtcNow;
 
                     car.Log("Mercedes drive JSON archive: " + startFile);
-                    PruneDriveArchive(dir);
+                    PruneArchive(dir);
                 }
 
                 var trace = new
@@ -690,7 +870,7 @@ namespace TeslaLoggerNET8.Mercedes
                 driveArchiveStartedUtc = DateTime.MinValue;
                 driveArchiveTraceFile = string.Empty;
 
-                PruneDriveArchive(dir);
+                PruneArchive(dir);
             }
             catch (Exception ex)
             {
@@ -698,13 +878,95 @@ namespace TeslaLoggerNET8.Mercedes
             }
         }
 
-        /// <summary>Keeps the newest DriveArchiveMaxFiles files in the archive directory.</summary>
-        private static void PruneDriveArchive(string dir)
+        /// <summary>
+        /// Same as the drive archive, but for charging sessions: start/end JSON plus one
+        /// trace line per poll. Needed to verify the estimated charge_energy_added -
+        /// Mercedes reports neither the added energy nor the charge current.
+        /// </summary>
+        private void ArchiveChargingJson()
+        {
+            if (!databaseCalls)
+                return;
+
+            try
+            {
+                string dir = MercedesDaemon.DriveArchiveDir(car.TeslaName, car.FleetApiAddress, car.Vin);
+
+                if (chargeArchiveStartedUtc == DateTime.MinValue)
+                {
+                    Directory.CreateDirectory(dir);
+
+                    string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", Tools.ciEnUS);
+                    string startFile = Path.Combine(dir, stamp + "-charge-start.json");
+                    File.WriteAllText(startFile, lastRawJson);
+
+                    chargeArchiveTraceFile = Path.Combine(dir, stamp + "-charge-trace.jsonl");
+                    chargeArchiveStartedUtc = DateTime.UtcNow;
+
+                    car.Log("Mercedes charge JSON archive: " + startFile);
+                    PruneArchive(dir);
+                }
+
+                var trace = new
+                {
+                    ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                    soc = Math.Round(battery_level, 1),
+                    max_soc = car.CurrentJSON.charge_limit_soc,
+                    power_kw = Math.Round(charging_power_kw, 1),
+                    session_kwh = Math.Round(session_energy_kwh, 2),
+                    active = charging_active,
+                    status = charging_status_code,
+                    range = Math.Round(ideal_battery_range, 1),
+                    maxrange = Math.Round(max_range_km, 1),
+                    lat = latitude,
+                    lng = longitude,
+                    odo = car.CurrentJSON.current_odometer
+                };
+
+                File.AppendAllText(chargeArchiveTraceFile, JsonConvert.SerializeObject(trace) + "\n");
+            }
+            catch (Exception ex)
+            {
+                // the archive is a diagnostic aid, it must never stop the polling
+                car.Log("Mercedes charge JSON archive failed: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Stores the last JSON of a charging session and closes the trace file.
+        /// </summary>
+        private void CloseChargingJsonArchive()
+        {
+            if (!databaseCalls || chargeArchiveStartedUtc == DateTime.MinValue)
+                return;
+
+            try
+            {
+                string dir = MercedesDaemon.DriveArchiveDir(car.TeslaName, car.FleetApiAddress, car.Vin);
+                string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", Tools.ciEnUS);
+                string endFile = Path.Combine(dir, stamp + "-charge-end.json");
+
+                File.WriteAllText(endFile, lastRawJson);
+                car.Log("Mercedes charge JSON archive: " + endFile);
+
+                chargeArchiveStartedUtc = DateTime.MinValue;
+                chargeArchiveTraceFile = string.Empty;
+
+                PruneArchive(dir);
+            }
+            catch (Exception ex)
+            {
+                car.Log("Mercedes charge JSON archive failed: " + ex.Message);
+            }
+        }
+
+        /// <summary>Keeps the newest ArchiveMaxFiles files in the archive directory.</summary>
+        private static void PruneArchive(string dir)
         {
             try
             {
                 foreach (FileInfo file in new DirectoryInfo(dir).GetFiles()
-                    .OrderByDescending(f => f.LastWriteTimeUtc).Skip(DriveArchiveMaxFiles))
+                    .OrderByDescending(f => f.LastWriteTimeUtc).Skip(ArchiveMaxFiles))
                 {
                     file.Delete();
                 }

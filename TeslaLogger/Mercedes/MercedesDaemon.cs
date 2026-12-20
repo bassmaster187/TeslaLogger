@@ -99,8 +99,8 @@ namespace TeslaLoggerNET8.Mercedes
         }
 
         /// <summary>
-        /// Directory of the drive archive (raw JSON snapshots and trace lines) of one VIN.
-        /// It is inside the persistent data volume, next to the daemon's token cache.
+        /// Directory of the drive/charge archive (raw JSON snapshots and trace lines) of
+        /// one VIN. It is inside the persistent data volume, next to the daemon's token cache.
         /// </summary>
         internal static string DriveArchiveDir(string email, string region, string vin)
         {
