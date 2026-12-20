@@ -112,6 +112,19 @@ namespace UnitTestsTeslalogger
             }
         }
 
+        [TestMethod]
+        public void Lucid_TirePressureTimestampIsLocalTime()
+        {
+            // issue #1794: TPMS.Datum must use the same local time convention as pos and drivestate.
+            long unixSeconds = 1766114820;
+            DateTimeOffset expected = DateTimeOffset.FromUnixTimeSeconds(unixSeconds);
+
+            DateTime actual = LucidWebHelper.TireTimestampToLocalDateTime(unixSeconds);
+
+            Assert.AreEqual(expected.LocalDateTime, actual);
+            Assert.AreEqual(expected.UtcDateTime, actual.ToUniversalTime());
+        }
+
         // Minimal raw-text snippet (protobuf text format) with HVAC off and the given battery
         // preconditioning state. The vin line is required: the parser ignores everything
         // before the matching vin.

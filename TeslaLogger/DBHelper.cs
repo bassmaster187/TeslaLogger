@@ -4542,6 +4542,16 @@ WHERE
             }
         }
 
+        internal static Tuple<string, string> GetTPMSQueryRange(DateTime startDT, DateTime endDT)
+        {
+            // The query window covers the trip itself plus a small margin for tire pressure samples which
+            // were recorded shortly before the first / after the last position. endDT was previously
+            // incorrectly derived from startDT, so longer trips did not find their TPMS datasets.
+            return new Tuple<string, string>(
+                startDT.AddHours(-1).ToString("yyyy-MM-dd HH:mm:ss", Tools.ciEnUS),
+                endDT.AddHours(1).ToString("yyyy-MM-dd HH:mm:ss", Tools.ciEnUS));
+        }
+
         private void GetAVG_TPMS(DateTime startDT, DateTime endDT, out double tPMS_FL, out double tPMS_FR, out double tPMS_RL, out double tPMS_RR)
         {
             // car.Log($"GetAVG_TPMS {startDT.ToString()}");
@@ -4559,8 +4569,9 @@ WHERE
                 using (MySqlCommand cmd = new MySqlCommand(@"Select avg(Pressure) as p, Tireid from TPMS 
                         where TPMS.Datum > @startdate and TPMS.Datum < @enddate and TPMS.CarId = @carid group by Tireid", con))
                 {
-                    cmd.Parameters.AddWithValue("@startdate", startDT.AddHours(-1).ToString("yyyy-MM-dd HH:mm:ss", Tools.ciEnUS));
-                    cmd.Parameters.AddWithValue("@enddate", startDT.AddHours(1).ToString("yyyy-MM-dd HH:mm:ss", Tools.ciEnUS));
+                    Tuple<string, string> queryRange = GetTPMSQueryRange(startDT, endDT);
+                    cmd.Parameters.AddWithValue("@startdate", queryRange.Item1);
+                    cmd.Parameters.AddWithValue("@enddate", queryRange.Item2);
                     cmd.Parameters.AddWithValue("@carid", CarIDForStatistics);
                     MySqlDataReader dr = SQLTracer.TraceDR(cmd);
                     while (dr.Read())
@@ -7398,6 +7409,8 @@ WHERE
         private const string kvskey_TelemetryPowerMigrationStatsFrom = "MigrateTelemetryPowerUnitStatsFrom";
         private const string kvskey_TelemetryPowerMigrationStatsTo = "MigrateTelemetryPowerUnitStatsTo";
         private const string kvskey_TelemetryPowerMigrationUpdateDayCheck = "MigrateTelemetryPowerUnitUpdateDayCheck";
+        private const string kvskey_TelemetryPowerMigrationLucidPass = "MigrateTelemetryPowerUnitLucidPass";
+        private const string kvskey_TelemetryPowerLucidPassRetry = "MigrateTelemetryPowerUnitLucidPassRetry";
 
         /// <summary>
         /// Die kvs-Tabelle hält Zeitstempel in einer DATE-Spalte, damit geht die Uhrzeit verloren. Für die
@@ -7485,6 +7498,9 @@ WHERE
             {
                 if (KVS.Get(kvskey_TelemetryPowerMigrationDone, out int migrationDone) == KVS.SUCCESS && migrationDone == 1)
                 {
+                    // issue #1794: an installation which corrected its datasets with 1.64.3 left the Lucid
+                    // cars almost untouched, that correction is repeated once for them
+                    CorrectTelemetryPowerLucidChains();
                     CorrectTelemetryPowerUpdateDay();
                     return;
                 }
@@ -7517,6 +7533,7 @@ WHERE
                 {
                     // no datasets of the affected versions
                     KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationDone, 1);
+                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationLucidPass, 1);
                     return;
                 }
 
@@ -7567,44 +7584,11 @@ WHERE
 
                     try
                     {
-                        int wrongDatasets = 0;
-                        int allDatasets = 0;
-
-                        using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
-                        {
-                            con.Open();
-                            SetMigrationLockTimeout(con);
-                            using (MySqlCommand cmd = new MySqlCommand($@"
-SELECT
-    SUM(CASE WHEN {sqlNotApiPowerValue} THEN 1 ELSE 0 END) AS wrong,
-    COUNT(*) AS total
-FROM
-    pos
-WHERE
-    CarID = @CarID
-    AND Datum >= @bugstart
-    AND Datum < @fixedversionstart
-    AND power IS NOT NULL", con))
-                            {
-                                cmd.CommandTimeout = 6000;
-                                cmd.Parameters.AddWithValue("@CarID", carID);
-                                cmd.Parameters.AddWithValue("@bugstart", bugStart);
-                                cmd.Parameters.AddWithValue("@fixedversionstart", fixedVersionStart);
-                                MySqlDataReader dr = SQLTracer.TraceDR(cmd);
-                                if (dr.Read())
-                                {
-                                    // SUM() returns DECIMAL (e.g. "2.0000"), COUNT() returns BIGINT
-                                    if (dr[0] != DBNull.Value)
-                                        wrongDatasets = Convert.ToInt32(dr[0]);
-                                    if (dr[1] != DBNull.Value)
-                                        allDatasets = Convert.ToInt32(dr[1]);
-                                }
-                            }
-                        }
+                        CountTelemetryPowerDatasets(carID, bugStart, fixedVersionStart, out int wrongDatasets, out int allDatasets);
 
                         // a car which was never fed by telemetry has no such dataset at all, but the first
                         // datasets of a telemetry drive can look like an API value by chance
-                        if (wrongDatasets < 20 || allDatasets == 0 || (double)wrongDatasets / allDatasets < 0.01)
+                        if (!TelemetryPowerCarNeedsCorrection(wrongDatasets, allDatasets))
                         {
                             Logfile.Log($"MigrateTelemetryPowerUnit() CarID {carID}: skipped, telemetry datasets {wrongDatasets}/{allDatasets}");
                             continue;
@@ -7629,7 +7613,7 @@ WHERE
                         // result set and every UPDATE locks only a few seconds of datasets. A corrected
                         // dataset is an API value, so an interrupted migration can simply run again: it finds
                         // only the datasets which are still wrong.
-                        CorrectTelemetryPowerCarDatasets(carID, bugStart, fixedVersionStart, efficiencyStart,
+                        CorrectTelemetryPowerCarDatasets(carID, isLucidCar, bugStart, fixedVersionStart, efficiencyStart,
                             factorBefore, factorAfter, out int carRows, out int carChains, out int carCorrectedChains,
                             out int carRanges, out DateTime firstAffected, out DateTime lastAffected);
 
@@ -7698,6 +7682,8 @@ WHERE
                     KVS.Remove(kvskey_TelemetryPowerMigrationStatsTo);
                     KVS.Remove(kvskey_TelemetryPowerMigrationRetry);
                     KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationDone, 1);
+                    // this run already used the relaxed Lucid chains, the Lucid pass of issue #1794 is not needed
+                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationLucidPass, 1);
                     Logfile.Log($"MigrateTelemetryPowerUnit() finished: cars {totalCars}, pos datasets {totalRows}, drives {totalDrives}, duration {(DateTime.Now - migrationStart).TotalSeconds:F1}s");
 
                     // the range of the day this program was updated on is corrected separately, so an
@@ -7716,6 +7702,178 @@ WHERE
                 ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
                 Tools.DebugLog("Exception MigrateTelemetryPowerUnit()", ex);
+            }
+        }
+
+        /// <summary>
+        /// Counts the pos datasets of one car in the affected time range and how many of them cannot be an
+        /// Owner-/Fleet API value (sqlNotApiPowerValue)
+        /// </summary>
+        private static void CountTelemetryPowerDatasets(int carID, DateTime rangeFrom, DateTime rangeTo,
+            out int wrongDatasets, out int allDatasets)
+        {
+            wrongDatasets = 0;
+            allDatasets = 0;
+
+            using (MySqlConnection con = new MySqlConnection(DBConnectionstring))
+            {
+                con.Open();
+                SetMigrationLockTimeout(con);
+                using (MySqlCommand cmd = new MySqlCommand($@"
+SELECT
+    SUM(CASE WHEN {sqlNotApiPowerValue} THEN 1 ELSE 0 END) AS wrong,
+    COUNT(*) AS total
+FROM
+    pos
+WHERE
+    CarID = @CarID
+    AND Datum >= @bugstart
+    AND Datum < @fixedversionstart
+    AND power IS NOT NULL", con))
+                {
+                    cmd.CommandTimeout = 6000;
+                    cmd.Parameters.AddWithValue("@CarID", carID);
+                    cmd.Parameters.AddWithValue("@bugstart", rangeFrom);
+                    cmd.Parameters.AddWithValue("@fixedversionstart", rangeTo);
+                    MySqlDataReader dr = SQLTracer.TraceDR(cmd);
+                    if (dr.Read())
+                    {
+                        // SUM() returns DECIMAL (e.g. "2.0000"), COUNT() returns BIGINT
+                        if (dr[0] != DBNull.Value)
+                            wrongDatasets = Convert.ToInt32(dr[0]);
+                        if (dr[1] != DBNull.Value)
+                            allDatasets = Convert.ToInt32(dr[1]);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// A car is only corrected when a minimum share of its datasets is detected as a wrong value: a car
+        /// which was never fed by the telemetry path has no such dataset, but single datasets look wrong by
+        /// chance. - see issue #1790
+        /// </summary>
+        /// <param name="wrongDatasets">datasets which cannot be an API value</param>
+        /// <param name="allDatasets">all pos datasets of the affected time range</param>
+        internal static bool TelemetryPowerCarNeedsCorrection(int wrongDatasets, int allDatasets) =>
+            wrongDatasets >= 20 && allDatasets > 0 && (double)wrongDatasets / allDatasets >= 0.01;
+
+        /// <summary>
+        /// Issue #1794: the Lucid path writes one pos dataset every 20 s and never interleaves datasets of
+        /// the Owner-/Fleet API, so with the Tesla chain rules (ChainMaxGapSec = 15, MinDetectedDatasets = 2)
+        /// a Lucid drive was split into single dataset chains and nothing was corrected - an installation
+        /// which ran MigrateTelemetryPowerUnit() with 1.64.3 keeps about 99 % of its wrong Lucid values.
+        /// This pass repeats the correction for Lucid cars only, with the relaxed Lucid chain rules of
+        /// TelemetryPowerChainBuilder, and runs exactly once per installation.
+        ///
+        /// The datasets which the first pass corrected cannot be recognized as corrected: like every API
+        /// value they are not detected as wrong, so they are only found as part of a chain which still
+        /// contains a detected value and are divided by the factor a second time. That affects the small
+        /// share of datasets which 1.64.3 already corrected; a single wrong dataset of a drive can be
+        /// repaired with the REST API /convertdrive/{driveId}.
+        /// </summary>
+        private static void CorrectTelemetryPowerLucidChains()
+        {
+            try
+            {
+                if (KVS.Get(kvskey_TelemetryPowerMigrationLucidPass, out int lucidPassDone) == KVS.SUCCESS && lucidPassDone == 1)
+                    return;
+
+                // a run which only found the DB busy waits some hours instead of running on every start
+                if (GetMigrationTimestamp(kvskey_TelemetryPowerLucidPassRetry) > DateTime.Now)
+                    return;
+
+                if (!MigrateTelemetryPowerUnitTablesFree())
+                {
+                    SetMigrationTimestamp(kvskey_TelemetryPowerLucidPassRetry, DateTime.Now.AddHours(6));
+                    Logfile.Log("CorrectTelemetryPowerLucidChains() skipped: tables blocked, retried in 6 hours");
+                    return;
+                }
+
+                DateTime fixedVersionStart = GetMigrationTimestamp(kvskey_TelemetryPowerMigrationFirstStart);
+                if (fixedVersionStart == DateTime.MinValue)
+                {
+                    SetTelemetryPowerMigrationFirstStart();
+                    fixedVersionStart = GetMigrationTimestamp(kvskey_TelemetryPowerMigrationFirstStart);
+                }
+
+                if (fixedVersionStart <= telemetryPowerBugStart)
+                {
+                    // no Lucid datasets of the affected versions
+                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationLucidPass, 1);
+                    return;
+                }
+
+                int lucidCars = 0;
+                int correctedCars = 0;
+                int totalRows = 0;
+                int totalDrives = 0;
+                int errorCars = 0;
+                DateTime passStart = DateTime.Now;
+
+                foreach (Tuple<int, bool> car in GetTelemetryPowerMigrationCars())
+                {
+                    // issue #1794: only Lucid cars get the relaxed chain rules, Tesla chains are unchanged
+                    if (!car.Item2)
+                        continue;
+
+                    int carID = car.Item1;
+                    lucidCars++;
+
+                    try
+                    {
+                        CountTelemetryPowerDatasets(carID, telemetryPowerBugStart, fixedVersionStart,
+                            out int wrongDatasets, out int allDatasets);
+
+                        if (!TelemetryPowerCarNeedsCorrection(wrongDatasets, allDatasets))
+                        {
+                            Logfile.Log($"CorrectTelemetryPowerLucidChains() CarID {carID}: skipped, telemetry datasets {wrongDatasets}/{allDatasets}");
+                            continue;
+                        }
+
+                        // the Lucid path never used the 0.9 efficiency factor of PrintPS()
+                        CorrectTelemetryPowerCarDatasets(carID, true, telemetryPowerBugStart, fixedVersionStart,
+                            telemetryPowerEfficiencyStart, 1.3596, 1.3596,
+                            out int carRows, out int carChains, out int carCorrectedChains, out int carRanges,
+                            out DateTime firstAffected, out DateTime lastAffected);
+
+                        if (carRows == 0 || firstAffected > lastAffected)
+                            continue;
+
+                        RecalculateTelemetryPowerStatistics(carID, firstAffected, lastAffected,
+                            out int carDrives, out double maxDriveMs, out int exportDatasets);
+
+                        correctedCars++;
+                        totalRows += carRows;
+                        totalDrives += carDrives;
+
+                        Logfile.Log($"CorrectTelemetryPowerLucidChains() CarID {carID}: rows {carRows}, chains {carChains}, corrected {carCorrectedChains}, ranges {carRanges}, drives {carDrives}, exports {exportDatasets}, telemetry datasets {wrongDatasets}/{allDatasets}, slowest drive {maxDriveMs:F0}ms");
+                    }
+                    catch (Exception ex)
+                    {
+                        errorCars++;
+                        ex.ToExceptionless().AddObject(carID, "CarID").Submit();
+                        Logfile.Log($"CorrectTelemetryPowerLucidChains() CarID {carID}: {ex}");
+                    }
+                }
+
+                if (errorCars == 0)
+                {
+                    KVS.Remove(kvskey_TelemetryPowerLucidPassRetry);
+                    KVS.InsertOrUpdate(kvskey_TelemetryPowerMigrationLucidPass, 1);
+                    Logfile.Log($"CorrectTelemetryPowerLucidChains() finished: Lucid cars {lucidCars}, corrected cars {correctedCars}, pos datasets {totalRows}, drives {totalDrives}, duration {(DateTime.Now - passStart).TotalSeconds:F1}s");
+                }
+                else
+                {
+                    SetMigrationTimestamp(kvskey_TelemetryPowerLucidPassRetry, DateTime.Now.AddHours(6));
+                    Logfile.Log($"CorrectTelemetryPowerLucidChains() finished with errors on {errorCars} cars, retried in 6 hours");
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToExceptionless().FirstCarUserID().Submit();
+                Logfile.Log(ex.ToString());
+                Tools.DebugLog("Exception CorrectTelemetryPowerLucidChains()", ex);
             }
         }
 
@@ -7835,7 +7993,7 @@ WHERE
                         double factorBefore = 1.3596;
                         double factorAfter = car.Item2 ? 1.3596 : 1.3596 * 0.9;
 
-                        CorrectTelemetryPowerCarDatasets(carID, windowStart, windowEnd, efficiencyStart,
+                        CorrectTelemetryPowerCarDatasets(carID, car.Item2, windowStart, windowEnd, efficiencyStart,
                             factorBefore, factorAfter, out int carRows, out int carChains, out int carCorrectedChains,
                             out int carRanges, out DateTime firstAffected, out DateTime lastAffected);
 
@@ -8141,6 +8299,7 @@ WHERE
         /// every statement uses idx_pos_CarID_datum and locks only a few seconds of datasets.
         /// </summary>
         /// <param name="carID">car to correct</param>
+        /// <param name="isLucidCar">true for Lucid cars: relaxed chain detection, no Tesla chain behavior change</param>
         /// <param name="rangeFrom">first dataset to correct</param>
         /// <param name="rangeTo">after this date the datasets were written by a fixed version</param>
         /// <param name="efficiencyStart">the 0.9 efficiency factor was added on this date</param>
@@ -8152,7 +8311,7 @@ WHERE
         /// <param name="ranges">number of corrected dataset ranges</param>
         /// <param name="firstAffected">first corrected dataset</param>
         /// <param name="lastAffected">last corrected dataset</param>
-        private static void CorrectTelemetryPowerCarDatasets(int carID, DateTime rangeFrom, DateTime rangeTo,
+        internal static void CorrectTelemetryPowerCarDatasets(int carID, bool isLucidCar, DateTime rangeFrom, DateTime rangeTo,
             DateTime efficiencyStart, double factorBefore, double factorAfter,
             out int rows, out int chains, out int correctedChains, out int ranges,
             out DateTime firstAffected, out DateTime lastAffected)
@@ -8204,7 +8363,7 @@ WHERE
                     cmdUpdate.Parameters.Add("@factor", MySqlDbType.Double);
 
                     List<Tuple<DateTime, bool>> datasets = new List<Tuple<DateTime, bool>>();
-                    TelemetryPowerChainBuilder chainBuilder = new TelemetryPowerChainBuilder();
+                    TelemetryPowerChainBuilder chainBuilder = new TelemetryPowerChainBuilder(isLucidCar);
 
                     DateTime sliceStart = rangeFrom;
                     while (sliceStart < rangeTo)
@@ -8404,21 +8563,39 @@ WHERE
         /// completely. A chain below that share was probably written by both paths, only the surroundings of
         /// its detected datasets are corrected. Chains with less than MinDetectedDatasets detected datasets
         /// stay untouched: a single value which is not an API value is no telemetry drive.
+        ///
+        /// Lucid is handled separately: its own path writes datasets roughly every 20 s and TeslaLogger does
+        /// not interleave Owner-/Fleet API datasets into Lucid chains. The relaxed Lucid gap and lower
+        /// detected-dataset minimum are therefore only enabled for Lucid cars and do not change Tesla chains.
         /// </summary>
         internal sealed class TelemetryPowerChainBuilder
         {
             internal const int ChainMaxGapSec = 15;
+            internal const int ChainMaxGapSecLucid = 60;
             internal const int PaddingSec = 5;
             internal const int MinDetectedDatasets = 2;
+            internal const int MinDetectedDatasetsLucid = 1;
             internal const double MinDetectedRatio = 0.2;
 
             internal int Chains { get; private set; } = 0;
             internal int CorrectedChains { get; private set; } = 0;
 
+            private readonly bool isLucidCar;
             private DateTime chainStart = DateTime.MinValue;
             private DateTime chainEnd = DateTime.MinValue;
             private int chainDatasets = 0;
             private readonly List<DateTime> chainDetected = new List<DateTime>();
+
+            internal TelemetryPowerChainBuilder() : this(false) { }
+
+            internal TelemetryPowerChainBuilder(bool isLucidCar)
+            {
+                this.isLucidCar = isLucidCar;
+            }
+
+            private int ChainGapSec => isLucidCar ? ChainMaxGapSecLucid : ChainMaxGapSec;
+            private int ChainMinDetectedDatasets => isLucidCar ? MinDetectedDatasetsLucid : MinDetectedDatasets;
+            private double ChainMinDetectedRatio => isLucidCar ? 0.0 : MinDetectedRatio;
 
             /// <summary>
             /// adds a dataset, ordered by time, and returns the finished ranges of the previous chain
@@ -8427,7 +8604,7 @@ WHERE
             {
                 List<TelemetryPowerRange> ranges = new List<TelemetryPowerRange>();
 
-                if (chainDatasets > 0 && (datum - chainEnd).TotalSeconds > ChainMaxGapSec)
+                if (chainDatasets > 0 && (datum - chainEnd).TotalSeconds > ChainGapSec)
                     ranges.AddRange(CloseChain());
 
                 if (chainDatasets == 0)
@@ -8459,9 +8636,9 @@ WHERE
 
                 Chains++;
 
-                if (chainDetected.Count >= MinDetectedDatasets)
+                if (chainDetected.Count >= ChainMinDetectedDatasets)
                 {
-                    if ((double)chainDetected.Count / chainDatasets >= MinDetectedRatio)
+                    if ((double)chainDetected.Count / chainDatasets >= ChainMinDetectedRatio)
                     {
                         CorrectedChains++;
 

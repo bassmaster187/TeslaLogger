@@ -324,7 +324,7 @@ namespace TeslaLoggerNET8.Lucid
                                 var tire_pressure_last_updated2 = long.Parse(value, CultureInfo.InvariantCulture);
                                 if (tire_pressure_last_updated2 != tire_pressure_last_updated)
                                 {
-                                    DateTime d = DateTimeOffset.FromUnixTimeMilliseconds(tire_pressure_last_updated2 * 1000).DateTime;
+                                    DateTime d = TireTimestampToLocalDateTime(tire_pressure_last_updated2);
                                     tire_pressure_last_updated = tire_pressure_last_updated2;
                                     if (databaseCalls)
                                     {
@@ -471,6 +471,14 @@ namespace TeslaLoggerNET8.Lucid
             {
                 car.Log($"ERROR: kwhr {kwhr} / kwhrdiff {kwhrdiff} / ms {ms} / p: {Math.Round(PowerkW, 1)} kW");
             }
+        }
+
+        internal static DateTime TireTimestampToLocalDateTime(long unixSeconds)
+        {
+            // pos.Datum and drivestate.StartDate/EndDate are local DateTime values in this database. The Lucid
+            // tire pressure timestamp arrives as UTC epoch seconds, so it must be converted before inserting
+            // into TPMS; otherwise GetAVG_TPMS misses almost every reading.
+            return DateTimeOffset.FromUnixTimeSeconds(unixSeconds).LocalDateTime;
         }
 
         private void InsertBatteryTemperatureData()

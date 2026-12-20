@@ -150,6 +150,230 @@ namespace UnitTestsTeslalogger
         }
 
         [TestMethod]
+        public void TelemetryPowerChains_TeslaTwentySecondDatasetsRemainUncorrected()
+        {
+            // issue #1794: a Lucid fix must not change the Tesla chain behavior. With the Tesla gap of 15 s,
+            // 20 s datasets are still separate chains and must not be corrected.
+            DateTime start = new DateTime(2026, 3, 1, 10, 0, 0);
+            DBHelper.TelemetryPowerChainBuilder tesla = new DBHelper.TelemetryPowerChainBuilder(false);
+            List<DBHelper.TelemetryPowerRange> ranges = new List<DBHelper.TelemetryPowerRange>();
+
+            for (int i = 0; i < 20; i++)
+                ranges.AddRange(tesla.Add(start.AddSeconds(i * 20), i % 4 == 0));
+            ranges.AddRange(tesla.Finish());
+
+            Assert.AreEqual(20, tesla.Chains);
+            Assert.AreEqual(0, tesla.CorrectedChains);
+            Assert.AreEqual(0, ranges.Count);
+        }
+
+        [TestMethod]
+        public void TelemetryPowerChains_LucidTwentySecondDatasetsAreCorrected()
+        {
+            // The Lucid path writes roughly one dataset every 20 s and does not mix Owner-/Fleet API
+            // datasets into the same chain. A few detected non-API values are enough to correct the chain.
+            DateTime start = new DateTime(2026, 3, 1, 10, 0, 0);
+            DBHelper.TelemetryPowerChainBuilder lucid = new DBHelper.TelemetryPowerChainBuilder(true);
+            List<DBHelper.TelemetryPowerRange> ranges = new List<DBHelper.TelemetryPowerRange>();
+
+            for (int i = 0; i < 20; i++)
+                ranges.AddRange(lucid.Add(start.AddSeconds(i * 20), i % 4 == 0));
+            ranges.AddRange(lucid.Finish());
+
+            Assert.AreEqual(1, lucid.Chains);
+            Assert.AreEqual(1, lucid.CorrectedChains);
+            Assert.AreEqual(1, ranges.Count);
+            Assert.IsTrue(ranges[0].WholeChain);
+            Assert.AreEqual(start.AddSeconds(-DBHelper.TelemetryPowerChainBuilder.PaddingSec), ranges[0].From);
+            Assert.AreEqual(start.AddSeconds(19 * 20 + DBHelper.TelemetryPowerChainBuilder.PaddingSec), ranges[0].To);
+        }
+
+        [TestMethod]
+        public void TelemetryPowerChains_LucidStillSplitsLongGaps()
+        {
+            DateTime start = new DateTime(2026, 3, 1, 10, 0, 0);
+            DBHelper.TelemetryPowerChainBuilder lucid = new DBHelper.TelemetryPowerChainBuilder(true);
+            List<DBHelper.TelemetryPowerRange> ranges = new List<DBHelper.TelemetryPowerRange>();
+
+            for (int i = 0; i < 4; i++)
+                ranges.AddRange(lucid.Add(start.AddSeconds(i * 20), i == 0 || i == 3));
+
+            // 90 s after the last dataset: a new chain even in Lucid mode
+            ranges.AddRange(lucid.Add(start.AddSeconds(150), true));
+            ranges.AddRange(lucid.Add(start.AddSeconds(170), false));
+            ranges.AddRange(lucid.Finish());
+
+            Assert.AreEqual(2, lucid.Chains);
+            Assert.AreEqual(2, lucid.CorrectedChains);
+            Assert.AreEqual(2, ranges.Count);
+        }
+
+        [TestMethod]
+        public void TelemetryPowerChains_LucidLeavesChainWithoutDetectedDataset()
+        {
+            DateTime start = new DateTime(2026, 3, 1, 10, 0, 0);
+            DBHelper.TelemetryPowerChainBuilder lucid = new DBHelper.TelemetryPowerChainBuilder(true);
+            List<DBHelper.TelemetryPowerRange> ranges = new List<DBHelper.TelemetryPowerRange>();
+
+            for (int i = 0; i < 20; i++)
+                ranges.AddRange(lucid.Add(start.AddSeconds(i * 20), false));
+            ranges.AddRange(lucid.Finish());
+
+            Assert.AreEqual(1, lucid.Chains);
+            Assert.AreEqual(0, lucid.CorrectedChains);
+            Assert.AreEqual(0, ranges.Count);
+        }
+
+        [TestMethod]
+        public void GetTPMSQueryRange_UsesTripEnd()
+        {
+            DateTime start = new DateTime(2026, 1, 1, 10, 0, 0);
+            DateTime end = new DateTime(2026, 1, 1, 14, 0, 0);
+
+            Tuple<string, string> range = DBHelper.GetTPMSQueryRange(start, end);
+
+            Assert.AreEqual("2026-01-01 09:00:00", range.Item1);
+            Assert.AreEqual("2026-01-01 15:00:00", range.Item2);
+        }
+
+        [TestMethod]
+        public void TelemetryPowerCarNeedsCorrection_Thresholds()
+        {
+            // issue #1790: single datasets can look like a wrong value by chance, a car is only corrected
+            // when a minimum number and share of its datasets cannot be an API value
+            Assert.IsFalse(DBHelper.TelemetryPowerCarNeedsCorrection(0, 0));
+            Assert.IsFalse(DBHelper.TelemetryPowerCarNeedsCorrection(19, 100));
+            Assert.IsFalse(DBHelper.TelemetryPowerCarNeedsCorrection(20, 0));
+            Assert.IsFalse(DBHelper.TelemetryPowerCarNeedsCorrection(20, 3000)); // share below 1 %
+            Assert.IsTrue(DBHelper.TelemetryPowerCarNeedsCorrection(20, 2000));
+            Assert.IsTrue(DBHelper.TelemetryPowerCarNeedsCorrection(45070, 45070));
+        }
+
+        /// <summary>
+        /// the Teslalogger database is not available on every developer machine, the tests using it report
+        /// Inconclusive instead of failing
+        /// </summary>
+        private static bool TelemetryPowerDatabaseAvailable()
+        {
+            try
+            {
+                using (MySqlConnection con = new MySqlConnection(DBHelper.DBConnectionstring))
+                {
+                    con.Open();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("no Teslalogger database: " + ex.Message);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// pos datasets as written by the Lucid path since 1.63.12.0: LucidWebHelper hands over kW * 1.3596
+        /// and InsertPosAsync converts the value to PS a second time; one dataset every 20 seconds
+        /// </summary>
+        private static void InsertTwiceConvertedPowerDatasets(DateTime start, int carID, int[] kilowatt)
+        {
+            for (int i = 0; i < kilowatt.Length; i++)
+            {
+                int wrongPS = (int)Math.Round(kilowatt[i] * 1.3596 * 1.35962, MidpointRounding.AwayFromZero);
+                DBHelper.ExecuteSQLQuery($@"insert into pos (Datum, lat, lng, speed, power, CarID) values
+    ('{start.AddSeconds(i * 20):yyyy-MM-dd HH:mm:ss}', 48.1850756, 9.9016996, 50, {wrongPS}, {carID})");
+            }
+        }
+
+        private static List<int> ReadPowerValues(int carID, DateTime from, DateTime to)
+        {
+            List<int> power = new List<int>();
+            using (MySqlConnection con = new MySqlConnection(DBHelper.DBConnectionstring))
+            {
+                con.Open();
+                using (MySqlCommand cmd = new MySqlCommand(
+                    "select power from pos where CarID = @carid and Datum >= @from and Datum < @to order by Datum", con))
+                {
+                    cmd.Parameters.AddWithValue("@carid", carID);
+                    cmd.Parameters.AddWithValue("@from", from);
+                    cmd.Parameters.AddWithValue("@to", to);
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                            power.Add(dr[0] == DBNull.Value ? int.MinValue : Convert.ToInt32(dr[0]));
+                    }
+                }
+            }
+            return power;
+        }
+
+        [TestMethod]
+        public void MigrateTelemetryPower_LucidDatasetsEvery20SecondsAreCorrected()
+        {
+            // issue #1794: the Lucid chain rules correct a chain of 20 s datasets, the corrected values are
+            // the same as the values of the Owner-/Fleet API path (integer kW * 1.35962)
+            if (!TelemetryPowerDatabaseAvailable())
+                Assert.Inconclusive("no Teslalogger database: start 'docker compose up -d database' to run this test");
+
+            DateTime start = new DateTime(2026, 6, 1, 10, 0, 0);
+            DateTime from = start.AddSeconds(-30);
+            DateTime to = start.AddSeconds(20 * 12 + 30);
+            int[] kilowatt = { 15, 40, 62, -8, 0, 88, 120, 33, 5, 71, 26, 49 };
+
+            DBHelper.ExecuteSQLQuery($"delete from pos where CarID = 0 and Datum >= '{from:yyyy-MM-dd HH:mm:ss}' and Datum < '{to:yyyy-MM-dd HH:mm:ss}'");
+            InsertTwiceConvertedPowerDatasets(start, 0, kilowatt);
+
+            DBHelper.CorrectTelemetryPowerCarDatasets(0, true, from, to, new DateTime(2026, 5, 12), 1.3596, 1.3596,
+                out int rows, out int chains, out int correctedChains, out int ranges,
+                out DateTime firstAffected, out DateTime lastAffected);
+
+            Assert.AreEqual(1, chains);
+            Assert.AreEqual(1, correctedChains);
+            Assert.AreEqual(1, ranges);
+            Assert.AreEqual(kilowatt.Length, rows);
+
+            List<int> corrected = ReadPowerValues(0, from, to);
+            Assert.AreEqual(kilowatt.Length, corrected.Count);
+            for (int i = 0; i < kilowatt.Length; i++)
+            {
+                int apiValue = (int)Math.Round(kilowatt[i] * 1.35962, MidpointRounding.AwayFromZero);
+                Assert.AreEqual(apiValue, corrected[i], $"dataset {i} of {kilowatt[i]} kW");
+            }
+
+            DBHelper.ExecuteSQLQuery($"delete from pos where CarID = 0 and Datum >= '{from:yyyy-MM-dd HH:mm:ss}' and Datum < '{to:yyyy-MM-dd HH:mm:ss}'");
+        }
+
+        [TestMethod]
+        public void MigrateTelemetryPower_TeslaChainRulesKeep20SecondDatasets()
+        {
+            // issue #1794: the same datasets must not be corrected for a Tesla: with ChainMaxGapSec = 15
+            // every dataset is a chain of its own and stays below MinDetectedDatasets = 2
+            if (!TelemetryPowerDatabaseAvailable())
+                Assert.Inconclusive("no Teslalogger database: start 'docker compose up -d database' to run this test");
+
+            DateTime start = new DateTime(2026, 7, 1, 10, 0, 0);
+            DateTime from = start.AddSeconds(-30);
+            DateTime to = start.AddSeconds(20 * 12 + 30);
+            int[] kilowatt = { 15, 40, 62, -8, 0, 88, 120, 33, 5, 71, 26, 49 };
+
+            DBHelper.ExecuteSQLQuery($"delete from pos where CarID = 0 and Datum >= '{from:yyyy-MM-dd HH:mm:ss}' and Datum < '{to:yyyy-MM-dd HH:mm:ss}'");
+            InsertTwiceConvertedPowerDatasets(start, 0, kilowatt);
+            List<int> before = ReadPowerValues(0, from, to);
+
+            DBHelper.CorrectTelemetryPowerCarDatasets(0, false, from, to, new DateTime(2026, 5, 12), 1.3596, 1.3596 * 0.9,
+                out int rows, out int chains, out int correctedChains, out int ranges,
+                out DateTime firstAffected, out DateTime lastAffected);
+
+            Assert.AreEqual(kilowatt.Length, chains);
+            Assert.AreEqual(0, correctedChains);
+            Assert.AreEqual(0, ranges);
+            Assert.AreEqual(0, rows);
+
+            CollectionAssert.AreEqual(before, ReadPowerValues(0, from, to));
+
+            DBHelper.ExecuteSQLQuery($"delete from pos where CarID = 0 and Datum >= '{from:yyyy-MM-dd HH:mm:ss}' and Datum < '{to:yyyy-MM-dd HH:mm:ss}'");
+        }
+
+        [TestMethod]
         public void PrintKW_ReturnsKilowatt()
         {
             // issue #1790: InsertPosAsync expects kW and converts it to PS, the telemetry
