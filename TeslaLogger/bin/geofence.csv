@@ -9267,7 +9267,7 @@ Applegreen-Electric US-Montvale NJ Gardon State Pkwy MM 172,41.04864,-74.06613,3
 Applegreen-Electric US-Mt. Laurel Township NJ NJ Turnpike,39.98077,-74.8872,30
 Applegreen-Electric US-New Baltimore NY 127 S NY State Thruway,42.42857,-73.80558,30
 Applegreen-Electric US-New Canaan CT Gerdes Rd,41.12006,-73.4807,30
-Applegreen-Electric US-Newark DE JFK Memorial Hwy,39.6627,-75.6905,30
+Applegreen-Electric US-Newark DE JFK Memorial Hwy,39.66258,-75.69046
 Applegreen-Electric US-Newburg PA Blue Mountain Plaza,40.16614,-77.59703,30
 Applegreen-Electric US-North Haven CT Upper State St,41.39788,-72.87056,30
 Applegreen-Electric US-Pattersonville NY Thruway Mile Post 168 W,42.8964,-74.09674,30
@@ -17815,6 +17815,7 @@ Energie360 CH-Muri Luzernerstrasse,47.27255,8.34238
 Energie360 CH-Reinach Obere Stumpenbachstrasse,47.2518,8.18216
 Energie360 CH-Risch-Rotkreuz Suurstoffi,47.14442,8.43908
 Energie360 CH-Schönenwerd Gösgerstrasse,47.3736,8.00148
+Energie360 CH-Seegräben Rutschbergstrasse,47.34323,8.77034
 Energie360 CH-Spreitenbach Türliackerstrasse,47.42403,8.36786
 Energie360 CH-Tenero-Contra Centro,46.1747,8.85588
 Energie360 CH-Villeneuve Centre Commercial Rocville,46.38673,6.92994
@@ -22176,6 +22177,7 @@ GreenWay SK-Košice Moldavská cesta,48.70027,21.24055
 GreenWay SK-Košťany nad Turcom,49.03429,18.90843
 GreenWay SK-Kútniky Töböréte,47.97506,17.6643
 GreenWay SK-Nitra Mlyny,48.30657,18.0866
+GreenWay SK-Nové Zámky Banskobystrická,47.98736,18.1628
 GreenWay SK-Petržalka Einsteinova,48.13241,17.11004
 GreenWay SK-Piešťany Nitrianska,48.58818,17.83272
 GreenWay SK-Prešov Solivarská,48.98534,21.25332
@@ -22360,8 +22362,6 @@ HOBA DE-Waldkirch Industriestraße,48.08745,7.94643
 Holiday-Vital-Resort DE-Großenbrode Strandstraße,54.36283,11.0851
 
 Holy DE-Metzingen Ulmer Straße,48.5371,9.28463
-
-Holzverstromungsanlage DE-Diemelstadt Kupferkuhle,51.48957,9.00939
 
 HomE-of-Mobility DE-Füssen Hiebelerstraße,47.57,10.66676
 HomE-of-Mobility DE-Neu-Anspach Zeppelinstraße,50.30784,8.51674
@@ -23660,6 +23660,7 @@ IONNA US-Reynoldsburg OH Brice Road,39.92563,-82.8321,30
 IONNA US-Richmond IN Williamsburg Pike,39.86217,-84.91963,30
 IONNA US-Riverside CA Van Buren Boulevard,33.88663,-117.34568,30
 IONNA US-Rock Hill SC Cherry Road,34.97008,-80.9941,30
+IONNA US-Rockville MD Boiling Brook Pkwy,39.04705,-77.09835
 IONNA US-Sacramento CA Stockton Blvd,38.47584,-121.41896,30
 IONNA US-San Francisco CA Folsom St,37.77252,-122.41282,30
 IONNA US-San Jose CA Branham Ln,37.26185,-121.8784,30
@@ -25075,6 +25076,7 @@ Lidl DE-Duisburg Schulte-Marxloh-Straße,51.504,6.76512
 Lidl DE-Düren Monschauer Straße,50.7947,6.472
 Lidl DE-Eberbach Neuer Weg-Nord,49.4718,8.98533
 Lidl DE-Ebersdorf b. Coburg Kellergasse,50.2143,11.0885
+Lidl DE-Ebersdorf bei Coburg Kellergasse,50.21296,11.0894
 Lidl DE-Eching Dieselstraße,48.31114,11.64662
 Lidl DE-Edewecht Hauptstraße,53.12173,7.97617
 Lidl DE-Eging am See Vilshofener Straße,48.7089,13.26247
@@ -29175,6 +29177,7 @@ Salzburg AT-Koppl Wolfgangseestraße,47.81954,13.1005
 Salzburg AT-Krössenbach Safestraße,47.28537,12.81433
 Salzburg AT-Lamprechtshausen Schulstraße,47.99297,12.95741
 Salzburg AT-Leogang Hütten,47.43952,12.71878
+Salzburg AT-Lofer Lofer,47.58738,12.69246
 Salzburg AT-Lofer Loferer Straße,47.5837,12.69416
 Salzburg AT-Mattsee Passauer Straße,47.9739,13.10234
 Salzburg AT-Mittersill Gerlos Straße,47.279,12.47695
@@ -29826,6 +29829,7 @@ Shell NL-Workum Spoardyk,52.97395,5.45226
 Shell NO-Kristiansand Vigeveien,58.16387,8.04322
 Shell PL-Kisielnica E67,53.25017,22.10812
 Shell PL-Nowa Wieś Legnicka,51.15885,16.1716
+Shell PL-Święciechowa Lasocice Szkolna,51.82652,16.5032
 Shell RO-Macun Bağdat Caddesi,39.96079,32.77047
 Shell TR-Horozluhan Yeni İstanbul Cd.,37.93425,32.511
 Shell TR-Karşıyaka/İzmir Soğukkuyu Anadolu Cd.,38.46806,27.1134
@@ -32464,6 +32468,8 @@ voltic ME-Škaljari Шкаљари Put E65,42.3949,18.74703
 
 Voltiva SE-Vetlanda Kyrkogatan,57.42667,15.09076
 Voltiva SE-Värnamo Malmövägen,57.16492,14.06426
+
+Voltpark DE-Diemelstadt Kupferkuhle,51.48985,9.0093
 
 Voltrelli RO-Balotești Calea Bucureşti,44.60634,26.086
 Voltrelli RO-București Bulevardul Iuliu Maniu,44.43632,25.97083
