@@ -79,6 +79,7 @@ namespace TeslaLoggerNET8.Mercedes
         private long lastPosTs;
         private DateTime lastMovementUtc = DateTime.MinValue;
         private double speedKmh;
+        private DateTime lastDebugJsonUtc = DateTime.MinValue;
 
         // No gear/speed signal on Mercedes: parking brake and engine state are the only
         // hints for "gear selected" (see UpdateShiftState).
@@ -730,6 +731,8 @@ namespace TeslaLoggerNET8.Mercedes
                 }
             }
 
+            DebugJsonDump();
+
             car.CurrentJSON.CreateCurrentJSON();
         }
 
@@ -738,6 +741,46 @@ namespace TeslaLoggerNET8.Mercedes
             lastMovementUtc = DateTime.UtcNow;
             if (speedKmhValue > 0 && speedKmhValue < 220)
                 speedKmh = speedKmhValue;
+        }
+
+        /// <summary>
+        /// Debug helper: while the charging power is above 2 kW or the car is moving faster
+        /// than 5 km/h, the raw daemon JSON is written once per minute into a debug folder
+        /// next to the drive archive. Mercedes has no speed signal and the last speed value
+        /// would stay stale after a drive, so "faster than 5 km/h" is derived from the
+        /// movement timestamp (same 240 s window as DrivingState). Dumps older than 48 h
+        /// are deleted to keep the folder bounded.
+        /// </summary>
+        private void DebugJsonDump()
+        {
+            if (!databaseCalls)
+                return;
+
+            bool fastMoving = speedKmh > 5 && (DateTime.UtcNow - lastMovementUtc).TotalSeconds < 240;
+            if (charging_power_kw <= 2 && !fastMoving)
+                return;
+
+            if ((DateTime.UtcNow - lastDebugJsonUtc).TotalSeconds < 60)
+                return;
+            lastDebugJsonUtc = DateTime.UtcNow;
+
+            try
+            {
+                string dir = Path.Combine(MercedesDaemon.DriveArchiveDir(car.TeslaName, car.FleetApiAddress, car.Vin), "debug");
+                Directory.CreateDirectory(dir);
+
+                string kind = charging_power_kw > 2 ? "charge" : "drive";
+                string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", Tools.ciEnUS);
+                File.WriteAllText(Path.Combine(dir, $"{stamp}-{kind}.json"), lastRawJson);
+
+                foreach (string file in Directory.GetFiles(dir))
+                    if (File.GetLastWriteTime(file) < DateTime.Now.AddHours(-48))
+                        File.Delete(file);
+            }
+            catch (Exception ex)
+            {
+                car.Log("Mercedes debug JSON dump failed: " + ex.Message);
+            }
         }
 
         /// <summary>
