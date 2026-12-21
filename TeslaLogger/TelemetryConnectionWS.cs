@@ -28,6 +28,11 @@ readonly string clientInstanceId = $"{Environment.MachineName}:{Environment.Proc
         bool connect;
         bool relogin;
 
+        // Reconnect-Backoff: reißt der Telemetrie-Server die Verbindung innerhalb von 15 Sekunden ab
+        // (abgelaufenes Token, unbekannter VIN), darf nicht im Sekundentakt neu verbunden werden.
+        DateTime connectedSinceUtc = DateTime.MinValue;
+        int quickDisconnectCount = 0;
+
         void Log(string message)
         {
             car.Log("*** FT: " + message);
@@ -108,12 +113,36 @@ return;
 
         private void Run()
         {
+            // Make the idle state visible in the logfile: after StopConnection() (car thread exit,
+            // car deleted or deactivated via web interface) this thread waits below forever without
+            // reconnecting. Without logging that state is indistinguishable from a crashed thread -
+            // support case 17.12.2026: one car's telemetry socket died while driving, the client
+            // never attempted a reconnect and nothing was logged about it for hours.
+            DateTime idleSinceUtc = DateTime.MinValue;
+            DateTime lastIdleLogUtc = DateTime.MinValue;
+
             while (true)
             {
                 try
                 {
                     while (!connect)
+                    {
+                        if (idleSinceUtc == DateTime.MinValue)
+                        {
+                            idleSinceUtc = DateTime.UtcNow;
+                            lastIdleLogUtc = idleSinceUtc;
+                            Log("Telemetry idle: no connection requested (connect=false), no reconnect until StartConnection.");
+                        }
+                        else if (DateTime.UtcNow - lastIdleLogUtc >= TimeSpan.FromHours(1))
+                        {
+                            lastIdleLogUtc = DateTime.UtcNow;
+                            Log("Telemetry still idle since " + (int)(DateTime.UtcNow - idleSinceUtc).TotalMinutes + " min.");
+                        }
+
                         Thread.Sleep(1000);
+                    }
+
+                    idleSinceUtc = DateTime.MinValue;
 
                     ConnectToServer();
 
@@ -135,6 +164,9 @@ continue;
 
                         ReceiveAsync(ws).Wait();
                     }
+
+                    if (connect)
+                        NoteConnectionLength();
 }
 
                 catch (Exception ex)
@@ -143,6 +175,7 @@ continue;
                     {
                         relogin = false;
                         Log("Reconnect to Telemetry Server with new token");
+                        NoteConnectionLength();
                         continue;
                     }
 
@@ -189,6 +222,44 @@ continue;
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Merkt die Dauer der letzten Verbindung. War sie kürzer als 15 Sekunden, hat der
+        /// Telemetrie-Server sie abgelehnt: dann gestaffelt pausieren. Ohne diese Pause reconnectet
+        /// der Client sofort wieder (gemessen: 2,7 Verbindungen pro Sekunde pro Fahrzeug), weil jeder
+        /// Login beim Server einen fleet_telemetry_config-POST mit abgelaufenem Token auslöst.
+        /// </summary>
+        private void NoteConnectionLength()
+        {
+            if (connectedSinceUtc == DateTime.MinValue)
+                return;
+
+            TimeSpan live = DateTime.UtcNow - connectedSinceUtc;
+            connectedSinceUtc = DateTime.MinValue;
+
+            if (live >= TimeSpan.FromSeconds(15))
+            {
+                quickDisconnectCount = 0;
+                return;
+            }
+
+            quickDisconnectCount++;
+
+            int backoffSec = ReconnectBackoffSec(quickDisconnectCount);
+            Log("Reconnect backoff " + backoffSec + "s (connection lived " + (int)live.TotalSeconds + "s, count " + quickDisconnectCount + ")");
+            Thread.Sleep(backoffSec * 1000 + r.Next(0, 1000));
+        }
+
+        /// <summary>Pause nach schnellen Trennungen: 5 s, 10 s, 20 s ... höchstens 5 Minuten.</summary>
+        internal static int ReconnectBackoffSec(int quickDisconnectCount)
+        {
+            int backoffSec = 5;
+
+            for (int i = 1; i < quickDisconnectCount && backoffSec < 300; i++)
+                backoffSec = Math.Min(backoffSec * 2, 300);
+
+            return backoffSec;
         }
 
         private void DisposeSocket()
@@ -265,6 +336,7 @@ continue;
                 tc.Wait();
 
                 ws = cws;
+                connectedSinceUtc = DateTime.UtcNow;
             }
             catch (Exception ex)
             {

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <?php
 require("language.php");
+require_once("restore_limits.php");
 ?>
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
@@ -44,6 +45,7 @@ require("language.php");
 					<input class="tl-small-input" type="file" name="fileToUpload" id="fileToUpload" accept=".gz">
 					<p class="tl-muted tl-form-note"><?php t("Select the backup file (.gz) from the backup folder of your Teslalogger."); ?></p>
 					<p class="tl-muted tl-form-note"><?php t("You can also restore a geofence backup. A file named geofence-private*.gz replaces geofence-private.csv."); ?></p>
+					<p class="tl-muted tl-form-note"><?php t("Maximum upload size"); ?>: <?php echo htmlspecialchars(format_size(max_upload_size())); ?></p>
 				</div>
 				<div class="tl-form-actions">
 					<a href="backup.php"><?php t("Create a backup first"); ?></a>

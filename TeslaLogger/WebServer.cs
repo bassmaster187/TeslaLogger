@@ -255,6 +255,10 @@ namespace TeslaLogger
                             UpdateDriveStatistics(response, url);
                             return;
 
+                        case "convertdrive/":
+                            ConvertDrive(request, response, url);
+                            return;
+
                         case "taillogfile/":
                             Taillogfile(response, url);
                             return;
@@ -265,6 +269,11 @@ namespace TeslaLogger
                 if (url.Segments.Length > 2 && url.Segments[1] == "lucid/")
                 {
                     TeslaLoggerNET8.Lucid.LucidWebServer.HandleRequest(url, request, response);
+                    return;
+                }
+                else if (url.Segments.Length > 2 && url.Segments[1] == "mercedes/")
+                {
+                    TeslaLoggerNET8.Mercedes.MercedesWebServer.HandleRequest(url, request, response);
                     return;
                 }
                 else if (url.Segments.Length > 2 && url.Segments[1] == "kafka/")
@@ -572,6 +581,25 @@ namespace TeslaLogger
                     }
                 }
             }
+        }
+
+        private static void ConvertDrive(HttpListenerRequest request, HttpListenerResponse response, Uri url)
+        {
+            if (!int.TryParse(url.Segments[2], out int driveId) || driveId <= 0)
+            {
+                response.StatusCode = (int)HttpStatusCode.BadRequest;
+                WriteString(response, JsonConvert.SerializeObject(new { error = "invalid drive id" }), "application/json");
+                return;
+            }
+
+            string forceParam = request.QueryString["force"];
+            bool force = forceParam == "1" || string.Equals(forceParam, "true", StringComparison.OrdinalIgnoreCase);
+
+            Logfile.Log($"WebServer ConvertDrive. drive {driveId}, force {force}");
+
+            string json = DBHelper.ConvertTelemetryPowerDrive(driveId, force, out int statusCode);
+            response.StatusCode = statusCode;
+            WriteString(response, json, "application/json");
         }
 
         private void logger(HttpListenerRequest request, HttpListenerResponse response)
@@ -3315,37 +3343,11 @@ FROM
 
                 Logfile.Log("JSON: " + json);
 
-                dynamic j = JsonConvert.DeserializeObject(json);
+                // speichert die Laderechnung und markiert sie als User-Edit (cost_edited=1),
+                // damit GetChargingHistoryV2Service die Werte nicht wieder überschreibt
+                _ = DBHelper.SetChargingCosts(json);
 
-                using (MySqlConnection con = new MySqlConnection(DBHelper.DBConnectionstring))
-                {
-                    con.Open();
-                    using (MySqlCommand cmd = new MySqlCommand("update chargingstate set cost_total = @cost_total, cost_currency=@cost_currency, cost_per_kwh=@cost_per_kwh, cost_per_session=@cost_per_session, cost_per_minute=@cost_per_minute, cost_idle_fee_total=@cost_idle_fee_total, cost_kwh_meter_invoice=@cost_kwh_meter_invoice  where id= @id", con))
-                    {
-
-                        if (DBHelper.DBNullIfEmptyOrZero(j["cost_total"].Value) is DBNull && DBHelper.IsZero(j["cost_per_session"].Value))
-                        {
-                            cmd.Parameters.AddWithValue("@cost_total", 0);
-                        }
-                        else
-                        {
-                            cmd.Parameters.AddWithValue("@cost_total", DBHelper.DBNullIfEmptyOrZero(j["cost_total"].Value));
-                        }
-
-                        cmd.Parameters.AddWithValue("@cost_currency", DBHelper.DBNullIfEmpty(j["cost_currency"].Value));
-                        cmd.Parameters.AddWithValue("@cost_per_kwh", DBHelper.DBNullIfEmpty(j["cost_per_kwh"].Value));
-                        cmd.Parameters.AddWithValue("@cost_per_session", DBHelper.DBNullIfEmpty(j["cost_per_session"].Value));
-                        cmd.Parameters.AddWithValue("@cost_per_minute", DBHelper.DBNullIfEmpty(j["cost_per_minute"].Value));
-                        cmd.Parameters.AddWithValue("@cost_idle_fee_total", DBHelper.DBNullIfEmpty(j["cost_idle_fee_total"].Value));
-                        cmd.Parameters.AddWithValue("@cost_kwh_meter_invoice", DBHelper.DBNullIfEmpty(j["cost_kwh_meter_invoice"].Value));
-
-                        cmd.Parameters.AddWithValue("@id", j["id"].Value);
-                        int done = _ = SQLTracer.TraceNQ(cmd, out _);
-
-                        Logfile.Log("SetCost OK: " + done);
-                        WriteString(response, "OK");
-                    }
-                }
+                WriteString(response, "OK");
             }
             catch (Exception ex)
             {
@@ -3462,7 +3464,7 @@ FROM
                 {
                     using (DataTable dt = new DataTable())
                     {
-                        using (MySqlDataAdapter da = new MySqlDataAdapter("SELECT id, display_name, tasker_hash, model_name, vin, tesla_name, tesla_carid, lastscanmytesla, freesuc, fleetAPI, needVirtualKey, needCommandPermission, needFleetAPI, access_type, virtualkey, car_type FROM cars order by display_name", DBHelper.DBConnectionstring))
+                        using (MySqlDataAdapter da = new MySqlDataAdapter("SELECT id, display_name, tasker_hash, model_name, vin, tesla_name, tesla_carid, lastscanmytesla, freesuc, fleetAPI, needVirtualKey, needCommandPermission, needFleetAPI, access_type, virtualkey, fleetTelemetryUnsupported, car_type FROM cars order by display_name", DBHelper.DBConnectionstring))
                         {
                             SQLTracer.TraceDA(dt, da);
 

@@ -14,7 +14,9 @@
 		$ret2 =	file_put_contents($logfile, $time . " : Docker detected\r\n", FILE_APPEND);
 		file_put_contents("/tmp/teslalogger-cmd-restart.txt","");
 
-		echo (t("OK"));
+		// no t() here: t() is defined in language.php, which loads settings.json from the (maybe stuck)
+		// teslalogger api without a timeout. The ajax caller ignores this response, the restart must not wait.
+		echo "OK";
 	}
 	else
 	{
@@ -24,6 +26,6 @@
 			echo "error";
 		}
 		else
-			echo (t("OK"));
+			echo "OK";
 	}
 ?>

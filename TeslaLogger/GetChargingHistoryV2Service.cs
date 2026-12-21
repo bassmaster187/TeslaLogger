@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -297,6 +298,13 @@ WHERE
                     DBHelper.ExecuteSQLQuery(@"ALTER TABLE `chargingstate` 
                     ADD COLUMN `cost_freesuc_savings_total` DOUBLE NULL DEFAULT NULL", 600);
                 }
+                if (!DBHelper.ColumnExists("chargingstate", "cost_edited"))
+                {
+                    Logfile.Log("ALTER TABLE chargingstate ADD Column cost_edited");
+                    UpdateTeslalogger.AssertAlterDB();
+                    DBHelper.ExecuteSQLQuery(@"ALTER TABLE `chargingstate` 
+                    ADD COLUMN `cost_edited` TINYINT(1) NOT NULL DEFAULT 0", 600);
+                }
                 if (!DBHelper.ColumnExists("chargingstate", "sessionId"))
                 {
                     Logfile.Log("ALTER TABLE chargingstate ADD Column sessionId");
@@ -435,7 +443,8 @@ LIMIT 1
             return updatedChargingStates;
         }
 
-        private static void UpdateChargingState(int chargingstateid, string json, Car car)
+        // internal for unit tests (UnitTestsTeslalogger.UnitTestChargingCost)
+        internal static void UpdateChargingState(int chargingstateid, string json, Car car)
         {
             dynamic session = JsonConvert.DeserializeObject(json);
             if (session != null
@@ -443,6 +452,40 @@ LIMIT 1
                 && session.ContainsKey("sessionId")
                 )
             {
+                // user edits (chargingcost.php -> /setcost) must not be overwritten by the next download
+                bool cost_edited = false;
+                try
+                {
+                    using (MySqlConnection con = new MySqlConnection(DBHelper.DBConnectionstring))
+                    {
+                        con.Open();
+                        using (MySqlCommand cmd = new MySqlCommand(@"
+SELECT
+    cost_edited
+FROM
+    chargingstate
+WHERE
+    id = @chargingstateid", con))
+                        {
+                            cmd.Parameters.AddWithValue("@chargingstateid", chargingstateid);
+                            MySqlDataReader dr = SQLTracer.TraceDR(cmd);
+                            if (dr.Read() && dr[0] != DBNull.Value)
+                            {
+                                cost_edited = Convert.ToInt32(dr[0]) == 1;
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // column not available yet (old database) -> keep old behavior
+                    Tools.DebugLog($"UpdateChargingState: reading cost_edited failed: {ex}");
+                }
+                if (cost_edited)
+                {
+                    car.Log($"ChargingState <{chargingstateid}> costs were edited by user (cost_edited=1), values from GetChargingHistoryV2Service are not applied");
+                }
+
                 //Tools.DebugLog($"UpdateChargingState\n{new Tools.JsonFormatter(json.ToString()).Format()}");
                 double cost_total = double.NaN;
                 string cost_currency = string.Empty;
@@ -470,11 +513,11 @@ LIMIT 1
                             {
                                 if (fee.ContainsKey("rateBase"))
                                 {
-                                    _ = double.TryParse(fee["rateBase"].ToString(Tools.ciEnUS), out cost_per_kwh);
+                                    _ = double.TryParse(fee["rateBase"].ToString(Tools.ciEnUS), NumberStyles.Float, Tools.ciEnUS, out cost_per_kwh);
                                 }
                                 if (fee.ContainsKey("usageBase"))
                                 {
-                                    if (double.TryParse(fee["usageBase"].ToString(Tools.ciEnUS), out double cost_kwh_meter_invoice_t))
+                                    if (double.TryParse(fee["usageBase"].ToString(Tools.ciEnUS), NumberStyles.Float, Tools.ciEnUS, out double cost_kwh_meter_invoice_t))
                                     {
                                         if (double.IsNaN(cost_kwh_meter_invoice))
                                         {
@@ -492,7 +535,7 @@ LIMIT 1
                                     && fee.ContainsKey("totalDue")
                                     )
                                 {
-                                    if (double.TryParse(fee["totalDue"].ToString(Tools.ciEnUS), out double cost_for_charging_t))
+                                    if (double.TryParse(fee["totalDue"].ToString(Tools.ciEnUS), NumberStyles.Float, Tools.ciEnUS, out double cost_for_charging_t))
                                     {
                                         if (double.IsNaN(cost_for_charging))
                                         {
@@ -522,7 +565,7 @@ LIMIT 1
                                     && fee.ContainsKey("totalDue")
                                     )
                                 {
-                                    if (double.TryParse(fee["totalDue"].ToString(Tools.ciEnUS), out double cost_for_charging_t))
+                                    if (double.TryParse(fee["totalDue"].ToString(Tools.ciEnUS), NumberStyles.Float, Tools.ciEnUS, out double cost_for_charging_t))
                                     {
                                         if (double.IsNaN(cost_for_charging))
                                         {
@@ -549,7 +592,7 @@ LIMIT 1
                         {
                             if (fee.ContainsKey("totalDue"))
                             {
-                                if (double.TryParse(fee["totalDue"].ToString(Tools.ciEnUS), out double cost_idle_fee_total_t))
+                                if (double.TryParse(fee["totalDue"].ToString(Tools.ciEnUS), NumberStyles.Float, Tools.ciEnUS, out double cost_idle_fee_total_t))
                                 {
                                     if (double.IsNaN(cost_idle_fee_total))
                                     {
@@ -599,6 +642,17 @@ cost_freesuc_savings_total:{cost_freesuc_savings_total}
 freesuc:{freesuc}");
                 try
                 {
+                    string setCosts = string.Empty;
+                    if (!cost_edited)
+                    {
+                        setCosts =
+                            (!double.IsNaN(cost_total) ? ", cost_total = @cost_total" : "") + @"
+          " + (!string.IsNullOrEmpty(cost_currency) ? ", cost_currency = @cost_currency" : "") + @"
+          " + (!double.IsNaN(cost_per_kwh) ? ", cost_per_kwh = @cost_per_kwh" : "") + @"
+          " + (!double.IsNaN(cost_idle_fee_total) ? ", cost_idle_fee_total = @cost_idle_fee_total" : "") + @"
+          " + (!double.IsNaN(cost_kwh_meter_invoice) ? ", cost_kwh_meter_invoice = @cost_kwh_meter_invoice" : "") + @"
+          " + (!double.IsNaN(cost_freesuc_savings_total) ? ", cost_freesuc_savings_total = @cost_freesuc_savings_total" : "");
+                    }
                     using (MySqlConnection con = new MySqlConnection(DBHelper.DBConnectionstring))
                     {
                         con.Open();
@@ -607,24 +661,22 @@ UPDATE
     chargingstate
 SET
     sessionId = @sessionId
-" + (!double.IsNaN(cost_total) ? ", cost_total = @cost_total" : "") + @"
-" + (!string.IsNullOrEmpty(cost_currency) ? ", cost_currency = @cost_currency" : "") + @"
-" + (!double.IsNaN(cost_per_kwh) ? ", cost_per_kwh = @cost_per_kwh" : "") + @"
-" + (!double.IsNaN(cost_idle_fee_total) ? ", cost_idle_fee_total = @cost_idle_fee_total" : "") + @"
-" + (!double.IsNaN(cost_kwh_meter_invoice) ? ", cost_kwh_meter_invoice = @cost_kwh_meter_invoice" : "") + @"
-" + (!double.IsNaN(cost_freesuc_savings_total) ? ", cost_freesuc_savings_total = @cost_freesuc_savings_total" : "") + @"
+          " + setCosts + @"
 WHERE
     id = @chargingstateid
 ", con))
                         {
                             cmd.Parameters.AddWithValue("@chargingstateid", chargingstateid);
                             cmd.Parameters.AddWithValue("@sessionId", sessionId);
-                            if (!double.IsNaN(cost_total)) { cmd.Parameters.AddWithValue("@cost_total", cost_total); }
-                            if (!string.IsNullOrEmpty(cost_currency)) { cmd.Parameters.AddWithValue("@cost_currency", cost_currency); }
-                            if (!double.IsNaN(cost_per_kwh)) { cmd.Parameters.AddWithValue("@cost_per_kwh", cost_per_kwh); }
-                            if (!double.IsNaN(cost_idle_fee_total)) { cmd.Parameters.AddWithValue("@cost_idle_fee_total", cost_idle_fee_total); }
-                            if (!double.IsNaN(cost_kwh_meter_invoice)) { cmd.Parameters.AddWithValue("@cost_kwh_meter_invoice", cost_kwh_meter_invoice); }
-                            if (!double.IsNaN(cost_freesuc_savings_total)) { cmd.Parameters.AddWithValue("@cost_freesuc_savings_total", cost_freesuc_savings_total); }
+                            if (!cost_edited)
+                            {
+                                if (!double.IsNaN(cost_total)) { cmd.Parameters.AddWithValue("@cost_total", cost_total); }
+                                if (!string.IsNullOrEmpty(cost_currency)) { cmd.Parameters.AddWithValue("@cost_currency", cost_currency); }
+                                if (!double.IsNaN(cost_per_kwh)) { cmd.Parameters.AddWithValue("@cost_per_kwh", cost_per_kwh); }
+                                if (!double.IsNaN(cost_idle_fee_total)) { cmd.Parameters.AddWithValue("@cost_idle_fee_total", cost_idle_fee_total); }
+                                if (!double.IsNaN(cost_kwh_meter_invoice)) { cmd.Parameters.AddWithValue("@cost_kwh_meter_invoice", cost_kwh_meter_invoice); }
+                                if (!double.IsNaN(cost_freesuc_savings_total)) { cmd.Parameters.AddWithValue("@cost_freesuc_savings_total", cost_freesuc_savings_total); }
+                            }
                             //Tools.DebugLog(cmd);
                             int rowsUpdated = SQLTracer.TraceNQ(cmd, out _);
                             if (rowsUpdated == 1)

@@ -417,6 +417,28 @@ namespace TeslaLogger
             }
         }
 
+        /// <summary>
+        /// Mercedes VINs use the German WMIs (WDD/WDB classic, W1x/W2x/W4x/W9x modern,
+        /// WME smart). BMW (WBA/WBY), VW (WV) and Audi (WAU/WUA) are excluded on purpose.
+        /// No decoding is attempted - the model name comes from the mbapi2020 master data.
+        /// </summary>
+        internal static bool IsMercedesVin(string vin)
+        {
+            if (string.IsNullOrEmpty(vin) || vin.Length < 3)
+                return false;
+
+            if (vin.StartsWith("WDD", StringComparison.Ordinal)
+                || vin.StartsWith("WDB", StringComparison.Ordinal)
+                || vin.StartsWith("WME", StringComparison.Ordinal))
+                return true;
+
+            // Modern Mercedes WMIs: W1xx / W2xx / W4xx / W9xx (e.g. W1V = EQV, W1KE = GLC)
+            if (vin[0] == 'W' && (vin[1] == '1' || vin[1] == '2' || vin[1] == '4' || vin[1] == '9'))
+                return true;
+
+            return false;
+        }
+
         internal static object VINDecoder(string vin, out int year, out string carType, out bool AWD, out bool MIC, out string battery, out string motor, out bool MIG)
         {
             if (vin == null || vin == "")
@@ -441,6 +463,18 @@ namespace TeslaLogger
                 motor = "";
                 MIG = false;
                 return LucidVINDecoder(vin, out year, out carType, out AWD, out MIC, out battery, out motor);
+            }
+
+            if (IsMercedesVin(vin))
+            {
+                year = 0;
+                carType = "Mercedes";
+                AWD = false;
+                MIC = false;
+                battery = "";
+                motor = "";
+                MIG = false;
+                return carType;
             }
 
 

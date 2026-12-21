@@ -26,6 +26,7 @@ namespace UnitTestsTeslalogger
         private IPage page;
         private int carId;
         private string theme;
+        private string mockJson;
 
         [TestInitialize]
         public async Task InitAsync()
@@ -35,6 +36,7 @@ namespace UnitTestsTeslalogger
                 try
                 {
                     carId = await GetActiveCarIdAsync(client);
+                    await PlaywrightTestSetup.EnsureRenamedAsync(client);
                     await client.GetAsync(AdminUrl + "index.php?carid=" + carId);
                 }
                 catch (Exception)
@@ -70,6 +72,8 @@ namespace UnitTestsTeslalogger
             {
                 try
                 {
+                    await PlaywrightTestSetup.WaitForMapTilesAsync(page);
+
                     Directory.CreateDirectory(ScreenshotDirectory);
                     string screenshotName = TestContext.TestName;
                     if (!string.IsNullOrEmpty(theme))
@@ -77,6 +81,18 @@ namespace UnitTestsTeslalogger
                     string screenshotPath = Path.Combine(ScreenshotDirectory, screenshotName + ".png");
                     await page.ScreenshotAsync(new PageScreenshotOptions { Path = screenshotPath, FullPage = true });
                     TestContext.WriteLine("Screenshot: " + screenshotPath);
+
+                    // additional Galaxy S25+ shot of the same mocked state
+                    await PlaywrightTestSetup.CaptureMobileScreenshotAsync(browser,
+                        AdminUrl + "index.php?carid=" + carId,
+                        Path.Combine(ScreenshotDirectory, screenshotName + "_s25plus.png"),
+                        theme,
+                        preparePage: async p => await p.RouteAsync("**/current_json.php*", route => route.FulfillAsync(new RouteFulfillOptions
+                        {
+                            Status = 200,
+                            ContentType = "application/json",
+                            Body = mockJson
+                        })));
                 }
                 catch (Exception ex)
                 {
@@ -153,6 +169,7 @@ namespace UnitTestsTeslalogger
 
         private async Task MockCurrentJsonAsync(string json)
         {
+            mockJson = json;
             await page.RouteAsync("**/current_json.php*", route => route.FulfillAsync(new RouteFulfillOptions
             {
                 Status = 200,

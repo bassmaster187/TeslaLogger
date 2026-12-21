@@ -38,6 +38,41 @@ namespace UnitTestsTeslalogger
         }
 
         [TestMethod]
+        public void InsertPosAsyncStoresPowerInHorsepower()
+        {
+            // issue #1790: the power parameter of InsertPosAsync is kW, pos.power is stored as PS
+            Program.VERBOSE = true;
+            Car c = new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "", "", null, false);
+
+            DateTime dt = new DateTime(2024, 1, 5, 12, 0, 0);
+            string ts = TelemetryParser.DateTimeToUTC_UnixTimestamp(dt).ToString();
+
+            c.dbHelper.InsertPosAsync(ts, 48.1850756, 9.9016996, 50, 100m, 1000, 100, 100, 30, 20, 10, null).Wait();
+
+            int posid = 0;
+            int power = 0;
+            using (MySqlConnection con = new MySqlConnection(DBHelper.DBConnectionstring))
+            {
+                con.Open();
+                using (MySqlCommand cmd = new MySqlCommand("SELECT id, power FROM pos WHERE CarID = 0 ORDER BY id DESC LIMIT 1", con))
+                {
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        if (dr.Read())
+                        {
+                            posid = Convert.ToInt32(dr[0]);
+                            power = Convert.ToInt32(dr[1]);
+                        }
+                    }
+                }
+            }
+
+            Assert.AreEqual(136, power); // 100 kW * 1.35962 = 135.962 PS
+
+            DBHelper.ExecuteSQLQuery($"DELETE FROM pos WHERE id = {posid}");
+        }
+
+        [TestMethod]
         public void CheckCombineCharging1()
         {
             Program.VERBOSE = true;

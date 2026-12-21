@@ -1,0 +1,1073 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "El componente ya está configurado.",
+      "reauth_successful": "¡Reautenticación exitosa! Recargando el componente."
+    },
+    "error": {
+      "cannot_connect": "cannot_connect",
+      "invalid_auth": "invalid_auth",
+      "unknown": "Error desconocido. Por favor, revisa el registro de Home Assistant para más información.",
+      "2fa_required": "Las cuentas con autenticación de dos factores (2FA) no son compatibles.",
+      "legal_terms": "Primero debes aceptar los términos legales en el sitio web de Mercedes"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "region": "Región"
+        },
+        "description": "Selecciona tu región.",
+        "title": "Configurar la conexión Mercedes ME 2020"
+      },
+      "credentials": {
+        "data": {
+          "username": "Usuario MB (dirección de correo electrónico)",
+          "password": "Contraseña"
+        },
+        "description": "Introduce los datos de tu cuenta.",
+        "title": "Mercedes ME 2020 - Iniciar sesión"
+      },
+      "pin": {
+        "data": {
+          "password": "TAN (recibido por correo electrónico o SMS)"
+        },
+        "description": "Introduce el TAN que has recibido por correo electrónico o SMS para completar la autenticación. Si no has recibido un TAN, por favor revisa tu bandeja de entrada de correo electrónico (y la carpeta de spam) o tus mensajes SMS.",
+        "title": "Mercedes ME 2020 - TAN"
+      }
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "fix_flow": {
+        "step": {
+          "confirm_restart": {
+            "description": "Se requiere reiniciar Home Assistant para finalizar la actualización de autenticación, haz clic en enviar para reiniciar ahora.",
+            "title": "Reinicio requerido"
+          }
+        }
+      },
+      "title": "Reinicio requerido"
+    }
+  },
+  "options": {
+    "abort": {
+      "already_configured": "El componente ya está configurado.",
+      "reauth_successful": "¡Reautenticación exitosa! Recargando el componente."
+    },
+    "step": {
+      "init": {
+        "data": {
+          "cap_check_disabled": "Deshabilitar verificación de capacidades",
+          "enable_china_gcj_02": "Habilitar traducción GCJ-02 (solo China)",
+          "delete_auth_file": "Eliminar el token de autenticación ahora. Se requiere un reinicio de Home Assistant después de guardar.",
+          "excluded_cars": "VINs excluidos (separados por comas)",
+          "pin": "PIN de seguridad (a crear en la aplicación móvil)",
+          "save_files": "SOLO PARA DEBUG: Habilitar guardar mensajes del servidor en la carpeta de mensajes",
+          "overwrite_cap_precondnow": "Exp: Sobrescribir capacidad precondnow (establecer en verdadero)",
+          "ws_pause_enabled": "Pausa diaria del websocket (activada por defecto en China)",
+          "ws_pause_start_hour": "Inicio de la pausa diaria del websocket (hora local)"
+        },
+        "description": "Configura tus opciones. Algunos cambios requieren un reinicio de Home Assistant.",
+        "title": "Opciones Mercedes ME 2020",
+        "data_description": {
+          "ws_pause_enabled": "MB bloquea el websocket de una sesión (HTTP 429) cuando se ha usado en 18 horas distintas. Una pausa diaria de 7 h 05 min reinicia ese recuento sin un nuevo inicio de sesión. La pausa empieza un minuto antes de la hora elegida. Durante la pausa no hay actualizaciones en directo ni comandos; los datos se actualizan por REST cada 3 minutos.",
+          "ws_pause_start_hour": "Hora a la que empieza la pausa diaria de 7 h 05 min (comienza un minuto antes)."
+        }
+      }
+    }
+  },
+  "system_health": {
+    "info": {
+      "api_endpoint_reachable": "API MB accesible",
+      "websocket_connection_state": "Estado WS MB",
+      "cars_connected": "Coches conectados",
+      "version": "Versión"
+    }
+  },
+  "services": {
+    "refresh_access_token": {
+      "name": "Actualizar token de acceso",
+      "description": "Actualizar el token de acceso a la API"
+    },
+    "auxheat_configure": {
+      "name": "Configurar calefacción auxiliar",
+      "description": "Comando para configurar la calefacción auxiliar. Es posible definir tres horarios y seleccionar un tiempo activo.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "time_selection": {
+          "name": "Selección de tiempo",
+          "description": "El tiempo de calefacción auxiliar preestablecido activado (0=no_selection, 1=time_1, 2=time_2, 3=time_3)"
+        },
+        "time_1": {
+          "name": "time_1",
+          "description": "Tiempo en minutos después de la medianoche. Por ejemplo, un valor válido para las 8 a.m. sería 480. El rango de valores es de 0 a 1439."
+        },
+        "time_2": {
+          "name": "time_2",
+          "description": "Tiempo en minutos después de la medianoche. Por ejemplo, un valor válido para las 8 a.m. sería 480. El rango de valores es de 0 a 1439."
+        },
+        "time_3": {
+          "name": "time_3",
+          "description": "Tiempo en minutos después de la medianoche. Por ejemplo, un valor válido para las 8 a.m. sería 480. El rango de valores es de 0 a 1439."
+        }
+      }
+    },
+    "auxheat_start": {
+      "name": "Iniciar calefacción auxiliar",
+      "description": "Iniciar la calefacción auxiliar de un coche definido por un vin.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "auxheat_stop": {
+      "name": "Detener calefacción auxiliar",
+      "description": "Detener la calefacción auxiliar de un coche definido por un vin.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "battery_max_soc_configure": {
+      "name": "Configurar máximo soc de batería",
+      "description": "Configurar el valor máximo para el estado de carga de la batería HV de un coche definido por un vin.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "max_soc": {
+          "name": "Máx Soc",
+          "description": "El valor máximo para el estado de carga de la batería HV (el valor debe estar entre 50 (algunos coches nuevos como el CLA 2025 admiten 30) y 100 y ser divisible por diez)"
+        },
+        "charge_program": {
+          "name": "Programa de carga",
+          "description": "(Opcional) Programa de carga a configurar (0=Predeterminado, 2=Casa, 3=Trabajo). Si se omite, se usa el programa que el coche está ejecutando actualmente. (no usado para CLA 2025)"
+        }
+      }
+    },
+    "charge_coupler_stop": {
+      "name": "Detener la carga y liberar el conector",
+      "description": "Detiene la sesión de carga en curso y libera el conector de carga de un coche definido por un vin. Se requiere configuración de PIN. Consulta el diálogo de opciones de la integración.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "pin": {
+          "name": "Pin",
+          "description": "PIN de seguridad, requerido si no está almacenado en la configuración."
+        }
+      }
+    },
+    "charge_program_configure": {
+      "name": "Configurar programa de carga",
+      "description": "Comando para seleccionar el programa de carga.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "charge_program": {
+          "name": "Programa de carga",
+          "description": "El programa de carga activado (0=Predeterminado, 2=Casa, 3=Trabajo)"
+        },
+        "max_soc": {
+          "name": "Máx Soc",
+          "description": "El valor máximo para el estado de carga de la batería HV (el valor debe estar entre 50 y 100 y ser divisible por diez)"
+        }
+      }
+    },
+    "doors_unlock": {
+      "name": "Desbloquear puertas",
+      "description": "Desbloquear un coche definido por un vin. Se requiere configuración de PIN. Consulta el diálogo de opciones de la integración.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "pin": {
+          "name": "Pin",
+          "description": "PIN de seguridad, requerido si no está almacenado en la configuración."
+        }
+      }
+    },
+    "doors_lock": {
+      "name": "Bloquear puertas",
+      "description": "Bloquear un coche definido por un vin",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "download_images": {
+      "name": "Descargar imágenes",
+      "description": "Descarga las imágenes de la aplicación a la carpeta de recursos del componente para un coche definido por un vin.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "engine_start": {
+      "name": "Iniciar motor",
+      "description": "Iniciar el motor de un coche definido por un vin. Se requiere configuración de PIN. Consulta el diálogo de opciones de la integración.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "pin": {
+          "name": "Pin",
+          "description": "PIN de seguridad, requerido si no está almacenado en la configuración."
+        }
+      }
+    },
+    "engine_stop": {
+      "name": "Detener motor",
+      "description": "Detener el motor de un coche definido por un vin. Se requiere configuración de PIN. Consulta el diálogo de opciones de la integración.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "hv_battery_start_conditioning": {
+      "name": "Iniciar acondicionamiento de batería HV",
+      "description": "Iniciar el acondicionamiento de la batería HV de un coche definido por un vin.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "hv_battery_stop_conditioning": {
+      "name": "Detener acondicionamiento de batería HV",
+      "description": "Detener el acondicionamiento de la batería HV de un coche definido por un vin.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "preconditioning_configure_seats": {
+      "name": "Configurar preacondicionamiento de asientos",
+      "description": "Enviar un comando de configuración de preacondicionamiento de asientos a un coche definido por un VIN. Los asientos que se dejen vacíos conservan su ajuste actual.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "front_left": {
+          "name": "Frente izquierdo",
+          "description": "Activar si el asiento delantero izquierdo debe ser preacondicionado. Déjalo vacío para conservar el ajuste actual."
+        },
+        "front_right": {
+          "name": "Frente derecho",
+          "description": "Activar si el asiento delantero derecho debe ser preacondicionado. Déjalo vacío para conservar el ajuste actual."
+        },
+        "rear_left": {
+          "name": "Detrás izquierdo",
+          "description": "Activar si el asiento trasero izquierdo debe ser preacondicionado. Déjalo vacío para conservar el ajuste actual."
+        },
+        "rear_right": {
+          "name": "Detrás derecho",
+          "description": "Activar si el asiento trasero derecho debe ser preacondicionado. Déjalo vacío para conservar el ajuste actual."
+        }
+      }
+    },
+    "preheat_start": {
+      "name": "Iniciar preacondicionamiento",
+      "description": "Iniciar el preacondicionamiento de un coche definido por un vin.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "type": {
+          "name": "Tipo",
+          "description": "Método que se utiliza para iniciar el proceso de arranque. 0=Ahora (por defecto), 1=Inmediato - Utilice Inmediato en caso de que su coche no admita ahora."
+        }
+      }
+    },
+    "preheat_start_departure_time": {
+      "name": "Iniciar preacondicionamiento con hora de salida",
+      "description": "Iniciar el preacondicionamiento de un coche definido por un vin y una hora de salida dada.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "time": {
+          "name": "Hora",
+          "description": "Hora de salida en minutos después de la medianoche. Por ejemplo, un valor válido para las 8 a.m. sería 480. El rango de valores es de 0 a 1439."
+        }
+      }
+    },
+    "preheat_stop": {
+      "name": "Detener preacondicionamiento",
+      "description": "Detener el preacondicionamiento de un coche definido por un vin.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "preheat_stop_departure_time": {
+      "name": "Detener modo de preacondicionamiento con hora de salida",
+      "description": "Detener el preacondicionamiento configurado con hora de salida de un coche definido por un vin.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "preconditioning_configure": {
+      "name": "Configurar salida de preacondicionamiento",
+      "description": "Configurar el modo de hora de salida del preacondicionamiento. Usa el modo 0 (Deshabilitado) para cancelar el preacondicionamiento de salida programado.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "departure_time_mode": {
+          "name": "Modo de hora de salida",
+          "description": "0=Deshabilitado, 1=Salida única, 2=Salida semanal"
+        },
+        "departure_time": {
+          "name": "Hora de salida",
+          "description": "Hora de salida en minutos después de la medianoche (0-1439). Solo se usa cuando el modo > 0."
+        }
+      }
+    },
+    "sigpos_start": {
+      "name": "Iniciar señal de posición",
+      "description": "Iniciar la señalización luminosa y/o acústica de un coche definido por un vin. Los modos de señalización que acepta el coche se indican en la capacidad de comando SIGPOS_TYPE.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "sigpos_type": {
+          "name": "Modo de señalización",
+          "description": "Modo de señalización: 0=LIGHT_ONLY, 1=HORN_ONLY, 2=LIGHT_AND_HORN, 3=PANIC_ALARM. Los modos de claxon no están disponibles en todos los modelos."
+        },
+        "sigpos_duration": {
+          "name": "Duración",
+          "description": "Duración de la señalización en segundos. La app Mercedes me usa 8. Algunos coches limitan este valor; consulta la capacidad de comando SIGPOS_DURATION."
+        },
+        "horn_repeat": {
+          "name": "Repeticiones de claxon",
+          "description": "(Opcional) Número de repeticiones del claxon (0-30). Se deriva del modo de señalización si se omite."
+        }
+      }
+    },
+    "sunroof_open": {
+      "name": "Abrir techo solar",
+      "description": "Abrir el techo solar de un coche definido por un vin. Se requiere configuración de PIN. Consulta el diálogo de opciones de la integración.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "pin": {
+          "name": "Pin",
+          "description": "PIN de seguridad, requerido si no está almacenado en la configuración."
+        }
+      }
+    },
+    "sunroof_tilt": {
+      "name": "Inclinación del techo solar",
+      "description": "Inclinar el techo solar de un coche definido por un vin. Se requiere configuración de PIN. Consulta el diálogo de opciones de la integración.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "pin": {
+          "name": "Pin",
+          "description": "PIN de seguridad, requerido si no está almacenado en la configuración."
+        }
+      }
+    },
+    "sunroof_close": {
+      "name": "Cerrar techo solar",
+      "description": "Cerrar el techo solar de un coche definido por un vin.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "temperature_configure": {
+      "name": "Configurar temperatura objetivo (preacond/auxheat)",
+      "description": "Configurar las temperaturas objetivo de preacondicionamiento/calefacción auxiliar para zonas en un coche definido por un VIN. Solo se pueden ajustar las zonas compatibles con el coche.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "front_left": {
+          "name": "Frente izquierdo",
+          "description": "Temperatura objetivo para la zona frontal izquierda en CELSIUS."
+        },
+        "front_center": {
+          "name": "Frente central",
+          "description": "Temperatura objetivo para la zona frontal central en CELSIUS. (coches con una sola zona delantera)"
+        },
+        "front_right": {
+          "name": "Frente derecho",
+          "description": "Temperatura objetivo para la zona frontal derecha en CELSIUS."
+        },
+        "rear_left": {
+          "name": "Detrás izquierdo",
+          "description": "Temperatura objetivo para la zona trasera izquierda en CELSIUS. (si está disponible)"
+        },
+        "rear_right": {
+          "name": "Detrás derecho",
+          "description": "Temperatura objetivo para la zona trasera derecha en CELSIUS. (si está disponible)"
+        }
+      }
+    },
+    "windows_open": {
+      "name": "Abrir ventanas",
+      "description": "Abrir las ventanas de un coche definido por un vin. Se requiere configuración de PIN. Consulta el diálogo de opciones de la integración.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "pin": {
+          "name": "Pin",
+          "description": "PIN de seguridad, requerido si no está almacenado en la configuración."
+        }
+      }
+    },
+    "windows_close": {
+      "name": "Cerrar ventanas",
+      "description": "Cerrar las ventanas de un coche definido por un vin. Se requiere configuración de PIN. Consulta el diálogo de opciones de la integración.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        }
+      }
+    },
+    "windows_ventilate": {
+      "name": "Ventilar ventanas",
+      "description": "Ventilar las ventanas de un coche definido por un vin. Se requiere configuración de PIN. Consulta el diálogo de opciones de la integración.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "pin": {
+          "name": "Pin",
+          "description": "PIN de seguridad, requerido si no está almacenado en la configuración."
+        }
+      }
+    },
+    "windows_move": {
+      "name": "Mover ventanas",
+      "description": "Mover las ventanas de un coche definido por un vin a una nueva posición. Se requiere configuración de PIN. Consulta el diálogo de opciones de la integración.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "pin": {
+          "name": "Pin",
+          "description": "PIN de seguridad, requerido si no está almacenado en la configuración."
+        },
+        "front_left": {
+          "name": "Frente izquierdo",
+          "description": "La nueva posición de la ventana delantera izquierda (0=cerrada, 10=ventilando, 100=abierta)"
+        },
+        "front_right": {
+          "name": "Frente derecho",
+          "description": "La nueva posición de la ventana delantera derecha (0=cerrada, 10=ventilando, 100=abierta)"
+        },
+        "rear_left": {
+          "name": "Detrás izquierdo",
+          "description": "La nueva posición de la ventana trasera izquierda (0=cerrada, 10=ventilando, 100=abierta)"
+        },
+        "rear_right": {
+          "name": "Detrás derecho",
+          "description": "La nueva posición de la ventana trasera derecha (0=cerrada, 10=ventilando, 100=abierta)"
+        }
+      }
+    },
+    "send_route": {
+      "name": "Enviar ruta",
+      "description": "Envía una ruta al coche. (Ubicación única solamente)",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "title": {
+          "name": "Título",
+          "description": "Título de la ruta"
+        },
+        "latitude": {
+          "name": "Latitud",
+          "description": "Latitud de la ubicación"
+        },
+        "longitude": {
+          "name": "Longitud",
+          "description": "Longitud de la ubicación"
+        },
+        "city": {
+          "name": "Ciudad",
+          "description": "Nombre de la ciudad de la ubicación"
+        },
+        "postcode": {
+          "name": "Código postal",
+          "description": "Código postal de la ubicación"
+        },
+        "street": {
+          "name": "Calle",
+          "description": "Nombre de la calle de la ubicación"
+        }
+      }
+    },
+    "charging_break_clocktimer_configure": {
+      "name": "Configurar temporizador de pausa de carga",
+      "description": "Configurar pausas de carga (solo AC). Esto sobrescribirá la configuración completa para todos los slots en tu coche.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "status_timer_1": {
+          "name": "Estado (Temporizador 1)",
+          "description": ""
+        },
+        "starttime_timer_1": {
+          "name": "Hora de inicio (Temporizador 1)",
+          "description": "Hora de inicio de la ventana de pausa de carga (Temporizador 1)"
+        },
+        "stoptime_timer_1": {
+          "name": "Hora de fin (Temporizador 1)",
+          "description": "Hora de fin de la ventana de pausa de carga (Temporizador 1)"
+        },
+        "status_timer_2": {
+          "name": "Estado (Temporizador 2)",
+          "description": ""
+        },
+        "starttime_timer_2": {
+          "name": "Hora de inicio (Temporizador 2)",
+          "description": "Hora de inicio de la ventana de pausa de carga (Temporizador 2)"
+        },
+        "stoptime_timer_2": {
+          "name": "Hora de fin (Temporizador 2)",
+          "description": "Hora de fin de la ventana de pausa de carga (Temporizador 2)"
+        },
+        "status_timer_3": {
+          "name": "Estado (Temporizador 3)",
+          "description": ""
+        },
+        "starttime_timer_3": {
+          "name": "Hora de inicio (Temporizador 3)",
+          "description": "Hora de inicio de la ventana de pausa de carga (Temporizador 3)"
+        },
+        "stoptime_timer_3": {
+          "name": "Hora de fin (Temporizador 3)",
+          "description": "Hora de fin de la ventana de pausa de carga (Temporizador 3)"
+        },
+        "status_timer_4": {
+          "name": "Estado (Temporizador 4)",
+          "description": ""
+        },
+        "starttime_timer_4": {
+          "name": "Hora de inicio (Temporizador 4)",
+          "description": "Hora de inicio de la ventana de pausa de carga (Temporizador 4)"
+        },
+        "stoptime_timer_4": {
+          "name": "Hora de fin (Temporizador 4)",
+          "description": "Hora de fin de la ventana de pausa de carga (Temporizador 4)"
+        }
+      }
+    },
+    "week_profile_configure": {
+      "name": "Configurar perfil semanal",
+      "description": "Añadir, modificar o eliminar una entrada del perfil semanal de salida. El coche reemplaza todo su perfil en cada llamada, por lo que las entradas no indicadas se reenvían sin cambios. Las opciones aceptadas varían según el modelo; una llamada no compatible se rechaza con una explicación.",
+      "fields": {
+        "vin": {
+          "name": "Vin",
+          "description": "Vin/Fin del coche"
+        },
+        "operation": {
+          "name": "Operación",
+          "description": "Qué hacer con la entrada. Añadir no requiere identificador, el coche asigna uno; modificar y eliminar sí lo necesitan."
+        },
+        "identifier": {
+          "name": "Entrada",
+          "description": "Identificador de la entrada, tal como aparece en el sensor de perfil semanal activo. Obligatorio para modificar o eliminar una entrada, y rechazado al añadir una."
+        },
+        "time": {
+          "name": "Hora",
+          "description": "Hora de salida de la entrada. Obligatoria al añadir una entrada, opcional al modificarla."
+        },
+        "days": {
+          "name": "Días de la semana",
+          "description": "Días de la semana a los que aplica la entrada. Una entrada sin días se ejecuta una sola vez."
+        },
+        "active": {
+          "name": "Activo",
+          "description": "Indica si el coche sigue esta entrada"
+        },
+        "charging": {
+          "name": "Carga",
+          "description": "Cargar el coche para esta entrada. No es compatible con todos los coches."
+        },
+        "precond": {
+          "name": "Preclimatización",
+          "description": "Preacondicionar el coche para esta entrada. No es compatible con todos los coches."
+        },
+        "battery_precond": {
+          "name": "Acondicionamiento de batería",
+          "description": "Preacondicionar la batería de alto voltaje para esta entrada. No es compatible con todos los coches."
+        },
+        "schedule_type": {
+          "name": "Repetición",
+          "description": "Indica si la entrada se repite. Se deriva de los días de la semana si se deja vacío. La mayoría de los coches solo aceptan 'Sin selección'."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Carga activa"
+      },
+      "decklidstatus": {
+        "name": "Tapa del maletero"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Bloqueo de la tapa del maletero"
+      }
+    },
+    "sensor": {
+      "chargingpowerecolimit": {
+        "name": "Límite de potencia de carga"
+      },
+      "auxheatstatus": {
+        "state": {
+          "0": "Inactivo",
+          "1": "Calefacción normal",
+          "2": "Ventilación normal",
+          "3": "Calefacción manual",
+          "4": "Calefacción posterior",
+          "5": "Ventilación posterior",
+          "6": "Calefacción automática"
+        }
+      },
+      "chargecoupleracstatus": {
+        "state": {
+          "0": "Conectado en ambos lados",
+          "1": "Conectado solo en el lado del coche",
+          "2": "No conectado",
+          "3": "Desconocido",
+          "4": "Desconocido por avería"
+        }
+      },
+      "chargecouplerdcstatus": {
+        "state": {
+          "0": "Conectado en ambos lados",
+          "1": "Conectado solo en el lado del coche",
+          "2": "No conectado",
+          "3": "Desconocido",
+          "4": "Desconocido por avería"
+        }
+      },
+      "chargecoupleraclockstatus": {
+        "state": {
+          "0": "Bloqueado",
+          "1": "Desbloqueado",
+          "2": "Desconocido"
+        }
+      },
+      "chargecouplerdclockstatus": {
+        "state": {
+          "0": "Bloqueado",
+          "1": "Desbloqueado",
+          "2": "Desconocido"
+        }
+      },
+      "chargeflapacstatus": {
+        "state": {
+          "0": "Abierto",
+          "1": "Cerrado",
+          "2": "Aleta presionada",
+          "3": "Desconocido"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "0": "Abierto",
+          "1": "Cerrado",
+          "2": "Aleta presionada",
+          "3": "Desconocido"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Abierta",
+          "closed": "Cerrada",
+          "pressed": "Aleta presionada",
+          "unknown": "Desconocido"
+        }
+      },
+      "chargingstatus": {
+        "state": {
+          "0": "Cargando",
+          "1": "Carga finalizada",
+          "2": "Pausa de carga",
+          "3": "Desenchufado",
+          "4": "Fallo",
+          "5": "Lenta",
+          "6": "Rápida",
+          "7": "Descargando",
+          "8": "No cargando",
+          "9": "Carga lenta después de alcanzar el objetivo del viaje",
+          "10": "Cargando después de alcanzar el objetivo del viaje",
+          "11": "Carga rápida después de alcanzar el objetivo del viaje",
+          "12": "Conectado",
+          "13": "Carga AC",
+          "14": "Carga DC",
+          "15": "Calibración de batería activa",
+          "16": "Desconocido"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "0": "Deshabilitado",
+          "1": "Diario",
+          "2": "Semanal"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "0": "Bloqueado",
+          "1": "Apagado",
+          "2": "Accesorio",
+          "4": "Encendido",
+          "5": "Inicio"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "0": "No activo",
+          "1": "No activo",
+          "2": "Activo"
+        },
+        "state_attributes": {}
+      },
+      "lock": {
+        "state": {
+          "0": "Desbloqueado",
+          "1": "Bloqueado int",
+          "2": "Bloqueado",
+          "3": "Parcialmente desbloqueado",
+          "4": "Desconocido"
+        },
+        "state_attributes": {
+          "decklidstatus": {
+            "name": "Tapa del maletero",
+            "state": {
+              "false": "cerrada",
+              "true": "abierta"
+            }
+          },
+          "doorstatusfrontleft": {
+            "name": "Puerta delantera izquierda",
+            "state": {
+              "false": "cerrada",
+              "true": "abierta"
+            }
+          },
+          "doorstatusfrontright": {
+            "name": "Puerta delantera derecha",
+            "state": {
+              "false": "cerrada",
+              "true": "abierta"
+            }
+          },
+          "doorstatusrearleft": {
+            "name": "Puerta trasera izquierda",
+            "state": {
+              "false": "cerrada",
+              "true": "abierta"
+            }
+          },
+          "doorstatusrearright": {
+            "name": "Puerta trasera derecha",
+            "state": {
+              "false": "cerrada",
+              "true": "abierta"
+            }
+          },
+          "doorlockstatusfrontleft": {
+            "name": "Bloqueo de puerta delantera izquierda",
+            "state": {
+              "false": "bloqueada",
+              "true": "desbloqueada"
+            }
+          },
+          "doorlockstatusfrontright": {
+            "name": "Bloqueo de puerta delantera derecha",
+            "state": {
+              "false": "bloqueada",
+              "true": "desbloqueada"
+            }
+          },
+          "doorlockstatusrearleft": {
+            "name": "Bloqueo de puerta trasera izquierda",
+            "state": {
+              "false": "bloqueada",
+              "true": "desbloqueada"
+            }
+          },
+          "doorlockstatusrearright": {
+            "name": "Bloqueo de puerta trasera derecha",
+            "state": {
+              "false": "bloqueada",
+              "true": "desbloqueada"
+            }
+          },
+          "doorlockstatusgas": {
+            "name": "Bloqueo de gasolina",
+            "state": {
+              "false": "bloqueada",
+              "true": "desbloqueada"
+            }
+          },
+          "enginehoodstatus": {
+            "name": "Capó del motor",
+            "state": {
+              "false": "cerrado",
+              "true": "abierto"
+            }
+          },
+          "doorstatusoverall": {
+            "name": "Estado general de la puerta",
+            "state": {
+              "0": "abierta",
+              "1": "cerrada",
+              "2": "no existente",
+              "3": "desconocido"
+            }
+          },
+          "sunroofstatus": {
+            "name": "Estado del techo solar",
+            "state": {
+              "0": "cerrado",
+              "1": "abierto",
+              "2": "abriendo",
+              "3": "en funcionamiento",
+              "4": "posición anti-bumping",
+              "5": "intermedio deslizante",
+              "6": "intermedio levantando",
+              "7": "abriendo",
+              "8": "cerrando",
+              "9": "levantando anti-bumping",
+              "10": "posición intermedia",
+              "11": "levantando abriendo",
+              "12": "cerrando levantando"
+            }
+          }
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "0": "Cerrado",
+          "1": "Abierto",
+          "2": "Levantando abierto",
+          "3": "En funcionamiento",
+          "4": "Anti-bumping",
+          "5": "Deslizante intermedio",
+          "6": "Levantando intermedio",
+          "7": "Abriendo",
+          "8": "Cerrando",
+          "9": "Levantando anti-bumping",
+          "10": "Posición intermedia",
+          "11": "Levantando abriendo",
+          "12": "Cerrando levantando"
+        },
+        "state_attributes": {}
+      },
+      "starterbatterystate": {
+        "state": {
+          "0": "Verde",
+          "1": "Amarillo",
+          "2": "Rojo",
+          "3": "Naranja",
+          "4": "Verde/Amarillo"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "0": "Sin advertencia",
+          "1": "Advertencia suave",
+          "2": "Baja presión",
+          "3": "Desinflado"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "0": "Estándar",
+          "2": "Casa",
+          "3": "Trabajo",
+          "4": "No compatible"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "0": "Posición intermedia",
+          "1": "Abierto",
+          "2": "Cerrado",
+          "3": "Ventilando",
+          "4": "Posición intermedia de ventilación",
+          "5": "En movimiento"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "0": "Posición intermedia",
+          "1": "Abierto",
+          "2": "Cerrado",
+          "3": "Ventilando",
+          "4": "Posición intermedia de ventilación",
+          "5": "En movimiento"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "0": "Posición intermedia",
+          "1": "Abierto",
+          "2": "Cerrado",
+          "3": "Ventilando",
+          "4": "Posición intermedia de ventilación",
+          "5": "En movimiento"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "0": "Posición intermedia",
+          "1": "Abierto",
+          "2": "Cerrado",
+          "3": "Ventilando",
+          "4": "Posición intermedia de ventilación",
+          "5": "En movimiento"
+        }
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Calefacción auxiliar"
+      },
+      "precond": {
+        "name": "Control climático previo a la entrada"
+      }
+    },
+    "cover": {
+      "windows": {
+        "name": "Ventanillas"
+      },
+      "window_front_left": {
+        "name": "Ventanilla delantera izquierda"
+      },
+      "window_front_right": {
+        "name": "Ventanilla delantera derecha"
+      },
+      "window_rear_left": {
+        "name": "Ventanilla trasera izquierda"
+      },
+      "window_rear_right": {
+        "name": "Ventanilla trasera derecha"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Iniciar preclimatización"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Detener preclimatización"
+      },
+      "btn_sigpos_horn_start_now": {
+        "name": "Tocar claxon"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Destellar luces"
+      },
+      "btn_windows_ventilate": {
+        "name": "Ventilar ventanillas"
+      }
+    }
+  },
+  "selector": {
+    "charge_program": {
+      "options": {
+        "0": "Predeterminado",
+        "2": "Casa",
+        "3": "Trabajo"
+      }
+    },
+    "charging_break_clocktimer_configure_action": {
+      "options": {
+        "notset": "No establecido",
+        "active": "Activo",
+        "inactive": "Inactivo"
+      }
+    },
+    "temperature_configure": {
+      "options": {
+        "0": "Bajo",
+        "30": "Alto"
+      }
+    },
+    "week_profile_configure_days": {
+      "options": {
+        "monday": "Lunes",
+        "tuesday": "Martes",
+        "wednesday": "Miércoles",
+        "thursday": "Jueves",
+        "friday": "Viernes",
+        "saturday": "Sábado",
+        "sunday": "Domingo"
+      }
+    },
+    "week_profile_configure_schedule_type": {
+      "options": {
+        "no_selection": "Sin selección",
+        "recurring": "Semanal",
+        "non_recurring": "Una vez",
+        "non_recurring_auto_delete": "Una vez y eliminar"
+      }
+    },
+    "week_profile_configure_operation": {
+      "options": {
+        "add": "Añadir entrada",
+        "update": "Modificar entrada",
+        "delete": "Eliminar entrada"
+      }
+    }
+  }
+}

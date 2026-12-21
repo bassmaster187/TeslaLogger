@@ -23,8 +23,12 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 
 	<script>
 	<?php
-	if (isset($_REQUEST["id"]))
-		echo("var dbid=".$_REQUEST["id"].";\n");
+	// "id" ist die Fahrzeug-Id, -1 steht fuer "neu anlegen" (Button password.php?id=-1).
+	// Fehlend oder leer darf hier NICHT das Standardfahrzeug genommen werden, sonst
+	// ueberschreibt ein Speichern die Zugangsdaten des echten Fahrzeugs.
+	$dbid = GetRequestInt("id", -1);
+	$request_vin = GetRequestJsString("vin");
+	echo("var dbid=".$dbid.";\n");
 	?>
 	$(document).ready(function(){
 		$('input[type="checkbox"]').on('click keyup keypress keydown', function (event) {
@@ -41,7 +45,7 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 		if (dbid > 0)
 		{
 			$("#carid").hide();
-			$("#vinlabel").text("<?php echo $_REQUEST["vin"] ?>");
+			$("#vinlabel").text(<?php echo $request_vin; ?>);
 		}
 	});
 
@@ -147,7 +151,7 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 	{
 		var d = {
 					id: dbid,
-					carid: "<?php echo $_REQUEST["vin"] ?>",
+					carid: <?php echo $request_vin; ?>,
 					freesuc: $("#freesuc").is(':checked'),
 					access_token: $("#access_token").val(),
 					refresh_token: $("#refresh_token").val(),
@@ -287,14 +291,17 @@ menu("Credentials");
 		$jcars = json_decode($allcars);
 	}
 
-if (isset($_REQUEST["id"]))
+// wie bisher, nur ohne PHP-Warnung, wenn der Parameter ganz fehlt
+$requested_id = isset($_REQUEST["id"]) ? $_REQUEST["id"] : null;
+
+if ($requested_id !== null)
 {
 	$email = "";
 	$tesla_carid = "0";
 	$disablecarid = "";
 	$freesuc = "";
 	foreach ($jcars as $k => $v) {
-		if ($v->{"id"} == $_REQUEST["id"])
+		if ($v->{"id"} == $requested_id)
 		{
 			$email = $v->{"tesla_name"};
 			$tesla_carid = $v->{"tesla_carid"};
@@ -373,7 +380,7 @@ echo $TeslaFleetURL;
 		</div>
 	</div>
 
-	<?php if ($_REQUEST["id"] == -1) { ?>
+	<?php if ($requested_id == -1) { ?>
 	<div class="tl-card" id="cardcredentials" style="display:none">
 	<?php } else { ?>
 	<div class="tl-card">
@@ -395,7 +402,7 @@ echo $TeslaFleetURL;
 				<label class="tl-switch"><input type="checkbox" id="freesuc" value="1" <?= $freesuc ?>><span class="tl-switch-track"></span></label>
 			</div>
 			<div class="tl-form-actions">
-				<?php if ($_REQUEST["id"] != -1) { ?>
+				<?php if ($requested_id != -1) { ?>
 				<button id="deletebutton" onclick="deleteCar();" class="redbutton" style="margin-right:auto"><?php t("Delete"); ?></button>
 				<?php } ?>
 				<button id="btnSave" style="visibility:collapse" onclick="save();"><?php t("Save"); ?></button>
@@ -469,6 +476,10 @@ else
 					$fleetAPICheckBox = GetCheckbox($v->{"fleetAPI"});
 
 				$virtualKeyCheckBox = GetCheckbox($v->{"virtualkey"});
+				// Tesla reports cars that can never pair a virtual key (e.g. old Model S/X) as
+				// unsupported_hardware — show "not applicable" instead of a missing key
+				if (isset($v->{"fleetTelemetryUnsupported"}) && $v->{"fleetTelemetryUnsupported"} == "1")
+					$virtualKeyCheckBox = "<span class='tl-muted'>&ndash;</span>";
 
 				$activeCheckBox = GetCheckbox(!$inactive);
 
@@ -494,7 +505,21 @@ else
 				{
 					$subscription = file_get_contents("https://teslalogger.de/stripe/subscription-check.php?vin=$vin");
 
+					// The server answers with current_period_end for expired
+					// subscriptions too. An expired subscription (5 day grace
+					// period like the teslalogger.de whitelist in
+					// stripe/subscription-all.php) restricts the functions like
+					// no subscription at all: offer a new one instead of
+					// "manage subscription".
+					$hasActiveSubscription = false;
 					if (strpos($subscription, "current_period_end") > 0)
+					{
+						$j = json_decode($subscription, true);
+						$periodEnd = isset($j["current_period_end"]) ? strtotime($j["current_period_end"]) : false;
+						$hasActiveSubscription = ($periodEnd !== false && $periodEnd > time() - 5 * 24 * 60 * 60);
+					}
+
+					if ($hasActiveSubscription)
 					{
 						echo(GetCheckbox("1"));
 						echo("&nbsp;<a target='_blank' href='https://billing.stripe.com/p/login/8wMaGogxma56fGUdQQ'>". get_text("SubscribeManage") ."</a>");
@@ -505,7 +530,11 @@ else
 				echo("</td>\r\n");
 
 
-				echo("		<td><a href='password.php?id=$id&vin=$vin'>");
+				$editpage = "password.php";
+				if ($cartype == "MERCEDES")
+					$editpage = "mercedespassword.php";
+
+				echo("		<td><a href='$editpage?id=$id&vin=$vin'>");
 				echo t("Edit");
 				echo("</a></td>\r\n");
 				echo("	</tr>\r\n");
@@ -515,7 +544,26 @@ else
 	</table>
 	<div class="tl-form-actions" style="display:flex; justify-content:flex-start; gap:12px; margin-top:16px;">
 		<button onClick="location.href='password.php?id=-1'"><?php t("New Tesla"); ?></button>
-		<button onClick="location.href='lucidpassword.php?id=-1'"><?php t("New Lucid"); ?></button>
+		<?php
+		// Lucid and Mercedes need the Docker image: it contains Python and the
+		// collectors (/etc/lucidapi and /etc/mbapi2020), the Raspberry Pi image does not.
+		if (isDockerNET8())
+		{
+			?>
+			<button onClick="location.href='lucidpassword.php?id=-1'"><?php t("New Lucid"); ?></button>
+			<button onClick="location.href='mercedespassword.php?id=-1'"><?php t("New Mercedes"); ?></button>
+			<?php
+		}
+		else
+		{
+			$dockerOnlyInfo = "infoAction(" . json_encode(get_text("Info"), JSON_HEX_APOS | JSON_HEX_QUOT) . ", "
+				. json_encode(get_text("Lucid and Mercedes vehicles are only supported in the Docker version of Teslalogger. They are not supported on the Raspberry Pi."), JSON_HEX_APOS | JSON_HEX_QUOT) . ")";
+			?>
+			<button onClick='<?= $dockerOnlyInfo ?>'><?php t("New Lucid"); ?></button>
+			<button onClick='<?= $dockerOnlyInfo ?>'><?php t("New Mercedes"); ?></button>
+			<?php
+		}
+		?>
 	</div>
 </div>
 </div>

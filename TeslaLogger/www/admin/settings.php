@@ -258,7 +258,7 @@ echo(menu("Settings"));
 		<h2 class="tl-card-title"><?php t("Credentials"); ?></h2>
 		<div class="tl-form">
 			<div class="tl-form-item">
-				<label><?php t("MyTesla"); ?> / <?php t("MyLucid"); ?></label>
+				<label><?php t("MyTesla"); ?> / <?php t("MyLucid"); ?> / <?php t("My Mercedes"); ?></label>
 				<button onclick="window.location.href='password.php';"><?php t("Credentials"); ?></button>
 			</div>
 			<div class="tl-form-item">

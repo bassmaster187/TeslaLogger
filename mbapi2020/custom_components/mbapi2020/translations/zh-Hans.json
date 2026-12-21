@@ -1,0 +1,144 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "该组件已配置。",
+      "reauth_successful": "重新认证成功，正在重新加载组件。",
+      "captcha_url_unavailable": "Home Assistant 未提供本次会话的 URL，因此无法生成滑块验证页面的地址。请从 Home Assistant 界面打开此对话框，然后重试。"
+    },
+    "error": {
+      "cannot_connect": "无法连接服务器",
+      "invalid_auth": "认证失败",
+      "unknown": "未知错误，请查看 Home Assistant 日志",
+      "2fa_required": "不支持启用了双因素认证（2FA）的账号。",
+      "legal_terms": "请先在奔驰官网接受用户条款",
+      "token_with_pin_request_failed": "验证码错误或已过期。",
+      "invalid_username": "奔驰未接受你输入的账号名称。请输入与 Mercedes me 账号关联的电子邮箱地址或手机号码。",
+      "rate_limited": "奔驰服务器已限制登录请求的频率（HTTP 429）。登录配额将在 00:00 UTC（北京时间 08:00）重置。在此之前重试无效，只会延长登录受限的时间。"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "region": "区域"
+        },
+        "description": "选择你所在的区域。",
+        "title": "设置 Mercedes ME 2020 连接"
+      },
+      "credentials": {
+        "data": {
+          "username": "奔驰账号（邮箱或手机号）",
+          "password": "密码"
+        },
+        "description": "输入你的奔驰账号信息。",
+        "title": "Mercedes ME 2020 - 登录"
+      },
+      "pin": {
+        "data": {
+          "password": "验证码（通过短信或邮件收到）"
+        },
+        "description": "输入你收到的验证码以完成认证。如果没收到，请检查邮箱（含垃圾箱）或短信。",
+        "title": "Mercedes ME 2020 - 验证码"
+      },
+      "china_captcha": {
+        "title": "Mercedes ME 2020 - 滑块验证",
+        "description": "登录中国区账号时需要进行滑块验证。验证页面将在新标签页中打开，请在该页面拖动滑块完成验证。验证结果会自动返回，随后将继续此对话框中的配置流程。\n\n如果新标签页未打开，请[点击此处打开验证页面]({url})。",
+        "data": {}
+      }
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "fix_flow": {
+        "step": {
+          "confirm_restart": {
+            "description": "需要重启 Home Assistant 才能完成认证更新。点击提交立即重启。",
+            "title": "需要重启"
+          }
+        }
+      },
+      "title": "需要重启"
+    }
+  },
+  "options": {
+    "abort": {
+      "already_configured": "该组件已配置。",
+      "reauth_successful": "重新认证成功，正在重新加载组件。"
+    },
+    "step": {
+      "init": {
+        "data": {
+          "cap_check_disabled": "禁用能力检查",
+          "enable_china_gcj_02": "启用 GCJ-02 坐标转换（仅中国区）",
+          "delete_auth_file": "立即删除认证令牌。保存后需要重启 Home Assistant。",
+          "excluded_cars": "排除的 VIN（逗号分隔）",
+          "pin": "安全 PIN（需在手机 App 中创建）",
+          "save_files": "仅调试：将服务器消息保存到 messages 目录",
+          "overwrite_cap_precondnow": "实验性：覆盖 precondnow 能力（设为 true）",
+          "ws_pause_enabled": "每日 WebSocket 暂停（中国区默认开启）",
+          "ws_pause_start_hour": "每日 WebSocket 暂停的开始时间（本地时间）"
+        },
+        "description": "配置选项。部分更改需要重启 Home Assistant。",
+        "title": "Mercedes ME 2020 选项",
+        "data_description": {
+          "ws_pause_enabled": "当一个会话在 18 个不同的小时内使用过 WebSocket 后，MB 会封锁该会话的 WebSocket（HTTP 429）。每日暂停 7 小时 05 分钟可在无需重新登录的情况下重置该计数。暂停在所选整点前一分钟开始。暂停期间没有实时更新，也无法执行指令；数据每 3 分钟通过 REST 刷新一次。",
+          "ws_pause_start_hour": "每日 7 小时 05 分钟暂停开始的整点（提前一分钟开始）。"
+        }
+      }
+    }
+  },
+  "system_health": {
+    "info": {
+      "api_endpoint_reachable": "MB API 可达",
+      "websocket_connection_state": "MB WS 状态",
+      "cars_connected": "已连接车辆",
+      "version": "版本"
+    }
+  },
+  "selector": {
+    "charge_program": {
+      "options": {
+        "0": "默认",
+        "2": "家庭",
+        "3": "公司"
+      }
+    },
+    "charging_break_clocktimer_configure_action": {
+      "options": {
+        "notset": "未设置",
+        "active": "启用",
+        "inactive": "停用"
+      }
+    },
+    "temperature_configure": {
+      "options": {
+        "0": "低",
+        "30": "高"
+      }
+    },
+    "week_profile_configure_days": {
+      "options": {
+        "monday": "星期一",
+        "tuesday": "星期二",
+        "wednesday": "星期三",
+        "thursday": "星期四",
+        "friday": "星期五",
+        "saturday": "星期六",
+        "sunday": "星期日"
+      }
+    },
+    "week_profile_configure_schedule_type": {
+      "options": {
+        "no_selection": "未选择",
+        "recurring": "每周",
+        "non_recurring": "单次",
+        "non_recurring_auto_delete": "单次，执行后删除"
+      }
+    },
+    "week_profile_configure_operation": {
+      "options": {
+        "add": "添加条目",
+        "update": "修改条目",
+        "delete": "删除条目"
+      }
+    }
+  }
+}

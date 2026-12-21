@@ -24,19 +24,29 @@ require_once("tools.php");
     var errortext;
 <?php
 
-    $url = GetTeslaloggerURL("getchargingstate?id=". $_REQUEST["id"]);
+    // Grafana verlinkt die Seite auch mit leerer HostId (chargingcost.php?id=). Ohne
+    // Absicherung entsteht unten '"id" : ,' -> SyntaxError, dann stirbt das ganze Script.
+    $id = GetRequestInt("id", 0);
+
+    $url = GetTeslaloggerURL("getchargingstate?id=". $id);
 
     $output = @file_get_contents($url);
     if ($output === false)
     {
         $error = error_get_last();
         $error = explode(': ', $error['message']);
-        $error = trim($error[2]);
+        $error = isset($error[2]) ? trim($error[2]) : (isset($error[1]) ? trim($error[1]) : trim($error[0]));
+        echo("errortext = 'Error: $error - URL: $url'");
+    }
+    else if (json_decode($output) === null)
+    {
+        // der WebServer antwortet mit "not found!", wenn es zu der id keinen Ladevorgang gibt
+        $error = trim(str_replace(array("\r", "\n", "'", '"'), array(" ", "", "", ""), $output));
         echo("errortext = 'Error: $error - URL: $url'");
     }
     else
     {
-        $output = str_replace( "'", "\'", $output);
+        $output = str_replace( "'", "\'", trim($output));
         echo("    var json = JSON.parse('$output');\n");
     }
 ?>
@@ -48,15 +58,17 @@ require_once("tools.php");
 		else
             loc = navigator.language;
 
-        if (errortext != undefined)
+        if (errortext != undefined || typeof json === "undefined" || json.length === 0)
         {
+            if (errortext == undefined)
+                errortext = "Error: no charging state for id <?php echo $id; ?> - URL: <?php echo $url; ?>";
+
             $("#errortext").text(errortext);
             $("#errortext").closest(".tl-alert").show();
+            return;
         }
-        else
-        {
-            $("#address").text(json[0]["address"]);
-        }
+
+        $("#address").text(json[0]["address"]);
 
         kwh = Number(json[0]["kWh"]);
         kwh_disp = Number(json[0]["kWh"]).toLocaleString(loc,{maximumFractionDigits:2, minimumFractionDigits: 2});
@@ -148,10 +160,13 @@ require_once("tools.php");
     {
 	event.preventDefault();
 
+        if (typeof json === "undefined" || json.length === 0)
+            return;
+
         var total = updatecalculation();
 
         var jj = {
-            "id" : <?php echo($_REQUEST["id"]); ?>,
+            "id" : <?php echo $id; ?>,
             "cost_currency" : $("#cost_currency").val(),
             "cost_per_kwh" : $("#cost_per_kwh").val().replace(",", "."),
             "cost_per_session" : $("#cost_per_session").val().replace(",", "."),

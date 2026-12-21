@@ -1,0 +1,7 @@
+# Runtime dependencies of standalone/main.py (the upstream integration needs
+# the same set when running inside Home Assistant).
+aiohttp>=3.9
+protobuf>=3.19.5
+awesomeversion
+voluptuous
+PyYAML

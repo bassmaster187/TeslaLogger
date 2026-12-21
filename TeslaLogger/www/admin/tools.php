@@ -163,12 +163,31 @@ function JSONDatetoString($jsondate)
 
 function GrafanaVersion()
 {
-    $content = file_get_contents("http://grafana:3000/api/health");
+    // @ + short timeout: a not (yet) started Grafana must not block the page or
+    // emit warnings (info.php is included inside a <script> tag - warnings would
+    // break the whole admin page). Returns "?" when Grafana did not answer.
+    $context = stream_context_create(["http" => ["timeout" => 5]]);
+    $content = @file_get_contents("http://grafana:3000/api/health", false, $context);
+    if ($content === false)
+        return "?";
     $j = json_decode($content);
     if (!empty($j->{"version"})) 
         return $j->{"version"};	
 
     return "?";
+}
+
+// True only when Grafana actually answered with a version that is not current.
+// "?" means Grafana is not (yet) reachable (e.g. still starting) - that alone
+// must NOT trigger the "update docker-compose.yml" message: the message is only
+// valid when an outdated compose file is really in use.
+function GrafanaVersionIsOutdated()
+{
+    $version = GrafanaVersion();
+    if ($version == "?" || $version == "10.0.1" || startsWith($version, "13."))
+        return false;
+
+    return true;
 }
 
 function DatasourceUpdated()
@@ -254,6 +273,41 @@ function GetDefaultCarId()
     }
 
     return 1;
+}
+
+// Die Seiten fuellen aus diesen Parametern ihr Inline-JavaScript. Ein leerer Wert
+// (wallbox.php?carid=) darf nicht als leeres Token im JavaScript stehen: der Browser
+// verwirft das komplette <script>-Statement, dann ist die Seite tot, ohne dass der
+// User etwas davon mitbekommt.
+function GetRequestInt($name, $default)
+{
+    if (!isset($_REQUEST[$name]) || trim($_REQUEST[$name]) === "")
+        return $default;
+
+    return intval($_REQUEST[$name]);
+}
+
+// Fahrzeug-Id aus der URL: fehlend, leer oder 0 heisst "das Standardfahrzeug", genau wie
+// menu.php verlinkt und WebServer.GetStaticMap() mit carid vorbelegt.
+function GetRequestCarId()
+{
+    $carid = GetRequestInt("carid", 0);
+
+    if ($carid < 1)
+        return GetDefaultCarId();
+
+    return $carid;
+}
+
+// Wert direkt fuer JavaScript: json_encode liefert ein gueltiges JS-Stringliteral,
+// auch wenn der Parameter Anfuehrungszeichen oder Zeilenumbrueche enthaelt. Ohne das
+// zerschneidet ein VIN mit Anfuehrungszeichen das JavaScript der Seite.
+function GetRequestJsString($name, $default = "")
+{
+    if (!isset($_REQUEST[$name]) || $_REQUEST[$name] === "")
+        return json_encode($default);
+
+    return json_encode(strval($_REQUEST[$name]));
 }
 
 ?>

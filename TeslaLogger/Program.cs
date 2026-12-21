@@ -11,6 +11,7 @@ using Newtonsoft.Json;
 using System.Diagnostics;
 using TeslaLoggerNET8.Lucid;
 using TeslaLoggerNET8.Kafka;
+using TeslaLoggerNET8.Mercedes;
 
 namespace TeslaLogger
 {
@@ -330,6 +331,10 @@ namespace TeslaLogger
                 {
                     LucidCar car = new LucidCar(id, Name, Password, car_id_in_account, "LUCID", tesla_token_expire, Model_Name, car_type, car_special_type, car_trim_badging, display_name, vin, tasker_hash, wh_tr, fleetAPI, oldCarState, wheel_type);
                 }
+                else if (car_type == "MERCEDES")
+                {
+                    MercedesCar car = new MercedesCar(id, Name, Password, car_id_in_account, "MERCEDES", tesla_token_expire, Model_Name, car_type, car_special_type, car_trim_badging, display_name, vin, tasker_hash, wh_tr, fleetAPI, oldCarState, wheel_type);
+                }
                 else if (isKafkaCar)
                 {
                     KafkaCar car = new (id, Name, Password, car_id_in_account, tesla_token, tesla_token_expire, Model_Name, car_type, car_special_type, car_trim_badging, display_name, vin, tasker_hash, wh_tr, fleetAPI, oldCarState, wheel_type);
@@ -604,6 +609,12 @@ namespace TeslaLogger
             WaitForDB();
 
             UpdateTeslalogger.Start();
+
+            // before any car thread inserts positions: marks the first start of the fixed version.
+            // Must be called after UpdateTeslalogger.Start(), because KVS.CheckSchema() adds the
+            // kvs.longvalue column the timestamp is stored in (issue #1790)
+            DBHelper.SetTelemetryPowerMigrationFirstStart();
+
             _ = Task.Factory.StartNew(() =>
             {
                 UpdateTeslalogger.UpdateGrafana();
@@ -618,6 +629,7 @@ namespace TeslaLogger
                 {
                     Logfile.Log("DB Version: " + DBHelper.GetVersion());
                     Logfile.Log("Count Pos: " + DBHelper.CountPos()); // test the DBConnection
+
                     break;
                 }
                 catch (Exception ex)
@@ -857,6 +869,9 @@ namespace TeslaLogger
                     DBHelper.UpdateAllNullAmpereCharging();
                     DBHelper.UpdateIncompleteTrips();
                     DBHelper.UpdateAllChargingMaxPower();
+
+                    // before the ShareData uploads: corrected drives are marked for another upload
+                    DBHelper.MigrateTelemetryPowerUnit();
 
                     for (int x = 0; x < Car.Allcars.Count; x++)
                     {

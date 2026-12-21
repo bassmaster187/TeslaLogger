@@ -18,10 +18,10 @@ require_once("tools.php");
 
 	<script>
 	<?php
-	if (isset($_REQUEST["carid"]))
-		echo("var dbid=".$_REQUEST["carid"].";\n");
-	else
-		echo("var dbid=-1;\n");
+	// der PHP-Teil der Seite liest das Fahrzeug ueber "id", das JavaScript ueber
+	// "carid". Beides ausgewertet, damit nie ein leeres Token im JavaScript steht.
+	$dbid = GetRequestInt("carid", GetRequestInt("id", -1));
+	echo("var dbid=".$dbid.";\n");
 	?>
 	$(document).ready(function(){
 
@@ -109,7 +109,7 @@ menu("Credentials");
 	$disablecarid = "";
 	$freesuc = "";
 	foreach ($jcars as $k => $v) {
-		if ($v->{"id"} == $_REQUEST["id"])
+		if ($v->{"id"} == $dbid)
 		{
 			$email = $v->{"tesla_name"};
 			$tesla_carid = $v->{"tesla_carid"};
@@ -141,7 +141,7 @@ menu("Credentials");
 				<label for="carname"><?php t("Car Name"); ?></label>
 				<input class="tl-small-input" id="carname" type="text" autocomplete="new-password"></div>
 			<div class="tl-form-actions">
-				<?PHP if ($_REQUEST["id"] > 0) { ?>
+				<?PHP if ($dbid > 0) { ?>
 				<button id="deletebutton" onclick="deleteCar();" class="redbutton" style="margin-right:auto"><?php t("Delete"); ?></button>
 				<?PHP } ?>
 				<button id="btnSave" onclick="save();"><?php t("Save"); ?></button>

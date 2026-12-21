@@ -1,0 +1,914 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Komponent jest już skonfigurowany.",
+      "reauth_successful": "Re-autoryzacja udana. Trwa ponowne ładowanie komponentu."
+    },
+    "error": {
+      "cannot_connect": "cannot_connect",
+      "invalid_auth": "invalid_auth",
+      "unknown": "Nieznany błąd. Proszę sprawdzić logi Home Assistanta.",
+      "2fa_required": "Konta z uwierzytelnianiem dwuskładnikowym (2FA) nie są obsługiwane.",
+      "legal_terms": "Musisz najpierw zaakceptować warunki prawne na stronie Mercedes"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "region": "Region"
+        },
+        "description": "Wybierz swój region.",
+        "title": "Skonfiguruj połączenie Mercedes ME 2020"
+      },
+      "credentials": {
+        "data": {
+          "username": "Nazwa użytkownika MB (adres e-mail)",
+          "password": "Hasło"
+        },
+        "description": "Wprowadź dane swojego konta.",
+        "title": "Mercedes ME 2020 - Logowanie"
+      },
+      "pin": {
+        "data": {
+          "password": "TAN (otrzymany przez e-mail lub SMS)"
+        },
+        "description": "Wprowadź kod TAN otrzymany przez e-mail lub SMS, aby zakończyć uwierzytelnianie. Jeśli nie otrzymałeś kodu TAN, sprawdź swoją skrzynkę e-mail (w tym folder spam) lub wiadomości SMS.",
+        "title": "Mercedes ME 2020 - TAN"
+      }
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "fix_flow": {
+        "step": {
+          "confirm_restart": {
+            "description": "Ponowne uruchomienie Home Assistant jest wymagane aby ukończyć aktualizację autoryzacji. Kliknij \"wyślij\" aby uruchomić teraz.",
+            "title": "Wymagane ponowne uruchomienie"
+          }
+        }
+      },
+      "title": "Wymagane ponowne uruchomienie"
+    }
+  },
+  "options": {
+    "abort": {
+      "already_configured": "Komponent jest już skonfigurowany.",
+      "reauth_successful": "Ponowne uwierzytelnianie powiodło się. Trwa ponowne ładowanie komponentu."
+    },
+    "step": {
+      "init": {
+        "data": {
+          "cap_check_disabled": "Wyłącz sprawdzanie funkcji",
+          "enable_china_gcj_02": "Włącz transkrypcję GCJ-02 (tylko dla Chin)",
+          "delete_auth_file": "Usuń dane uwierzytelniania. Wymaga ponownego uruchomienia Home Assistanta po zapisaniu.",
+          "excluded_cars": "Wykluczone VINy (oddzielone przecinkami)",
+          "pin": "PIN zabezpieczający (utworzony w aplikacji mobilnej)",
+          "save_files": "TRYB DEBUGOWANIA: Zezwól na zapisywanie wiadomości z serwera do folderu",
+          "overwrite_cap_precondnow": "Exp: Nadpisz zdolność precondnow (ustaw na true)",
+          "ws_pause_enabled": "Codzienna przerwa websocketu (domyślnie włączona w Chinach)",
+          "ws_pause_start_hour": "Początek codziennej przerwy websocketu (czas lokalny)"
+        },
+        "description": "Ustaw swoje opcje. Część zmian wymaga ponownego uruchomienia Home Assistanta.",
+        "title": "Opcje Mercedes ME 2020",
+        "data_description": {
+          "ws_pause_enabled": "MB blokuje websocket sesji (HTTP 429), gdy był używany w 18 różnych godzinach. Codzienna przerwa 7 h 05 min zeruje ten licznik bez ponownego logowania. Przerwa zaczyna się minutę przed wybraną godziną. W czasie przerwy nie ma aktualizacji na żywo ani poleceń; dane są odświeżane przez REST co 3 minuty.",
+          "ws_pause_start_hour": "Godzina, o której zaczyna się codzienna przerwa 7 h 05 min (zaczyna się minutę wcześniej)."
+        }
+      }
+    }
+  },
+  "system_health": {
+    "info": {
+      "api_endpoint_reachable": "MB API dostępne",
+      "websocket_connection_state": "Stan MB WS",
+      "cars_connected": "Połączone samochody",
+      "version": "Wersja"
+    }
+  },
+  "services": {
+    "refresh_access_token": {
+      "name": "Odśwież token dostępu",
+      "description": "Odśwież token dostępu do API"
+    },
+    "auxheat_configure": {
+      "name": "Ustawienia ogrzewania dodatkowego",
+      "description": "Komendy do konfiguracji ogrzewania dodatkowego. Można zdefiniować trzy czasy uruchomienia i wybrać jeden aktywny.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "time_selection": {
+          "name": "Wybór czasu",
+          "description": "Wybrany czas startu ogrzewania dodatkowego (0=brak_wyboru, 1=czas_1, 2=czas_2, 3=czas_3)"
+        },
+        "time_1": {
+          "name": "time_1",
+          "description": "Czas w minutach po północy. Np. dla 8:00 jest to 480. Dostępne wartości 0 do 1439."
+        },
+        "time_2": {
+          "name": "time_2",
+          "description": "Czas w minutach po północy. Np. dla 8:00 jest to 480. Dostępne wartości 0 do 1439."
+        },
+        "time_3": {
+          "name": "time_3",
+          "description": "Czas w minutach po północy. Np. dla 8:00 jest to 480. Dostępne wartości 0 do 1439."
+        }
+      }
+    },
+    "auxheat_start": {
+      "name": "Włącz ogrzewanie dodatkowe",
+      "description": "Włącz ogrzewanie dodatkowe pojazdu zdefiniowanego VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "auxheat_stop": {
+      "name": "Wyłącz ogrzewanie dodatkowe",
+      "description": "Wyłącz ogrzewanie dodatkowe pojazdu zdefiniowanego przez VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "battery_max_soc_configure": {
+      "name": "Ustawienie maksymalnego stanu naładowania baterii",
+      "description": "Ustaw wartość maksymalnego stanu naładowania baterii pojazdu zdefiniowanego VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "max_soc": {
+          "name": "Maksymalny stan naładowania",
+          "description": "Maksymalna wartość naładowania baterii pojazdu (Wartość musi zawierać się między 50 (niektóre nowe samochody jak CLA 2025 obsługują 30) a 100 i być podzielna przez 10)"
+        },
+        "charge_program": {
+          "name": "Program ładowania",
+          "description": "(Opcjonalnie) Program ładowania do skonfigurowania (0=Domyślny, 2=Dom, 3=Praca). Jeśli pominięty, używany jest program aktualnie aktywny w pojeździe. (nie używane dla CLA 2025)"
+        }
+      }
+    },
+    "charge_coupler_stop": {
+      "name": "Zatrzymanie ładowania i zwolnienie złącza",
+      "description": "Kończy trwającą sesję ładowania i zwalnia złącze ładowania pojazdu zdefiniowanego VIN. Wymagany PIN. Sprawdź opcje w ustawieniach integracji.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "PIN bezpieczeństwa, wymagany gdy nie jest zapisany w ustawieniach."
+        }
+      }
+    },
+    "charge_program_configure": {
+      "name": "Konfiguracja programu ładowania",
+      "description": "Komenda wyboru programu ładowania.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "charge_program": {
+          "name": "Program ładowania",
+          "description": "Aktywny program ładowania (0=Domyślny, 2=Dom, 3=Praca)"
+        },
+        "max_soc": {
+          "name": "Maksymalny stan naładowania",
+          "description": "Maksymalna wartość naładowania baterii pojazdu (Wartość musi zawierać się między 50 a 100 i być podzielna przez 10)"
+        }
+      }
+    },
+    "doors_unlock": {
+      "name": "Odblokowanie drzwi",
+      "description": "Odblokuj pojazd zdefiniowany VIN. Wymagany PIN. Sprawdź opcje w ustawieniach integracji.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "PIN bezpieczeństwa, wymagany gdy nie jest zapisany w ustawieniach."
+        }
+      }
+    },
+    "doors_lock": {
+      "name": "Zablokowanie drzwi",
+      "description": "Zablokuj pojazd zdefiniowany przez VIN",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "download_images": {
+      "name": "Pobierz obrazy",
+      "description": "Pobierz zdjęcia pojazdu do folderu komponentu dla pojazdu zdefiniowanego przez VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "engine_start": {
+      "name": "Uruchom silnik",
+      "description": "Uruchom silnik pojazdu zdefiniowanego VIN. Wymagany PIN. Sprawdź opcje w ustawieniach integracji.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "PIN bezpieczeństwa, wymagany gdy nie zapisano w ustawieniach."
+        }
+      }
+    },
+    "engine_stop": {
+      "name": "Wyłącz silnik",
+      "description": "Wyłącz silnik pojazdu zdefiniowanego VIN. Wymagany PIN. Sprawdź opcje w ustawieniach integracji.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "hv_battery_start_conditioning": {
+      "name": "Rozpocznij kondycjonowanie baterii HV",
+      "description": "Rozpocznij kondycjonowanie baterii HV pojazdu zdefiniowanego VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "hv_battery_stop_conditioning": {
+      "name": "Zatrzymaj kondycjonowanie baterii HV",
+      "description": "Zatrzymaj kondycjonowanie baterii HV pojazdu zdefiniowanego VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "preconditioning_configure_seats": {
+      "name": "Konfiguracja klimatyzacji wstępnej siedzeń",
+      "description": "Wyślij komendę konfiguracji klimatyzacji wstępnej siedzeń do pojazdu zdefiniowanego poprzez VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "front_left": {
+          "name": "Lewe przednie",
+          "description": "Aktywuj jeśli lewe przednie siedzenie ma być podgrzane."
+        },
+        "front_right": {
+          "name": "Prawe przednie",
+          "description": "Aktywuj jeśli prawe przednie siedzenie ma być podgrzane."
+        },
+        "rear_left": {
+          "name": "Lewe tylne",
+          "description": "Aktywuj jeśli lewe tylne siedzenie ma być podgrzane."
+        },
+        "rear_right": {
+          "name": "Prawe tylne",
+          "description": "Aktywuj jeśli prawe tylne siedzenie ma być podgrzane."
+        }
+      }
+    },
+    "preheat_start": {
+      "name": "Włącz klimatyzację wstępną",
+      "description": "Włącz klimatyzację wstępną pojazdu zdefiniowanego poprzez VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Metoda używana do włączania. 0=Teraz (Domyślne), 1=Natychmiast - Użyj Natychmiast w przypadku gdy Twój pojazd nie obsługuje Teraz."
+        }
+      }
+    },
+    "preheat_start_departure_time": {
+      "name": "Klimatyzacja wstępna z czasem odjazdu",
+      "description": "Ustaw klimatyzację wstępną pojazdu zdefiniowanego poprzez VIN na podaną godzinę.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "time": {
+          "name": "Czas",
+          "description": "Czas odjazdu w minutach po północy. Np. dla 8:00 wartość to 480. Dostępne wartości od 0 do 1439."
+        }
+      }
+    },
+    "preheat_stop": {
+      "name": "Wyłącz wstępną klimatyzację",
+      "description": "Wyłącz wstępną klimatyzację pojazdu zdefiniowanego poprzez VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "preheat_stop_departure_time": {
+      "name": "Wyłącz wstępną klimatyzację dla trybu z czasem odjazdu",
+      "description": "Wyłącz wstępną klimatyzację z czasem odjazdu dla pojazdu zdefiniowanego poprzez VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "preconditioning_configure": {
+      "name": "Konfiguracja odjazdu z klimatyzacją wstępną",
+      "description": "Konfiguracja trybu czasu odjazdu klimatyzacji wstępnej. Użyj trybu 0 (Wyłączony) aby anulować zaplanowaną klimatyzację wstępną.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "departure_time_mode": {
+          "name": "Tryb czasu odjazdu",
+          "description": "0=Wyłączony, 1=Pojedynczy odjazd, 2=Tygodniowy odjazd"
+        },
+        "departure_time": {
+          "name": "Czas odjazdu",
+          "description": "Czas odjazdu w minutach po północy (0-1439). Używany tylko gdy tryb > 0."
+        }
+      }
+    },
+    "sigpos_start": {
+      "name": "Włącz sygnalizację światłami",
+      "description": "Włącz sygnalizację światłami pojazdu zdefiniowanego poprzez VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "sunroof_open": {
+      "name": "Otwórz szyberdach",
+      "description": "Otwórz szyberdach pojazdu zdefiniowanego VIN. Wymagany PIN. Sprawdź opcje w ustawieniach integracji.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "PIN bezpieczeństwa, wymagany gdy nie zapisano w ustawieniach."
+        }
+      }
+    },
+    "sunroof_tilt": {
+      "name": "Uchyl szyberdach",
+      "description": "Uchyl szyberdach pojazdu zdefiniowanego VIN. Wymagany PIN. Sprawdź opcje w ustawieniach integracji.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "PIN bezpieczeństwa, wymagany gdy nie zapisano w ustawieniach."
+        }
+      }
+    },
+    "sunroof_close": {
+      "name": "Zamknij szyberdach",
+      "description": "Zamknij szyberdach pojazdu zdefiniowanego poprzez VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "temperature_configure": {
+      "name": "Konfiguracja temperatury docelowej (klimatyzacja/ogrzewanie)",
+      "description": "Skonfiguruj docelowe temperatury klimatyzacji wstępnej/ogrzewania dodatkowego dla stref w pojeździe zdefiniowanym VIN.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "front_left": {
+          "name": "Lewe przednie",
+          "description": "Temperatura docelowa dla strefy przedniej lewej w stopniach Celsjusza."
+        },
+        "front_right": {
+          "name": "Prawe przednie",
+          "description": "Temperatura docelowa dla strefy przedniej prawej w stopniach Celsjusza."
+        },
+        "rear_left": {
+          "name": "Lewe tylne",
+          "description": "Temperatura docelowa dla strefy tylnej lewej w stopniach Celsjusza (jeśli dostępna)"
+        },
+        "rear_right": {
+          "name": "Prawe tylne",
+          "description": "Temperatura docelowa dla strefy tylnej prawej w stopniach Celsjusza (jeśli dostępna)"
+        }
+      }
+    },
+    "windows_open": {
+      "name": "Otwórz okna",
+      "description": "Otwórz okna pojazdu zdefiniowanego VIN. Wymagany PIN. Sprawdź opcje w ustawieniach integracji.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "PIN bezpieczeństwa, wymagany gdy nie zapisano go w ustawieniach."
+        }
+      }
+    },
+    "windows_close": {
+      "name": "Zamknij okna",
+      "description": "Zamknij okna pojazdu zdefiniowanego VIN. Wymagany PIN. Sprawdź opcje w ustawieniach integracji.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        }
+      }
+    },
+    "windows_move": {
+      "name": "Ruch okien",
+      "description": "Przesuń okna pojazdu zdefiniowanego VIN do nowej pozycji. Wymagany PIN. Sprawdź opcje w ustawieniach integracji.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "PIN bezpieczeństwa, wymagany gdy nie zapisano go w ustawieniach."
+        },
+        "front_left": {
+          "name": "Lewe przednie",
+          "description": "Nowa pozycja przedniego lewego okna (0=zamknięte, 10=wentylacja, 100=otwarte)"
+        },
+        "front_right": {
+          "name": "Prawe przednie",
+          "description": "Nowa pozycja przedniego prawego okna (0=zamknięte, 10=wentylacja, 100=otwarte)"
+        },
+        "rear_left": {
+          "name": "Lewe tylne",
+          "description": "Nowa pozycja tylnego lewego okna (0=zamknięte, 10=wentylacja, 100=otwarte)"
+        },
+        "rear_right": {
+          "name": "Prawe tylne",
+          "description": "Nowa pozycja tylnego prawego okna (0=zamknięte, 10=wentylacja, 100=otwarte)"
+        }
+      }
+    },
+    "send_route": {
+      "name": "Wyślij trasę",
+      "description": "Wyślij trasę do pojazdu (tylko jeden cel)",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "title": {
+          "name": "Nazwa",
+          "description": "Nazwa trasy"
+        },
+        "latitude": {
+          "name": "Szerokość geograficzna",
+          "description": "Szerokość geograficzna celu"
+        },
+        "longitude": {
+          "name": "Długość geograficzna",
+          "description": "Długość geograficzna celu"
+        },
+        "city": {
+          "name": "Miejscowość",
+          "description": "Nazwa miejscowości lokalizacji"
+        },
+        "postcode": {
+          "name": "Kod pocztowy",
+          "description": "Kod pocztowy celu"
+        },
+        "street": {
+          "name": "Ulica",
+          "description": "Nazwa ulicy lokalizacji"
+        }
+      }
+    },
+    "charging_break_clocktimer_configure": {
+      "name": "Konfiguracja przerw w ładowaniu",
+      "description": "Skonfiguruj przerwy w ładowaniu (tylko AC). To nadpisze całą konfigurację dla wszystkich slotów w Twoim pojeździe.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN/FIN pojazdu"
+        },
+        "status_timer_1": {
+          "name": "Status (Timer 1)",
+          "description": "Opis (Timer 1)"
+        },
+        "starttime_timer_1": {
+          "name": "Czas rozpoczęcia (Timer 1)",
+          "description": "Czas rozpoczęcia okna przerwy w ładowaniu (Timer 1)"
+        },
+        "stoptime_timer_1": {
+          "name": "Czas zakończenia (Timer 1)",
+          "description": "Czas zakończenia okna przerwy w ładowaniu (Timer 1)"
+        },
+        "status_timer_2": {
+          "name": "Status (Timer 2)",
+          "description": "Opis (Timer 2)"
+        },
+        "starttime_timer_2": {
+          "name": "Czas rozpoczęcia (Timer 2)",
+          "description": "Czas rozpoczęcia okna przerwy w ładowaniu (Timer 2)"
+        },
+        "stoptime_timer_2": {
+          "name": "Czas zakończenia (Timer 2)",
+          "description": "Czas zakończenia okna przerwy w ładowaniu (Timer 2)"
+        },
+        "status_timer_3": {
+          "name": "Status (Timer 3)",
+          "description": "Opis (Timer 3)"
+        },
+        "starttime_timer_3": {
+          "name": "Czas rozpoczęcia (Timer 3)",
+          "description": "Czas rozpoczęcia okna przerwy w ładowaniu (Timer 3)"
+        },
+        "stoptime_timer_3": {
+          "name": "Czas zakończenia (Timer 3)",
+          "description": "Czas zakończenia okna przerwy w ładowaniu (Timer 3)"
+        },
+        "status_timer_4": {
+          "name": "Status (Timer 4)",
+          "description": "Opis (Timer 4)"
+        },
+        "starttime_timer_4": {
+          "name": "Czas rozpoczęcia (Timer 4)",
+          "description": "Czas rozpoczęcia okna przerwy w ładowaniu (Timer 4)"
+        },
+        "stoptime_timer_4": {
+          "name": "Czas zakończenia (Timer 4)",
+          "description": "Czas zakończenia okna przerwy w ładowaniu (Timer 4)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "chargingactive": {
+        "name": "Ładowanie aktywne"
+      },
+      "decklidstatus": {
+        "name": "Klapa bagażnika"
+      },
+      "doorlockstatusdecklid": {
+        "name": "Zamek klapy bagażnika"
+      }
+    },
+    "sensor": {
+      "chargingpowerecolimit": {
+        "name": "Limit mocy ładowania"
+      },
+      "auxheatstatus": {
+        "state": {
+          "0": "Nieaktywne",
+          "1": "Ogrzewanie normalne",
+          "2": "Wentylacja normalna",
+          "3": "Ogrzewanie ręczne",
+          "4": "Dogrzewanie",
+          "5": "Wentylacja końcowa",
+          "6": "Ogrzewanie automatyczne"
+        }
+      },
+      "chargeflapacstatus": {
+        "state": {
+          "0": "Otwarta",
+          "1": "Zamknięta",
+          "2": "Klapa naciśnięta",
+          "3": "Nieznany"
+        }
+      },
+      "chargeflapdcstatus": {
+        "state": {
+          "0": "Otwarta",
+          "1": "Zamknięta",
+          "2": "Klapa naciśnięta",
+          "3": "Nieznany"
+        }
+      },
+      "chargeflapstate": {
+        "state": {
+          "open": "Otwarta",
+          "closed": "Zamknięta",
+          "pressed": "Klapa naciśnięta",
+          "unknown": "Nieznany"
+        }
+      },
+      "chargingstatus": {
+        "state": {
+          "0": "ładowanie",
+          "1": "ładowanie kończy się",
+          "2": "Przerwa w ładowaniu",
+          "3": "odłączony",
+          "4": "awaria",
+          "5": "wolne",
+          "6": "szybkie",
+          "7": "rozładowywanie",
+          "8": "nie ładuje",
+          "9": "wolne ładowanie po osiągnięciu celu podróży",
+          "10": "ładowanie po osiągnięciu celu podróży",
+          "11": "szybkie ładowanie po osiągnięciu celu podróży",
+          "12": "Podłączony",
+          "13": "Ładowanie AC",
+          "14": "Ładowanie DC",
+          "15": "Kalibracja baterii aktywna",
+          "16": "nieznany"
+        }
+      },
+      "departuretimemode": {
+        "state": {
+          "0": "Wyłączony",
+          "1": "Dzienny",
+          "2": "Tygodniowy"
+        }
+      },
+      "ignitionstate": {
+        "state": {
+          "0": "Zablokowany",
+          "1": "Wyłączony",
+          "2": "Akcesoria",
+          "4": "Włączony",
+          "5": "Rozruch"
+        }
+      },
+      "interiorprotectionsensorstatus": {
+        "state": {
+          "0": "Nieaktywne",
+          "1": "Nieaktywne",
+          "2": "Aktywne"
+        }
+      },
+      "lock": {
+        "state": {
+          "0": "Odblokowany",
+          "1": "Zablokowany od środka",
+          "2": "Zablokowany",
+          "3": "Częściowo odblokowany",
+          "4": "Nieznany"
+        },
+        "state_attributes": {
+          "decklidstatus": {
+            "name": "Klapa bagażnika",
+            "state": {
+              "false": "zamknięta",
+              "true": "otwarta"
+            }
+          },
+          "doorstatusfrontleft": {
+            "name": "Drzwi przednie lewe",
+            "state": {
+              "false": "zamknięte",
+              "true": "otwarte"
+            }
+          },
+          "doorstatusfrontright": {
+            "name": "Drzwi przednie prawe",
+            "state": {
+              "false": "zamknięte",
+              "true": "otwarte"
+            }
+          },
+          "doorstatusrearleft": {
+            "name": "Drzwi tylne lewe",
+            "state": {
+              "false": "zamknięte",
+              "true": "otwarte"
+            }
+          },
+          "doorstatusrearright": {
+            "name": "Drzwi tylne prawe",
+            "state": {
+              "false": "zamknięte",
+              "true": "otwarte"
+            }
+          },
+          "doorlockstatusfrontleft": {
+            "name": "Zamek drzwi przednich lewych",
+            "state": {
+              "false": "zablokowany",
+              "true": "odblokowany"
+            }
+          },
+          "doorlockstatusfrontright": {
+            "name": "Zamek drzwi przednich prawych",
+            "state": {
+              "false": "zablokowany",
+              "true": "odblokowany"
+            }
+          },
+          "doorlockstatusrearleft": {
+            "name": "Zamek drzwi tylnych lewych",
+            "state": {
+              "false": "zablokowany",
+              "true": "odblokowany"
+            }
+          },
+          "doorlockstatusrearright": {
+            "name": "Zamek drzwi tylnych prawych",
+            "state": {
+              "false": "zablokowany",
+              "true": "odblokowany"
+            }
+          },
+          "doorlockstatusgas": {
+            "name": "Klapka wlewu paliwa",
+            "state": {
+              "false": "zablokowana",
+              "true": "odblokowana"
+            }
+          },
+          "enginehoodstatus": {
+            "name": "Maska silnika",
+            "state": {
+              "false": "zamknięta",
+              "true": "otwarta"
+            }
+          },
+          "doorstatusoverall": {
+            "name": "Ogólny stan drzwi",
+            "state": {
+              "0": "otwarte",
+              "1": "zamknięte",
+              "2": "nieistniejące",
+              "3": "nieznany"
+            }
+          },
+          "sunroofstatus": {
+            "name": "Stan szyberdachu",
+            "state": {
+              "0": "zamknięty",
+              "1": "otwarty",
+              "2": "uchylanie",
+              "3": "działa",
+              "4": "pozycja cicha",
+              "5": "przesuwanie średnie",
+              "6": "unoszenie średnie",
+              "7": "otwieranie",
+              "8": "zamykanie",
+              "9": "unoszenie do pozycji cichej",
+              "10": "pozycja pośrednia",
+              "11": "otwieranie unoszenie",
+              "12": "zamykanie podnoszące"
+            }
+          }
+        }
+      },
+      "sunroofstatus": {
+        "state": {
+          "0": "Zamknięty",
+          "1": "Otwarty",
+          "2": "Otwarty unoszący",
+          "3": "W ruchu",
+          "4": "Pozycja cicha",
+          "5": "Średnie przesuwanie",
+          "6": "Średnie unoszenie",
+          "7": "Otwieranie",
+          "8": "Zamykanie",
+          "9": "Uchylony do pozycji cichej",
+          "10": "Pozycja pośrednia",
+          "11": "Otwieranie uchylenia",
+          "12": "Zamykanie uchylenia"
+        }
+      },
+      "starterbatterystate": {
+        "state": {
+          "0": "Zielony",
+          "1": "Żółty",
+          "2": "Czerwony",
+          "3": "Pomarańczowy",
+          "4": "Zielono-żółty"
+        }
+      },
+      "tirewarningsrdk": {
+        "state": {
+          "0": "Brak ostrzeżenia",
+          "1": "Łagodne ostrzeżenie",
+          "2": "Niskie ciśnienie",
+          "3": "Utrata powietrza"
+        }
+      },
+      "selectedchargeprogram": {
+        "state": {
+          "0": "Standardowy",
+          "2": "Dom",
+          "3": "Praca",
+          "4": "Nieobsługiwany"
+        }
+      },
+      "windowstatusrearleft": {
+        "state": {
+          "0": "Pozycja pośrednia",
+          "1": "Otwarte",
+          "2": "Zamknięte",
+          "3": "Wentylacja",
+          "4": "Pośrednia pozycja wentylacji",
+          "5": "W ruchu"
+        }
+      },
+      "windowstatusrearright": {
+        "state": {
+          "0": "Pozycja pośrednia",
+          "1": "Otwarte",
+          "2": "Zamknięte",
+          "3": "Wentylacja",
+          "4": "Pośrednia pozycja wentylacji",
+          "5": "W ruchu"
+        }
+      },
+      "windowstatusfrontright": {
+        "state": {
+          "0": "Pozycja pośrednia",
+          "1": "Otwarte",
+          "2": "Zamknięte",
+          "3": "Wentylacja",
+          "4": "Pośrednia pozycja wentylacji",
+          "5": "W ruchu"
+        }
+      },
+      "windowstatusfrontleft": {
+        "state": {
+          "0": "Pozycja pośrednia",
+          "1": "Otwarte",
+          "2": "Zamknięte",
+          "3": "Wentylacja",
+          "4": "Pośrednia pozycja wentylacji",
+          "5": "W ruchu"
+        }
+      }
+    },
+    "switch": {
+      "auxheat": {
+        "name": "Ogrzewanie dodatkowe"
+      },
+      "precond": {
+        "name": "Klimatyzacja wstępna"
+      }
+    },
+    "button": {
+      "btn_preheat_start_now": {
+        "name": "Rozpocznij klimatyzację wstępną"
+      },
+      "btn_preheat_stop_now": {
+        "name": "Zatrzymaj klimatyzację wstępną"
+      },
+      "btn_sigpos_start_now": {
+        "name": "Błysk świateł"
+      }
+    }
+  },
+  "selector": {
+    "charge_program": {
+      "options": {
+        "0": "Domyślny",
+        "2": "Dom",
+        "3": "Praca"
+      }
+    },
+    "charging_break_clocktimer_configure_action": {
+      "options": {
+        "notset": "Nie ustawiono",
+        "active": "Aktywny",
+        "inactive": "Nieaktywny"
+      }
+    },
+    "temperature_configure": {
+      "options": {
+        "0": "Niska",
+        "30": "Wysoka"
+      }
+    }
+  }
+}

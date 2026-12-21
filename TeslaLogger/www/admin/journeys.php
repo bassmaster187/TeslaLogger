@@ -28,10 +28,10 @@ require_once("tools.php");
     }
 
 	<?php
-	if (isset($_REQUEST["carid"]))
-        echo("var carid=".$_REQUEST["carid"].";\n");
-    else
-        echo("var carid=-1;\n");
+    // fehlende oder leere carid (menu.php linkt ?carid=) nimmt das Standardfahrzeug:
+    // ein leeres Token im JavaScript waere ein SyntaxError und die ganze Seite stirbt
+    $carid = GetRequestCarId();
+        echo("var carid=".$carid.";\n");
 
     echo("var url_grafana='".$URL_Grafana."';\n");
 	?>

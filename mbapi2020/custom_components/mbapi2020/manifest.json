@@ -1,0 +1,16 @@
+{
+  "domain": "mbapi2020",
+  "name": "MercedesME 2020",
+  "categories": ["vehicles_transport.cars_evs", "energy.solar_batteries"],
+  "codeowners": ["@ReneNulschDE"],
+  "config_flow": true,
+  "connectivity": ["cloud"],
+  "dependencies": ["http"],
+  "documentation": "https://github.com/ReneNulschDE/mbapi2020",
+  "integration_type": "hub",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/ReneNulschDE/mbapi2020/issues",
+  "loggers": ["custom_components.mbapi2020"],
+  "requirements": ["protobuf>=3.19.5"],
+  "version": "0.47.0"
+}

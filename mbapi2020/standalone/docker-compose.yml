@@ -1,0 +1,19 @@
+# Run mbapi2020 standalone next to Teslalogger and share the JSON output.
+# Build context is the repo root; place this next to the clone or set the
+# build context to the repo path.
+services:
+  mbapi-standalone:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: mbapi-standalone
+    restart: unless-stopped
+    volumes:
+      - ./config.yaml:/app/standalone/config.yaml:ro
+      - mbapi_data:/app/standalone/mbapi_data
+      # Point this at a directory Teslalogger can read (or mount it into the
+      # Teslalogger container) - one <VIN>.json per vehicle lands here.
+      - ./mbapi_out:/data/mbapi_out
+
+volumes:
+  mbapi_data:

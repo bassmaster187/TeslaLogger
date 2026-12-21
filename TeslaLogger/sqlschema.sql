@@ -207,6 +207,7 @@ CREATE TABLE `chargingstate` (
   `cost_per_minute` double DEFAULT NULL,
   `cost_idle_fee_total` double DEFAULT NULL,
   `cost_kwh_meter_invoice` double DEFAULT NULL,
+  `cost_edited` tinyint(1) NOT NULL DEFAULT 0,
   `meter_vehicle_kwh_start` double DEFAULT NULL,
   `meter_vehicle_kwh_end` double DEFAULT NULL,
   `meter_utility_kwh_start` double DEFAULT NULL,
@@ -222,7 +223,9 @@ CREATE TABLE `chargingstate` (
   `export` tinyint(1) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `chargingsate_ix_pos` (`Pos`),
-  KEY `ixAnalyzeChargingStates1` (`id`,`CarID`,`StartChargingID`,`EndChargingID`)
+  KEY `ixAnalyzeChargingStates1` (`id`,`CarID`,`StartChargingID`,`EndChargingID`),
+  KEY `ix_chargingstate_carid_pos` (`CarID`,`Pos`),
+  KEY `ix_chargingstate_carend` (`CarID`,`EndDate`)
 ) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -265,7 +268,8 @@ CREATE TABLE `drivestate` (
   `export` tinyint(1) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `ix_startpos` (`StartPos`),
-  KEY `ix_endpos2` (`EndPos`)
+  KEY `ix_endpos2` (`EndPos`),
+  KEY `ix_drivestate_carend` (`CarID`,`EndDate`)
 ) ENGINE=InnoDB AUTO_INCREMENT=137 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
