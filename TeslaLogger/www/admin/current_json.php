@@ -4,10 +4,14 @@
 
   require_once("tools.php");
 
-  $current_carid = isset($_SESSION["carid"]) ? $_SESSION["carid"] : null;
-  if (!$current_carid && isset($_REQUEST["carid"])) {
-      $current_carid = $_REQUEST["carid"];
+  $current_carid = null;
+  if (isset($_REQUEST["carid"]) && is_numeric($_REQUEST["carid"])) {
+      $current_carid = (int) $_REQUEST["carid"];
+      $_SESSION["carid"] = $current_carid;
+  } elseif (isset($_SESSION["carid"]) && is_numeric($_SESSION["carid"])) {
+      $current_carid = (int) $_SESSION["carid"];
   }
+  session_write_close();
 
   if (!$current_carid) {
       error_log("current_json.php: carid is not set");
