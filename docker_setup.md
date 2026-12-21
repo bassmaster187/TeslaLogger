@@ -26,6 +26,10 @@ wget https://raw.githubusercontent.com/bassmaster187/TeslaLogger/refs/heads/NET8
 docker compose pull
 ```
 You can adjust some settings in your .env file like Timezone (default is MEZ / Berlin)
+
+For deployments where the admin webserver cannot resolve the `teslalogger` service name, set `TESLALOGGER_API_URL` in `.env` to the API base URL reachable **from the webserver container**, for example `http://127.0.0.1:5000` when both services share a container. This setting is read by the PHP webserver for its server-side API calls and proxies; browser requests still go to the admin webserver. The default remains `http://teslalogger:5000` in Docker Compose.
+
+If `DBConnectionstring` is set in `.env`, the admin webserver also uses it for database restores. Otherwise, restore keeps the existing Docker database defaults.
 ```
 docker compose up -d
 ```

@@ -110,6 +110,12 @@ function CarsCombobox($cars, $selected)
 			echo ("setUnit('Length','Length','km');\r\n");
 			echo ("setUnit('update','update','all');\r\n");
 			echo ("setUnit('Range','Range','IR');\r\n");
+			$environmentAdminUrl = getenv("TESLALOGGER_URL_ADMIN");
+			$environmentGrafanaUrl = getenv("TESLALOGGER_URL_GRAFANA");
+			if ($environmentAdminUrl !== false && trim($environmentAdminUrl) !== "")
+				echo ("$('#URL_Admin').val(" . json_encode($environmentAdminUrl) . ");\r\n");
+			if ($environmentGrafanaUrl !== false && trim($environmentGrafanaUrl) !== "")
+				echo ("$('#URL_Grafana').val(" . json_encode($environmentGrafanaUrl) . ");\r\n");
 		}
 		else
 		{
@@ -127,8 +133,12 @@ function CarsCombobox($cars, $selected)
 			$Length = $j->{"Length"};
 			$Pressure = $j->{"Pressure"};
 			$Language = $j->{"Language"};
-			$URL_Admin = $j->{"URL_Admin"};
-			$URL_Grafana = $j->{"URL_Grafana"};
+			$environmentAdminUrl = getenv("TESLALOGGER_URL_ADMIN");
+			$environmentGrafanaUrl = getenv("TESLALOGGER_URL_GRAFANA");
+			$URL_Admin = ($environmentAdminUrl !== false && trim($environmentAdminUrl) !== "")
+				? $environmentAdminUrl : ($j->{"URL_Admin"} ?? "");
+			$URL_Grafana = ($environmentGrafanaUrl !== false && trim($environmentGrafanaUrl) !== "")
+				? $environmentGrafanaUrl : ($j->{"URL_Grafana"} ?? "");
 			$ZoomLevel = $j->{"ZoomLevel"};
 			$defaultcar = $j->{"defaultcar"};
 			

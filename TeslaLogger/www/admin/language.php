@@ -7,6 +7,9 @@ $LengthUnit = "";
 $PowerUnit = "";
 $LengthFactor = 1;
 $URL_Grafana = "";
+$environmentGrafanaUrl = getenv("TESLALOGGER_URL_GRAFANA");
+if ($environmentGrafanaUrl !== false && trim($environmentGrafanaUrl) !== "")
+	$URL_Grafana = rtrim(trim($environmentGrafanaUrl), "/") . "/";
 $Range = 'IR';
 
 $Display100pctEnable = "false";
@@ -25,18 +28,19 @@ if (file_exists("/tmp/settings.json"))
 	$PowerUnit = $json_data["Power"];
 	$Display100pctEnable = $json_data["Display100pctEnable"];
 
-	if (empty($json_data["URL_Grafana"]))
+	if ($URL_Grafana === "")
 	{
-		if (isDocker())
+		if (!empty($json_data["URL_Grafana"]))
+			$URL_Grafana = $json_data["URL_Grafana"];
+		else if (getenv("SUPERVISOR_TOKEN") !== false && trim(getenv("SUPERVISOR_TOKEN")) !== "")
+			$URL_Grafana = "";
+		else if (isDocker())
 			$URL_Grafana = "http://localhost:3000/";
 		else
 			$URL_Grafana = "http://raspberry:3000/";
 	}
-	else
-		$URL_Grafana = $json_data["URL_Grafana"];
-		if (substr($URL_Grafana,-1) != "/") {
-			$URL_Grafana = $URL_Grafana . "/";
-		}
+	if (substr($URL_Grafana,-1) != "/")
+		$URL_Grafana = $URL_Grafana . "/";
 	$Range = $json_data["Range"];
 }
 

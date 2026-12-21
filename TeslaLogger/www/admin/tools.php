@@ -100,6 +100,12 @@ function GetTeslaloggerHTTPPort()
 
 function GetTeslaloggerURL($path)
 {
+    // This setting is consumed by PHP on the webserver, including its API proxy
+    // endpoints. Browser-side code should continue to call the webserver itself.
+    $configuredUrl = getenv("TESLALOGGER_API_URL");
+    if ($configuredUrl !== false && trim($configuredUrl) !== "")
+        return rtrim(trim($configuredUrl), "/") . "/" . ltrim($path, "/");
+
     $port = GetTeslaloggerHTTPPort();
 
     $url = "http://localhost:$port/";
