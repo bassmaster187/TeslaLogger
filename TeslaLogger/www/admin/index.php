@@ -133,7 +133,7 @@ else
 	function GetCurrentData()
 	{
 		$.ajax({
-		  url: "current_json.php",
+		  url: "current_json.php?carid=<?php echo $carid; ?>",
 		  dataType: "json"
 		  }).done(function( jsonData ) {
 			connFailSince = null;

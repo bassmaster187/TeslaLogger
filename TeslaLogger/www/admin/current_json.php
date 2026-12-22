@@ -1,22 +1,19 @@
 <?php
   header('Content-Type: application/json');
-  session_start();
 
   require_once("tools.php");
 
-  $current_carid = null;
-  if (isset($_REQUEST["carid"]) && is_numeric($_REQUEST["carid"])) {
-      $current_carid = (int) $_REQUEST["carid"];
-      $_SESSION["carid"] = $current_carid;
-  } elseif (isset($_SESSION["carid"]) && is_numeric($_SESSION["carid"])) {
-      $current_carid = (int) $_SESSION["carid"];
+  $current_carid = false;
+  if (isset($_REQUEST["carid"])) {
+      $current_carid = filter_var($_REQUEST["carid"], FILTER_VALIDATE_INT, [
+          "options" => ["min_range" => 1]
+      ]);
   }
-  session_write_close();
 
-  if (!$current_carid) {
-      error_log("current_json.php: carid is not set");
+  if ($current_carid === false) {
+      error_log("current_json.php: carid is missing or invalid");
       http_response_code(400); // Bad Request
-      echo json_encode(["error" => "carid is not set"]);
+      echo json_encode(["error" => "carid must be a positive integer"]);
       exit;
   }
 
