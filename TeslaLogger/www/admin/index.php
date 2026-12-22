@@ -35,7 +35,7 @@ $_SESSION["carid"] = $carid;
 	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
 	<link rel="stylesheet" href="static/teslalogger_style.css?v=5">
 	<link rel="stylesheet" href="static/teslalogger_ui.css?v=30">
-	<link rel="stylesheet" href="static/teslalogger_index.css?v=7">
+	<link rel="stylesheet" href="static/teslalogger_index.css?v=10">
 	<script src="static/jquery/jquery-1.12.4.js"></script>
 	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
 	<script src="static/jquery/jquery-migrate-1.4.1.min.js"></script>
@@ -690,6 +690,7 @@ $_SESSION["carid"] = $carid;
 		
 		<div class="tl-hero-head">
 			<h2 class="tl-hero-name"><?= htmlspecialchars($display_name ?? "") ?></h2>
+			
 			<div class="tl-caricons">
 				<img id="preconditioning" class="caricons" src="img/preconditioning.png" alt="Preconditioning" title="Preconditioning">
 				<img id="battery_heater" class="caricons" src="img/battery_heater.png" alt="Battery Heater" title="Battery Heater">
@@ -724,7 +725,7 @@ $_SESSION["carid"] = $carid;
 			<div class="tl-row"><dt><?php t("Odometer"); ?></dt><dd><span id="odometer">---</span></dd></div>
 			<div class="tl-row"><dt><?php t("Car Version"); ?></dt><dd><a href='' id="car_version_link" target="_blank" title="Release Notes"><span id="car_version"></span></a></dd></div>
 			<div class="tl-row" id="SoftwareUpdateRow" style="display: none;"><dt><?php t("Software Update"); ?></dt><dd><span id="software_update"></span></dd></div>
-			<div class="tl-row"><dt><?php t("Last Vehicle Data"); ?></dt><dd><span id="last_update">---</span> <span id="last_update_age" class="tl-muted"></span></dd></div>
+			<div class="tl-row tl-row-last-update"><dt><?php t("Last Vehicle Data"); ?> <span id="last_update_age" class="tl-muted"></span></dt><dd><span id="last_update">---</span></dd></div>
 			<div class="tl-row"><dt>Teslalogger</dt><dd><?php checkForUpdates();?></dd></div>
 			<div class="tl-row" id='CellTempRow' style="display: none;"><dt><?php t("Cell Temp"); ?></dt><dd><span id="CellTemp"></span></dd></div>
 			<div class="tl-row" id='BMSMaxChargeRow' style="display: none;"><dt><?php t("Max Charge"); ?></dt><dd><span id="BMSMaxCharge"></span></dd></div>
