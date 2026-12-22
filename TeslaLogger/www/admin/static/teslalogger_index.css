@@ -239,16 +239,18 @@ body {
 
 .tl-hero-head {
 	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px;
-	justify-content: space-between;
+	display: grid;
+	gap: 4px 12px;
+	grid-template-areas:
+		"name icons"
+		"status status";
+	grid-template-columns: minmax(0, 1fr) auto;
 	min-height: 32px;
 }
 
 .tl-page .tl-hero-name {
 	clear: none;
-	flex: 1 1 auto;
+	grid-area: name;
 	font-size: 22px;
 	font-weight: 700;
 	line-height: 1.3;
@@ -259,8 +261,10 @@ body {
 .tl-caricons {
 	align-items: center;
 	display: flex;
-	flex: none;
+	grid-area: icons;
 	gap: 6px;
+	justify-content: flex-end;
+	flex-wrap: nowrap;
 }
 
 .tl-caricons .caricons {
@@ -278,12 +282,13 @@ body {
 .tl-hero-status {
 	align-items: flex-start;
 	display: flex;
-	flex: 0 1 auto;
+	grid-area: status;
 	flex-wrap: wrap;
-	gap: 6px 12px;
-	justify-content: flex-end;
-	margin-left: auto;
-	max-width: 55%;
+	gap: 4px 12px;
+	justify-content: space-between;
+	justify-self: stretch;
+	max-width: 100%;
+	width: 100%;
 }
 
 .tl-badge {
@@ -330,10 +335,10 @@ body {
 }
 
 .tl-status-text {
-	line-height: 20px;
+	line-height: 18px;
 	min-width: 0;
 	overflow-wrap: anywhere;
-	padding: 4px 0;
+	padding: 0;
 }
 
 .tl-status-text:empty {
@@ -350,7 +355,7 @@ body {
 	flex-wrap: wrap;
 	gap: 8px 24px;
 	justify-content: space-between;
-	margin-top: 20px;
+	margin-top: 12px;
 }
 
 .tl-soc {
@@ -458,8 +463,18 @@ body {
 	text-align: right;
 }
 
-.tl-row dd .tl-muted {
+.tl-row .tl-muted {
 	font-weight: 400;
+	white-space: nowrap;
+}
+
+.tl-page .tl-row-last-update dt {
+	flex: 0 1 auto;
+	min-width: 0;
+}
+
+.tl-page .tl-row-last-update dd {
+	flex: none;
 	white-space: nowrap;
 }
 
@@ -558,7 +573,7 @@ body {
 	font-weight: 600;
 	letter-spacing: 0.06em;
 	line-height: 1.4;
-	margin: 20px 0 8px;
+	margin: 0 0 4px;
 	text-transform: uppercase;
 }
 
@@ -632,7 +647,7 @@ body {
 
 @media (min-width: 900px) {
 	.tl-grid {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+		grid-template-columns: minmax(430px, 1fr) minmax(0, 1.5fr);
 		grid-template-areas:
 			"hero map"
 			"details map"
@@ -640,9 +655,7 @@ body {
 	}
 
 	.tl-hero-status {
-		justify-content: flex-end;
-		margin-left: auto;
-		order: 1;
+		justify-content: space-between;
 		text-align: right;
 	}
 
