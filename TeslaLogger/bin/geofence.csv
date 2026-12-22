@@ -2392,6 +2392,7 @@ Supercharger-V4 DE-Weimar,50.93422,11.2898
 Supercharger-V4 DE-Weimar Nord,50.993,11.3317
 Supercharger-V4 DE-Weischlitz,50.43925,12.08933
 Supercharger-V3 DE-Weiterstadt,49.8968,8.61413
+Supercharger-V3 DE-Weiterstadt,49.89698,8.6065,10
 Supercharger-V4 DE-Werder,52.37866,12.86378
 Supercharger-V3 DE-Wernberg-Köblitz,49.53217,12.13505,30
 Supercharger-V4 DE-Wertheim,49.77084,9.5759
@@ -3008,8 +3009,8 @@ Supercharger-V4 GB-Bexley,51.44867,0.16134
 Supercharger-V4 GB-Billingshurst,51.0224,-0.46216
 Supercharger-V3 GB-Birch Eastbound,53.56834,-2.23337
 Supercharger-V3 GB-Birch Westbound,53.56754,-2.2294
-Supercharger GB-Birchanger Green,51.870767,0.196508
-Supercharger GB-Birchanger Green,51.871763,0.193506
+Supercharger-V3 GB-Birchanger Green,51.87077,0.1965
+Supercharger-V3 GB-Birchanger Green,51.87176,0.1935
 Supercharger GB-Birmingham,52.362924,-1.945572
 Supercharger-V3 GB-Birmingham - St Andrews,52.471621,-1.873908
 Supercharger-V4 GB-Blackburn,53.72755,-2.53576
@@ -7984,6 +7985,7 @@ Aldi DE-Bergisch Gladbach-Gronau Kradepohlsmühlenweg,50.98272,7.10419
 Aldi DE-Berlin Kreuzbergstraße,52.49019,13.37554
 Aldi DE-Bernau am Chiemsee,47.82532,12.38411
 Aldi DE-Beselich Hauptstraße,50.46371,8.13234
+Aldi DE-Bocholt Münsterstraße,51.83977,6.6226
 Aldi DE-Bodenheim Lange Ruthe,49.9256,8.32334
 Aldi DE-Bogen Bärndorf,48.91353,12.72822
 Aldi DE-Bonn Im Bendel,50.69056,7.13625
@@ -8859,7 +8861,7 @@ Allego DE-Neustrelitz Am Kiefernwald,53.36118,13.0914,30
 Allego DE-Neuwied Breslauer Straße,50.44018,7.49308
 Allego DE-Nienburg (Weser) Im Meerbachbogen,52.63802,9.2209
 Allego DE-Nittenau Wulkersdorfer Straße,49.19112,12.27133
-Allego DE-Norden Bundesstraße,53.5763,7.23455
+Allego DE-Norden Bundesstraße,53.57653,7.23432
 Allego DE-Nossen Im Industriegebiet,51.08274,13.27396,7
 Allego DE-Nürnberg Nordring,49.4698,11.07008
 Allego DE-Nürnberg Sigmundstraße,49.44572,11.00774
@@ -9480,7 +9482,7 @@ ARAL DE-Freiberg Leipziger Straße,50.92884,13.32797
 ARAL DE-Freiburg im Breisgau Bötzinger Straße,47.9917,7.789
 ARAL DE-Freiburg im Breisgau Engesserstraße,48.01914,7.84286
 ARAL DE-Freisen Baumholderstraße,49.5546,7.25614
-ARAL DE-Fritzlar Gießener Straße,51.12054,9.27854
+ARAL DE-Fritzlar Gießener Straße,51.12056,9.278
 ARAL DE-Fronreute Bauhofstraße,47.86063,9.591
 ARAL DE-Fürstenwalde/Spree Friedenstraße,52.33575,14.07316
 ARAL DE-Fürstenzell Doktorweg,48.52384,13.31837
@@ -12246,6 +12248,7 @@ da-emobil AT-Innsbruck Fürstenweg,47.26235,11.37306
 da-emobil AT-Innsbruck Leopoldstraße,47.25437,11.39907
 da-emobil AT-Innsbruck Maximilianstraße,47.26281,11.39333
 da-emobil AT-Ischgl Dorfstraße,47.00854,10.28524
+da-emobil AT-Kapfenberg Werk-VI-Straße,47.4496,15.3204
 da-emobil AT-Kapfenberg Werk-VI-Straße,47.45369,15.33148
 da-emobil AT-Katsdorf Thalingerstraße,48.31727,14.47093
 da-emobil AT-Kaunertal Gletscherparkplatz 2750m,46.8641,10.7135
@@ -13503,7 +13506,7 @@ Electra DE-Magdeburg Glindenberger Weg,52.21046,11.6706,15
 Electra DE-Magdeburg Schönebecker Straße,52.10104,11.6435
 Electra DE-Mannheim Gottlieb-Daimler-Straße,49.47586,8.49546
 Electra DE-Mayen Polcher Straße,50.3195,7.23297,25
-Electra DE-Münchberg August-Horch-Straße,50.20195,11.78056
+Electra DE-Münchberg August-Horch-Straße,50.20228,11.78083
 Electra DE-München Rosenheimer Straße,48.1141,11.61388
 Electra DE-Neufahrn b. Freising Bajuwarenstraße,48.32946,11.69272
 Electra DE-Neufahrn bei Freising Bajuwarenstraße,48.32907,11.69388
@@ -20431,7 +20434,7 @@ EWE-GO DE-Friesoythe Großer-Kamp-Ost,53.02755,7.8539
 EWE-GO DE-Friesoythe Tecklenburger Straße,53.01848,7.862
 EWE-GO DE-Friesoythe Thüler Straße,53.01723,7.8586
 EWE-GO DE-Friesoythe Willlohstraße,53.02312,7.86322
-EWE-GO DE-Fritzlar Alte Wildunger Straße,51.12096,9.27645
+EWE-GO DE-Fritzlar Alte Wildunger Straße,51.12096,9.27645,16
 EWE-GO DE-Furth im Wald Böhmerstraße,49.32023,12.84727
 EWE-GO DE-Fürstenau Werner-von-Siemens-Straße,52.5146,7.68751
 EWE-GO DE-Fürstenwalde Alte Langewahler Chaussee,52.33733,14.07626
@@ -24858,6 +24861,7 @@ Lidl AT-Alkoven,48.28706,14.14394
 Lidl AT-Altenmarkt,47.38104,13.43027
 Lidl AT-Ansfelden,48.21482,14.27606
 Lidl AT-Asten Handelsring,48.2226,14.40514
+Lidl AT-Attnang-Puchheim Salzburger Straße,48.0058,13.7069
 Lidl AT-Bad Radkersburg,46.68987,15.98215
 Lidl AT-Brunn am Gebirge Leopold-Gattringer-Straße,48.11305,16.27339
 Lidl AT-Dornbirn,47.40972,9.7258
@@ -31244,7 +31248,7 @@ TEAG DE-Frankenau Wildunger Straße,51.08933,8.93567
 TEAG DE-Frankenberg Am Grün,51.05507,8.78135
 TEAG DE-Friedberg (Hessen) Dorheim Am Hollerberg,50.35394,8.78652,70
 TEAG DE-Friedberg (Hessen) Friedberger Straße,50.3307,8.7251
-TEAG DE-Fritzlar Auf der Lache,51.12152,9.27738
+TEAG DE-Fritzlar Auf der Lache,51.12086,9.27676,16
 TEAG DE-Fritzlar Wolfhager Straße,51.13691,9.27362
 TEAG DE-Fulda Paul-Klee-Straße,50.5409,9.63988
 TEAG DE-Gebesee Robert-Koch-Straße,51.11313,10.93305
