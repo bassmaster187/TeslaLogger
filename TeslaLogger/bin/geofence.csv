@@ -2140,7 +2140,7 @@ Supercharger-V4 DE-Hamm Werne,51.69805,7.67115
 Supercharger-V3 DE-Hanau,50.10494,8.9161
 Supercharger-V4 DE-Hanau (Cafe Del Sol),50.12462,8.9456
 Supercharger-V4 DE Hanau-West,50.1121,8.8961
-Supercharger-V3 DE-Hannover,52.42322,9.83502,24
+Supercharger-V3 DE-Hannover,52.42322,9.83502,28
 Supercharger-V4 DE-Hannover Hannoversche Straße,52.43375,9.8642
 Supercharger-V4 DE-Hannover Südstadt-Bult,52.3663,9.76163
 Supercharger-V4 DE-Harrislee,54.795,9.377717
@@ -7915,6 +7915,7 @@ AgriSnellaad NL-Vlissingen Dokter Friesenstraat,51.44863,3.5695
 AgriSnellaad NL-Wemeldinge Oostelijke Kanaalweg,51.5097,4.006
 
 AGROLA CH-Bevaix Chem. des Maladières,46.92199,6.80843
+AGROLA CH-Buchrain Schiltwaldstrasse,47.10528,8.3439
 AGROLA CH-Chur Triststrasse,46.84516,9.50403
 AGROLA CH-Dürnten Kreuzstrasse,47.27493,8.82508
 AGROLA CH-Illnau-Effretikon Kempttalstrasse,47.41511,8.72068
@@ -8919,7 +8920,7 @@ Allego DE-Rutesheim Dieselstraße,48.81144,8.9561
 Allego DE-Saarbrücken Dr.-Tietz-Straße,49.23822,6.9599
 Allego DE-Saarbrücken Gasweg,49.24084,6.96286
 Allego DE-Saarbrücken Neumuehler Weg,49.2055,7.0208
-Allego DE-Salzgitter Theodor-Heuss-Straße,52.1369,10.28623
+Allego DE-Salzgitter Theodor-Heuss-Straße,52.13688,10.28668
 Allego DE-Salzkotten Geseker Straße,51.66723,8.59135,30
 Allego DE-Sankt Augustin Max-Planck-Straße,50.79046,7.1818
 Allego DE-Schipkau Senftenberger Straße,51.5358,13.91472
@@ -14980,6 +14981,7 @@ eliso DE-Rheinfelden (Baden) Großfeldstraße,47.57697,7.8057
 eliso DE-Starnberg Riedener Weg,48.00416,11.34584
 eliso DE-Waldmünchen Marktoberdorfer Straße,49.37105,12.70568
 eliso DE-Wartenberg Am Sportplatz,50.62447,9.4505
+eliso DE-Wittenberge Wahrenberger Straße,52.99393,11.72503
 eliso DE-Wolfsburg Heinenkamp,52.3704,10.7429
 
 ELLA AT-Gemeinde Imst Brennbichl,47.22108,10.75213
@@ -17479,6 +17481,7 @@ EnelX IT-Cecina Via Antonio Cederna,43.3134,10.53303
 EnelX IT-Cinisello Balsamo Via Robecco,45.55912,9.2251
 EnelX IT-Cisano sul Neva Via Benessea,44.06985,8.16872,25
 EnelX IT-Corsico Via Matteotti,45.43471,9.10822
+EnelX IT-Corvara in Badia Str. Col Alt,46.54925,11.87448
 EnelX IT-Corvara in Badia Str. Col Alt,46.55274,11.87512
 EnelX IT-Cuorgnè Via Don Giovanni Minzoni,45.39019,7.64941
 EnelX IT-Desenzano del Garda Località la perla,45.457,10.52266
@@ -21244,6 +21247,7 @@ EWE-GO DE-Wolfsburg Westerlinge,52.42323,10.72963
 EWE-GO DE-Worms Doktor-Otto-Röhm-Straße,49.64975,8.36206
 EWE-GO DE-Worpswede Bergstraße,53.22072,8.92825
 EWE-GO DE-Wulften Mühlenstraße,51.6607,10.1769
+EWE-GO DE-Wunsiedel Egerstraße,50.0432,12.02088
 EWE-GO DE-Wunstorf An der Nonnenwiese,52.42837,9.4165
 EWE-GO DE-Wuppertal Erbschlöer Straße,51.23453,7.21264
 EWE-GO DE-Wuppertal Wittener Straße,51.30689,7.25333
@@ -22024,6 +22028,7 @@ GreenWay PL-MOP Dąbrowa Wielka,51.52717,18.69739
 GreenWay PL-MOP Głowno,52.00757,19.54433
 GreenWay PL-MOP Majdany Wielkie,53.79956,19.79108
 GreenWay PL-MOP Malankowo,53.34135,18.7067
+GreenWay PL-MOP Podłęże,50.01747,20.1418
 GreenWay PL-Mława Dzierzgowska,53.11809,20.39885,25
 GreenWay PL-Nagoszewka Druga Orchidea Zajazd,52.75364,21.78604
 GreenWay PL-Niedzica-Zamek Zamkowa,49.41947,20.32047
@@ -22257,6 +22262,8 @@ HEnW DE-Harburg Bremer Straße,53.45773,9.98016
 HEnW DE-Harburg Hainholzweg,53.44986,9.9371
 HEnW DE-Harburg Veritaskai,53.4659,9.98893
 
+HERA IT-Cervia P.le dei Salinari,44.26395,12.35045
+
 Hermes-Flow RO-Brașov Calea București,45.63233,25.63805,25
 Hermes-Flow RO-Craiova Calea București,44.31282,23.82912
 
@@ -22316,6 +22323,7 @@ IBC CH-Chur Waisenhausstrasse,46.87138,9.5436
 
 Iberdrola ES-A Gudiña Salida,42.02977,-7.1807
 Iberdrola ES-Adina Lugar Vinquiño,42.41601,-8.81282
+Iberdrola ES-Alhendín Av. de Andalucía,40.42668,-3.7067
 Iberdrola ES-Alicante Av. de Antonio Ramos Carratalá,38.36972,-0.4662
 Iberdrola ES-Antas C. Mojana,37.26061,-1.90026
 Iberdrola ES-Aranda de Duero C. las Francesas,41.66434,-3.69068
@@ -22443,6 +22451,7 @@ Ignitis LT-Šilagalys Panevėžio aplinkelis,55.67072,24.34852
 
 iHunt-EV RO-Alba Iulia Strada Tudor Vladimirescu,46.087,23.58586
 iHunt-EV RO-Arad Str. Voinicilor,46.16856,21.36903
+iHunt-EV RO-Brașov Strada Poienelor,45.6307,25.6332
 iHunt-EV RO-Brăila Șoseaua Focșani,45.28815,27.9331
 iHunt-EV RO-București Calea Ion Zăvoi,44.50375,26.08545
 iHunt-EV RO-București Prelungirea Ghencea,44.40924,25.9973
@@ -24592,6 +24601,7 @@ KELAG AT-Wolfsberg Gemmersdorfer Straße,46.81774,14.85132
 KELAG AT-Wörgl Salzburger Straße,47.48954,12.0727,40
 
 KEW DE-Neunkirchen Margarethe-Bacher-Straße,49.34578,7.16772
+KEW DE-Neunkirchen Westspange,49.34097,7.1723
 
 KH-Energie DE-Winterberg Am Eschenberg,51.24578,8.52863
 
@@ -25963,6 +25973,7 @@ Lidl PL-Giżycko Bohaterów Westerplatte,54.03546,21.77894
 Lidl PL-Kąty Wrocławskie Handlowa,51.0243,16.76048
 Lidl PL-Leszno,51.84837,16.58207
 Lidl PL-Leszno Obrońców Lwowa,51.83648,16.5753
+Lidl PL-Nowy Sącz Lwowska,49.62495,20.7189
 Lidl PL-Oświęcim Stanisława Konarskiego,50.04128,19.214
 Lidl PL-Pisz Wojska Polskiego,53.62873,21.82326
 Lidl PL-Poznań,52.41669,16.89035
