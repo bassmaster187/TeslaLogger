@@ -216,6 +216,7 @@ Supercharger-V3 AU-Moe VIC,-38.173,146.25948
 Supercharger-V4 AU-Moonee Beach NSW,-30.20447,153.14984
 Supercharger AU-Moonee Ponds VIC,-37.7658,144.92336
 Supercharger-V3 AU-Mornington VIC,-38.23433,145.05102
+Supercharger-V4 AU-Morwell VIC,-38.23954,146.39886
 Supercharger-V3 AU-Mount Gambier SA,-37.83474,140.8026
 Supercharger-V3 AU-Mount Sheridan QLD,-16.9882,145.7403
 Supercharger AU-Narooma NSW,-36.22314,150.12835
@@ -241,6 +242,7 @@ Supercharger-V3 AU-Port Campbell VIC,-38.61875,142.99547
 Supercharger-V4 AU-Port Douglas QLD,-16.52683,145.4621
 Supercharger AU-Port Macquarie NSW,-31.4361,152.82358
 Supercharger-V4 AU-Raymond Terrace NSW,-32.7637,151.74194
+Supercharger-V4 AU-Red Hill QLD,-27.45804,153.0131
 Supercharger AU-Richmond VIC,-37.832,144.9958
 Supercharger-V3 AU-Robina QLD,-28.07662,153.3868
 Supercharger-V3 AU-Rochedale QLD,-27.57778,153.11394
@@ -476,6 +478,7 @@ Supercharger-V3 CA-Mississauga ON - Vega Boulevard,43.517883,-79.688454
 Supercharger CA-Mississauga ON - Winston Churchill Blvd.,43.598295,-79.786068
 Supercharger-V4 CA-Mississauga ON Credit View Rd,43.59975,-79.71005
 Supercharger-V4 CA-Mississauga ON Hurontario St,43.6255,-79.67992
+Supercharger-V3 CA-Mississauga ON Southdown Rd,43.50822,-79.63178
 Supercharger-V3 CA-Mount Forest ON,43.988176,-80.743106
 Supercharger-V3 CA-Napanee ON,44.262183,-76.963175
 Supercharger-V3 CA-Nepean ON - Robertson Road,45.321754,-75.835732
@@ -769,6 +772,7 @@ Supercharger-V3 CN-Cangzhou - Haixing Expressway Service Area West,38.098156,117
 Supercharger-V3 CN-Cangzhou - King Lion Hotel,38.304472,116.812137
 Supercharger CN-Changchun - Jiatai,43.880538,125.421998
 Supercharger-V3 CN-Changchun - Liwang Mall,43.840908,125.290222
+Supercharger-V4 CN-Changchun High-tech Hairong Plaza,43.8268,125.3012
 Supercharger CN-Changchun-Beihu Wuyue Shopping Mall,43.971335,125.388198
 Supercharger CN-Changchun-Mingyu Auto,43.8012,125.236256
 Supercharger CN-Changde-Tao Hua Yuan Golf Hotel,29.115048,111.694962
@@ -973,6 +977,7 @@ Supercharger CN-Fuzhou - Zhongxinzhibao,26.018961,119.347
 Supercharger-V3 CN-Fuzhou changle guohui hotel,25.953099,119.499117
 Supercharger-V3 CN-Fuzhou-Fuzhou Lijing Holiday Inn,26.116618,119.298744
 Supercharger CN-Ganzhou - Zhizaogu,25.699376,114.795627
+Supercharger-V4 CN-Ganzhou Investment Promotion Center,25.81545,114.92086
 Supercharger CN-Guangyuan - Golden Olive Plaza,32.428312,105.860913
 Supercharger-V3 CN-Guangzhou - Beletime Asian Games City,22.94045,113.483028
 Supercharger-V3 CN-Guangzhou - Bio Island,23.069036,113.375811
@@ -1085,6 +1090,7 @@ Supercharger CN-Hangzhou - Xingdu Hotel,30.278661,120.153607
 Supercharger-V3 CN-Hangzhou - Yixiang Digital Intelligence Innovation Park,30.192481,120.444757
 Supercharger-V3 CN-Hangzhou - Zheda Forest,30.307374,120.063026
 Supercharger CN-Hangzhou - Zhongliang Dayue Cheng,30.301858,120.129049
+Supercharger-V4 CN-Hangzhou Lin’an Qianwang Kaiyuan Mingdu Hotel,30.2348,119.72268
 Supercharger-V3 CN-Hangzhou-Aux Plaza,30.281187,119.997455
 Supercharger-V3 CN-Hangzhou-Hangzhou Binjiang Yintai Sheraton Hotel,30.207736,120.19714
 Supercharger-V3 CN-Hangzhou-Hangzhou Jinsha Lake Tesla Center,30.31306,120.324229
@@ -1186,6 +1192,7 @@ Supercharger CN-Jinan - Enjoy Hotel,36.681526,117.125975
 Supercharger-V3 CN-Jinan - Huashan Zhonghai Huanyu City,36.716612,117.053619
 Supercharger-V3 CN-Jinan - Jinan West Train Station,36.666368,116.894837
 Supercharger-V3 CN-Jinan - Paradise Walk,36.6675,117.109121
+Supercharger-V4 CN-Jinan IKEA,36.67058,116.93885
 Supercharger CN-Jinan-Jinan Tesla Center,36.644658,116.857172
 Supercharger-V3 CN-Jinan-Jinan Zhonghai Huanyu Shopping Town,36.612662,116.980552
 Supercharger-V3 CN-Jinan-Liancheng Shopping Square,36.64947,116.981366
@@ -1257,6 +1264,7 @@ Supercharger-V3 CN-Lingshui - Blue Bay Resort & SPA,18.415486,109.952882
 Supercharger-V3 CN-Linyi - Linyi Yijinglijia Mall,35.124643,118.353723
 Supercharger CN-Linyi - MIXC ONE LINYI,35.0555,118.343172
 Supercharger CN-Linyi - Tesla Center,35.015687,118.302081
+Supercharger-V4 CN-Linyi Jiaozhuang Jiayuan Commercial Plaza,35.03648,118.35833
 Supercharger-V4 CN-Linyi Weite Tianyuan Plaza,35.06083,118.36973
 Supercharger CN-LinYi-Pullman,35.07468,118.357699
 Supercharger CN-Lishui - New Century Grand Hotel,28.458219,119.922318
@@ -1378,6 +1386,7 @@ Supercharger CN-Qingdao - Jinmao Bay,36.062368,120.30019
 Supercharger-V3 CN-Qingdao - Kaifeng Internation Finance Center,36.267864,120.278755
 Supercharger-V3 CN-Qingdao - Liqun Pingdu Shopping Center,36.790615,119.966699
 Supercharger CN-Qingdao - Zhuoyue Darongcheng,36.089543,120.378884
+Supercharger-V4 CN-Qingdao IKEA,36.1279,120.4562
 Supercharger-V3 CN-Qingdao-Jiaozhou Paradise Walk,36.254318,120.057678
 Supercharger CN-Qingdao-Xingde,36.137468,120.428918
 Supercharger-V3 CN-Qingdao-Yinchuan West Road,36.085958,120.412498
@@ -1402,6 +1411,7 @@ Supercharger-V3 CN-Quzhou - Jiangshan Jinling Grand Hotel,28.759897,118.65241
 Supercharger-V3 CN-Quzhou - Kaihua Jinbaihui Square,29.119391,118.40395
 Supercharger CN-Quzhou - Yigao Plaza,28.975327,118.851316
 Supercharger-V3 CN-Rizhao - Vientiane,35.420961,119.531398
+Supercharger-V4 CN-Rizhao Rizhao Juxian High-Level Talent Innovation Park,35.62588,118.85014
 Supercharger-V3 CN-Rucheng - Junlian International Hotel,25.530632,113.686344
 Supercharger-V3 CN-Sanmenxia-Jixiang Building,34.765237,111.175403
 Supercharger-V3 CN-Sanming - Yongan Nige Hotel,25.999288,117.371068
@@ -1535,6 +1545,7 @@ Supercharger-V3 CN-Shanghai KIC-IV,31.306453,121.509814
 Supercharger-V3 CN-Shanghai Ledu Commercial Plaza,31.013275,121.216963
 Supercharger-V3 CN-Shanghai Lingang Tesla Center,30.873336,121.760369
 Supercharger-V3 CN-Shanghai Rafael Sky City,31.087819,121.324973
+Supercharger-V4 CN-Shanghai Xiupu Road,31.1285,121.54875
 Supercharger-V3 CN-Shanghai- Everbright Life Plaza,31.168108,121.429363
 Supercharger-V3 CN-Shanghai- future office park,31.444663,121.335568
 Supercharger-V3 CN-Shanghai- HANGHUI building,31.163709,121.458801
@@ -1635,6 +1646,7 @@ Supercharger CN-Shijiazhuang - Shijiazhuang Aojitong,38.063327,114.375454
 Supercharger-V3 CN-Shijiazhuang - Shijiazhuang Zhengding Anyue Hotel,38.121434,114.597773
 Supercharger-V3 CN-Shijiazhuang - Shijiazhuang Zhongchu Plaza,38.068534,114.477532
 Supercharger-V3 CN-Shijiazhuang - Xinhai Holiday,38.037564,114.599153
+Supercharger-V4 CN-Shijiazhuang Beiren Business Building,38.03193,114.4879
 Supercharger CN-Shiyan - People’s Shopping Center,32.651535,110.786692
 Supercharger CN-Shuozhou - Shuozhou Meiduhui Shoppping Plaza,39.341572,112.437985
 Supercharger CN-Sichuan - Luhuo Mingjie Hotel,31.398187,100.672849
@@ -1713,6 +1725,8 @@ Supercharger CN-Tianjin - Wyndham Hotel,39.156665,117.39264
 Supercharger-V3 CN-Tianjin - Xinmao Tiancai Hotel,39.09753,117.118555
 Supercharger-V3 CN-Tianjin - Zhengrong Technology Building,39.174764,117.141206
 Supercharger CN-Tianjin - Zhongbei Jiewang,39.115509,117.092842
+Supercharger-V4 CN-Tianjin RF Club,39.06662,117.20552
+Supercharger-V4 CN-Tianjin Sports City,39.01855,117.23592
 Supercharger CN-Tianjin-Financing Service Center,39.130397,117.2324
 Supercharger-V3 CN-TIANJIN-SHANGHE CITY,39.266291,117.103689
 Supercharger CN-Tianmen - Tianmen CBD,30.649867,113.148807
@@ -1841,6 +1855,7 @@ Supercharger-V3 CN-Xi’an Intercontinental Hotel,34.34084,108.9448
 Supercharger CN-Xi’an Jinhui International Square,34.24976,108.88783
 Supercharger-V3 CN-Xi’an Lafonce Center,34.31792,108.9346
 Supercharger-V3 CN-Xi’an Le Méridien Xian Chanba Xi’an,34.33883,109.01526
+Supercharger-V4 CN-Xi’an Longhu Xiangdi Tianjie,34.26884,109.04393
 Supercharger CN-Xi’an Maike Center,34.1931,108.8812
 Supercharger CN-Xi’an Radiance Global Plaza,34.18256,108.96463
 Supercharger CN-Xi’an SKP,34.24715,108.95028
@@ -1937,6 +1952,8 @@ Supercharger-V3 CN-Zhenjiang - Jurong Wuyue Square,31.925172,119.172641
 Supercharger-V3 CN-Zhenjiang - Tesla Center,32.174995,119.525384
 Supercharger-V3 CN-Zhenjiang - Yangzhong Wuyue Square,32.221412,119.795805
 Supercharger-V3 CN-Zhenjiang - Zhenjiang Mega and Crowne Plaza Hotel,32.215085,119.446731
+Supercharger-V4 CN-Zhongchuan Lijiang Street,36.48017,103.69598
+Supercharger-V4 CN-Zhongchuan New Area Transportation Science and Technology Innovation Base,36.51074,103.69776
 Supercharger-V3 CN-Zhongshan - Actual home,22.52681,113.48188
 Supercharger CN-Zhongshan - Baihui Plaza,22.55954,113.456535
 Supercharger CN-Zhongshan - Tianyi Internation Plaza,22.519131,113.422646
@@ -2487,6 +2504,7 @@ Supercharger-V4 EE-Tartu,58.35802,26.67992
 
 Supercharger-V4 ES-A Coruña,43.35014,-8.42818
 Supercharger-V4 ES-Agoncillo,42.43118,-2.28134
+Supercharger-V4 ES-Agoncillo,42.4312,-2.28056
 Supercharger-V4 ES-Aguadulce,37.25678,-4.9861
 Supercharger-V4 ES-Aguilar de Campoo,42.78933,-4.24664
 Supercharger ES-Albacete,39.134675,-2.039013
@@ -2570,6 +2588,7 @@ Supercharger ES-Mérida,38.921746,-6.375133
 Supercharger-V4 ES-Ocaña,39.93407,-3.4897
 Supercharger-V3 ES-Ondara,38.816859,0.022245
 Supercharger-V4 ES-Oropesa,39.9198,-5.1842
+Supercharger-V4 ES-Palma,39.559,2.70033
 Supercharger-V3 ES-Pamplona,42.783886,-1.630849,60
 Supercharger-V4 ES-Pinto,40.2436,-3.68748
 Supercharger-V4 ES-Puebla de Sanabria,42.05826,-6.66216
@@ -2723,6 +2742,7 @@ Supercharger-V4 FR-Arès,44.770683,-1.113638
 Supercharger-V4 FR-Aulnay-sous-Bois,48.9581,2.47744
 Supercharger-V3 FR-Avallon,47.502121,3.984249
 Supercharger-V3 FR-Avignon - Le Pontet,43.980584,4.879857
+Supercharger-V4 FR-Avrillé,47.5179,-0.6064
 Supercharger-V3 FR-Bailly-Romainvilliers,48.83597,2.79904
 Supercharger-V4 FR-Balma,43.6364,1.502
 Supercharger FR-Barberaz,45.56085,5.949646
@@ -2961,6 +2981,7 @@ Supercharger-V4 FR-Tarbes,43.23512,0.04586
 Supercharger-V4 FR-Taverny,49.025854,2.198438
 Supercharger-V4 FR-Terville,49.347684,6.125626
 Supercharger-V4 FR-Thiais,48.75465,2.37306
+Supercharger-V4 FR-Thiers,45.84013,3.51195
 Supercharger-V4 FR-Tossiat,46.14409,5.28248,60
 Supercharger FR-Toulouse,43.769238,1.361623
 Supercharger-V3 FR-Tournus,46.577333,4.899973,55
@@ -3317,6 +3338,7 @@ Supercharger-V3 HU-Györ,47.63327,17.66098
 Supercharger-V4 HU-Kiskunfélegyháza,46.67579,19.8197
 Supercharger HU-Miskolc,48.058002,20.799201
 Supercharger-V3 HU-Obuda,47.561058,19.04932
+Supercharger-V4 HU-Polgár,47.84426,21.14188
 Supercharger-V4 HU-Pécs,46.06448,18.1824
 Supercharger-V4 HU-Siófok,46.895,18.05775
 Supercharger-V3 HU-Sormás,46.46054,16.90676
@@ -3484,6 +3506,7 @@ Supercharger-V3 IT-Roma Aurelio,41.90242,12.43941
 Supercharger-V4 IT-Roma East,41.942448,12.643581
 Supercharger-V3 IT-Roma North,41.9697,12.540717
 Supercharger-V3 IT-Roma South West,41.815947,12.400934
+Supercharger-V4 IT-Roma Via Cesare Giulio Viola Capitolo Energy,41.822,12.40937
 Supercharger-V4 IT-Ronchi dei Legionari,45.84032,13.48785
 Supercharger-V3 IT-Rovereto,45.856559,11.001817
 Supercharger-V4 IT-Rovereto Via Del Garda,45.86877,11.014
@@ -3614,6 +3637,7 @@ Supercharger-V3 JP-Tokyo - Toyotama,35.732427,139.656647
 Supercharger-V3 JP-Tokyo - Yaesu,35.678557,139.768944
 Supercharger-V3 JP-Tomei Kawasaki,35.587876,139.571357
 Supercharger-V3 JP-Tottori,35.496559,134.228724
+Supercharger-V4 JP-Toyama Kurosaki,36.65203,137.20993
 Supercharger JP-Toyonaka,34.757529,135.461915
 Supercharger-V3 JP-Toyota,35.078952,137.125567
 Supercharger-V3 JP-Tsukuba,36.058288,140.061135
@@ -3668,6 +3692,7 @@ Supercharger KR-Gapyeong - Seorak,37.686474,127.493905
 Supercharger-V3 KR-Gimcheon - Moda Outlet,36.1551,128.28075
 Supercharger-V3 KR-Gimhae - Juchon,35.230323,128.841529
 Supercharger-V3 KR-Gimpo - Gurae,37.646248,126.63086
+Supercharger-V4 KR-Gokseong-gun Gajeong-ri,35.2587,127.15022
 Supercharger-V3 KR-Goseong - Ocean to You Resort,38.3162,128.5315
 Supercharger-V3 KR-Goyang - Donaedong,37.632676,126.864885
 Supercharger-V3 KR-Goyang - Ilsan N2Wash,37.630127,126.790883
@@ -3776,6 +3801,7 @@ Supercharger KR-Wonju - Oak Valley,37.435437,127.818135
 Supercharger-V3 KR-Yangsan - Mulgeum Oslo Park,35.327994,129.013116
 Supercharger-V3 KR-Yangyang - Mulchi Port,38.15772,128.609248
 Supercharger-V3 KR-Yangyang - Seolhaewon,38.054268,128.660745
+Supercharger-V4 KR-Yangyang Naksansa-ro,38.1211,128.6302
 Supercharger-V3 KR-Yeoju - SSG Premium Outlet,37.239338,127.612328
 Supercharger-V3 KR-Yeoju - Sun Valley Hotel,37.292869,127.659924
 Supercharger-V3 KR-Yeongwol,37.179537,128.446919
@@ -4270,6 +4296,7 @@ Supercharger-V4 SE-Falkenberg,56.93188,12.5188
 Supercharger-V4 SE-Falköping,58.15057,13.56095
 Supercharger-V4 SE-Falun,60.605638,15.628506
 Supercharger-V4 SE-Fullerö,59.93926,17.6562
+Supercharger-V4 SE-Gothenburg Alelyckan,57.74297,12.00734
 Supercharger-V4 SE-Grums,59.36579,13.14527
 Supercharger-V4 SE-Gränna,57.92497,14.31982,30
 Supercharger SE-Gäddede,64.5065,14.1435
@@ -4482,6 +4509,7 @@ Supercharger-V4 TR-Çankaya Ankara,39.90963,32.77736
 Supercharger-V4 TR-Çankaya Ankara Çiğdem,39.88323,32.8086
 
 Supercharger-V4 TW-Changhua Lugong S. 1st Rd,24.07687,120.41194
+Supercharger-V4 TW-Hsinchu Xianzheng 12th St,24.83098,121.00858
 Supercharger-V4 TW-Kaohsiung Longhua N. St.,22.65013,120.3438
 Supercharger-V3 TW-Nantou Caotun,23.9664,120.67746
 Supercharger-V4 TW-Pingtung Hesheng Rd,22.66595,120.46843
@@ -4865,6 +4893,7 @@ Supercharger-V3 US-Livermore CA Holmes St,37.66132,-121.78
 Supercharger-V4 US-Livermore CA Livermore Outlets Dr,37.6984,-121.83918
 Supercharger-V4 US-Livermore CA N Vasco Rd,37.71815,-121.7254
 Supercharger US-Livermore CA Supercharger,37.70034,-121.84094
+Supercharger-V4 US-Lomita CA,33.79787,-118.31018
 Supercharger-V3 US-Long Beach CA,33.7572,-118.10728
 Supercharger-V4 US-Long Beach CA Bixby Village Dr,33.77376,-118.1187
 Supercharger-V3 US-Long Beach CA E Anaheim St,33.78278,-118.18245
@@ -5189,6 +5218,7 @@ Supercharger-V3 US-Temecula CA - Temecula Parkway,33.47497,-117.12914
 Supercharger-V4 US-Temecula CA 31963 Rancho California Rd,33.51392,-117.10286
 Supercharger-V4 US-Temecula CA CA-79,33.48264,-117.0944
 Supercharger-V4 US-Temecula CA Margarita Rd,33.52447,-117.15068
+Supercharger-V4 US-Temple City CA,34.10166,-118.07454
 Supercharger US-Thousand Oaks CA - West Hillcrest Drive,34.18472,-118.89107
 Supercharger US-Thousand Oaks CA East Thousand Oaks Blvd,34.1584,-118.8236
 Supercharger-V3 US-Torrance CA,33.8343,-118.347
@@ -5333,6 +5363,7 @@ Supercharger-V4 US-Wray CO,40.08837,-102.2279
 Supercharger-V4 US-Bridgeport CT,41.17616,-73.1801
 Supercharger-V4 US-Cromwell CT,41.60206,-72.67524
 Supercharger US-Danbury CT,41.3795,-73.47763
+Supercharger-V4 US-Danbury CT Newtown Rd,41.40545,-73.41768
 Supercharger-V3 US-Darien CT (NB),41.07984,-73.46207
 Supercharger-V3 US-Darien CT (SB),41.06804,-73.50326
 Supercharger-V3 US-Fairfield CT - Northbound,41.14647,-73.25724
@@ -6236,6 +6267,7 @@ Supercharger US-St. Joseph MO,39.76863,-94.8019
 
 Supercharger-V4 US-Corinth MS,34.9298,-88.55013
 Supercharger-V3 US-D’Iberville MS,30.459,-88.8933
+Supercharger-V4 US-Fulton MS,34.24768,-88.4034
 Supercharger US-Grenada MS,33.78664,-89.84962
 Supercharger US-Hattiesburg MS,31.32277,-89.3816
 Supercharger-V4 US-Hattiesburg MS US-49,31.35345,-89.3474
@@ -7076,6 +7108,8 @@ Supercharger-V3 US-Kimball TN,35.04033,-85.68532
 Supercharger-V4 US-Kingston TN,35.88517,-84.49502
 Supercharger US-Knoxville TN,35.90132,-84.14962
 Supercharger-V3 US-Knoxville TN Brookview Centre Way,35.93583,-84.00415
+Supercharger-V4 US-Knoxville TN Central Ave Pike,36.00947,-83.96832
+Supercharger-V4 US-Knoxville TN Cracker Barrel Ln,36.00143,-83.77812
 Supercharger-V3 US-Knoxville TN Powell,36.0529,-83.99335
 Supercharger-V4 US-Knoxville TN Ray Mears Blvd,35.92233,-84.04817
 Supercharger-V3 US-Kodak TN,35.9821,-83.605
