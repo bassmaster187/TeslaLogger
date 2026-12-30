@@ -15,6 +15,26 @@ namespace TeslaLogger
         private string paramater;
 
         internal string status;
+        internal bool mockStatusIsApiV2;
+
+        enum ApiVersion
+        {
+            Unknown,
+            V1,
+            V2
+        }
+
+        sealed class GoECurrentData
+        {
+            public string Json { get; }
+            public ApiVersion ApiVersion { get; }
+
+            public GoECurrentData(string json, ApiVersion apiVersion)
+            {
+                Json = json;
+                ApiVersion = apiVersion;
+            }
+        }
 
         Guid guid; // defaults to new Guid();
         static readonly HttpClient client = new HttpClient(new HttpClientHandler
@@ -32,32 +52,35 @@ namespace TeslaLogger
         }
 
 
-        string GetCurrentData()
+        GoECurrentData GetCurrentData()
         {
             try
             {
 
                 if (status != null)
                 {
-                    return status;
+                    return new GoECurrentData(status, mockStatusIsApiV2 ? ApiVersion.V2 : ApiVersion.V1);
                 }
 
                 string cacheKey = "goe_" + guid.ToString();
                 object o = MemoryCache.Default.Get(cacheKey);
 
-                if (o != null)
-                    return (string)o;
+                if (o is GoECurrentData cachedData)
+                    return cachedData;
 
-                // New firmware (>= 60.x): /api/status?filter=...
-                // Old firmware:            /status
+                // API v2:      /api/status?filter=...
+                // Legacy API:  /status
                 string lastJSON = "";
                 bool gotData = false;
+                ApiVersion apiVersion = ApiVersion.V1;
 
                 try
                 {
                     string newUrl = host + "/api/status?filter=wh,whg,whs,whb,who,eto,car,fwv";
                     lastJSON = client.GetStringAsync(newUrl).GetAwaiter().GetResult();
-                    gotData = lastJSON.Contains("\"eto\"") || lastJSON.Contains("\"car\"") || lastJSON.Contains("\"whg\"");
+                    gotData = !string.IsNullOrWhiteSpace(lastJSON);
+                    if (gotData)
+                        apiVersion = ApiVersion.V2;
                 }
                 catch (Exception)
                 {
@@ -69,8 +92,9 @@ namespace TeslaLogger
                     lastJSON = client.GetStringAsync(host + "/status").GetAwaiter().GetResult();
                 }
 
-                MemoryCache.Default.Add(cacheKey, lastJSON, DateTime.Now.AddSeconds(10));
-                return lastJSON;
+                var currentData = new GoECurrentData(lastJSON, apiVersion);
+                MemoryCache.Default.Add(cacheKey, currentData, DateTime.Now.AddSeconds(10));
+                return currentData;
             }
             catch (Exception ex)
             {
@@ -79,7 +103,7 @@ namespace TeslaLogger
                     if ((wx.Response as HttpWebResponse)?.StatusCode == HttpStatusCode.NotFound)
                     {
                         Logfile.Log(wx.Message);
-                        return "";
+                        return new GoECurrentData("", ApiVersion.Unknown);
                     }
 
                 }
@@ -89,7 +113,7 @@ namespace TeslaLogger
                 Logfile.Log(ex.ToString());
             }
 
-            return "";
+            return new GoECurrentData("", ApiVersion.Unknown);
         }
 
 
@@ -98,7 +122,8 @@ namespace TeslaLogger
             string j = null;
             try
             {
-                j = GetCurrentData();
+                GoECurrentData currentData = GetCurrentData();
+                j = currentData.Json;
 
                 dynamic jsonResult = JsonConvert.DeserializeObject(j);
 
@@ -121,7 +146,7 @@ namespace TeslaLogger
                 if (grid == null)
                     return null;
 
-                double divisor = GetWhToKwhDivisor(jsonResult);
+                double divisor = GetWhToKwhDivisor(currentData.ApiVersion);
                 double v = (double)grid / divisor;
                 v = Math.Round(v, divisor >= 1000.0 ? 3 : 1);
 
@@ -141,14 +166,15 @@ namespace TeslaLogger
             string j = null;
             try
             {
-                j = GetCurrentData();
+                GoECurrentData currentData = GetCurrentData();
+                j = currentData.Json;
 
                 dynamic jsonResult = JsonConvert.DeserializeObject(j);
                 double? v = GetDoubleValue(jsonResult, "eto");
                 if (v == null)
                     return null;
 
-                v = v / GetWhToKwhDivisor(jsonResult);
+                v = v / GetWhToKwhDivisor(currentData.ApiVersion);
 
                 return v;
             }
@@ -161,22 +187,9 @@ namespace TeslaLogger
             return null;
         }
 
-        static double GetWhToKwhDivisor(dynamic jsonResult)
+        static double GetWhToKwhDivisor(ApiVersion apiVersion)
         {
-            try
-            {
-                string fwv = jsonResult["fwv"];
-                if (fwv != null && !string.IsNullOrEmpty(fwv))
-                {
-                    string majorPart = fwv.Split('.')[0];
-                    if (double.TryParse(majorPart, out double majorVersion) && majorVersion >= 60.0)
-                        return 1000.0;
-                }
-            }
-            catch (Exception)
-            {
-            }
-            return 10.0;
+            return apiVersion == ApiVersion.V2 ? 1000.0 : 10.0;
         }
 
         private double? GetDoubleValue(dynamic jsonResult, string key)
@@ -207,7 +220,8 @@ namespace TeslaLogger
             string j = null;
             try
             {
-                j = GetCurrentData();
+                GoECurrentData currentData = GetCurrentData();
+                j = currentData.Json;
 
                 dynamic jsonResult = JsonConvert.DeserializeObject(j);
                 string key = "car";
@@ -231,7 +245,8 @@ namespace TeslaLogger
             string j = null;
             try
             {
-                j = GetCurrentData();
+                GoECurrentData currentData = GetCurrentData();
+                j = currentData.Json;
 
                 dynamic jsonResult = JsonConvert.DeserializeObject(j);
                 string key = "fwv";
