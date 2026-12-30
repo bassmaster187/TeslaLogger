@@ -20,7 +20,7 @@ namespace UnitTestsTeslalogger
             if (System.IO.File.Exists(altPath))
                 return System.IO.File.ReadAllText(altPath);
 
-            altPath = relativePath.Replace(@"..\..\testdata\", "../../testdata/");
+            altPath = relativePath.Replace(@"..\..\testdata\", "../../../testdata/");
             if (System.IO.File.Exists(altPath))
                 return System.IO.File.ReadAllText(altPath);
 
