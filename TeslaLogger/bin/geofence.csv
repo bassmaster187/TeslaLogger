@@ -8458,12 +8458,13 @@ Allego DE-Autohof Rhüden,51.94726,10.14072,5
 Allego DE-Autohof Schkeuditz,51.3996,12.19164,20
 Allego DE-Autohof Schleiz,50.54928,11.78937
 Allego DE-Autohof Schleiz,50.55006,11.78816,30
+Allego DE-Autohof Stadtroda,50.86576,11.7726
 Allego DE-Autohof Thiersheim,50.074,12.0987,25
 Allego DE-Autohof Türkheim,48.0425,10.62036,10
 Allego DE-Autohof Wernberg,49.53222,12.13535,5
 Allego DE-Autohof Wikingerland,54.47672,9.54446,25
 Allego DE-Backnang Stuttgarter Straße,48.93662,9.43664
-Allego DE-Bad Doberan Am Mühlenfließ,54.11484,11.91053
+Allego DE-Bad Doberan Am Mühlenfließ,54.1148,11.9109
 Allego DE-Bad Hersfeld Hünfelder Straße,50.85566,9.7227
 Allego DE-Bad Nauheim Georg-Scheller-Straße,50.3611,8.75273
 Allego DE-Bad Oeynhausen Mindener Straße,52.21347,8.81468,18
@@ -8929,7 +8930,6 @@ Allego DE-Porta Westfalica Ellernstraße,52.21313,8.87912
 Allego DE-Porta Westfalica Feldstraße,52.26068,8.90136
 Allego DE-Potsdam Fritz-Zubeil-Straße,52.38264,13.1019,30
 Allego DE-Potsdam Zum Kirchsteigfeld,52.3712,13.1286
-Allego DE-Quirla Hauptstraße,50.86576,11.7726
 Allego DE-Rastede Raiffeisenstraße,53.24745,8.1874
 Allego DE-Ratekau Rosenstraße,53.94855,10.73396
 Allego DE-Rauenberg Hohenaspen,49.27412,8.6971
@@ -10500,6 +10500,8 @@ Charge-Construct DE-Pleinfeld Bahnhofstraße,49.10752,10.9816
 Charge-ON DE-Raststätte Brokenlande,54.01328,9.93295,25
 
 chargecloud AT-Helpfau-Uttendorf Uttendorf,48.15444,13.11786
+
+ChargeConstruct DE-Münster Dornierweg,51.93006,7.64468
 
 Chargee CZ-Praha Jankovcova,50.10813,14.4533
 Chargee CZ-Valašské Meziříčí Masarykova,49.49204,17.96265
@@ -12729,6 +12731,7 @@ E.ON DE-Rasthof Berfa,50.75976,9.35782
 E.ON DE-Rasthof Distelrasen Nord,50.38855,9.5306
 E.ON DE-Rasthof Gruibingen,48.60597,9.63176
 E.ON DE-Rastplatz Bad Camberg West,50.30022,8.23456,20
+E.ON DE-Rastplatz Birkenwäldle,48.95705,8.4817
 E.ON DE-Rastplatz Eichsfeld Nord,51.40398,10.41655
 E.ON DE-Rastplatz Eichsfeld Süd,51.40302,10.41453
 E.ON DE-Rastplatz Hochfelln Nord,47.82897,12.5902
@@ -13519,7 +13522,7 @@ Electra DE-Dortmund Westfalendamm,51.50435,7.51502
 Electra DE-Dortmund Wittekindstraße,51.4962,7.4425
 Electra DE-Dresden Gerichtsstraße,51.051,13.75132
 Electra DE-Erlangen Frauenauracher Straße,49.5762,10.96785
-Electra DE-Essen Hans-Böckler-Straße,51.46104,6.99876
+Electra DE-Essen Hans-Böckler-Straße,51.46115,6.99833
 Electra DE-Freiberg Eherne Schlange,50.9123,13.34953
 Electra DE-Germersheim Münchener Straße,49.22712,8.3729
 Electra DE-Gießen Schiffenberger Weg,50.5716,8.69202
@@ -13556,6 +13559,7 @@ Electra DE-Penzberg Seeshaupter Straße,47.76554,11.3597,30
 Electra DE-Pforzheim Kieselbronner Straße,48.91092,8.7199
 Electra DE-Salzweg Passauer Straße,48.62087,13.47972
 Electra DE-Schönefeld Hans-Grade-Allee,52.39584,13.5173
+Electra DE-Siershahn Im Triesch,50.48136,7.7523
 Electra DE-Sindelfingen Käsbrünnlestraße,48.6952,9.00088
 Electra DE-Stuttgart Siemensstraße,48.81003,9.1807,15
 Electra DE-Velbert Friedrichstraße,51.33157,7.0545
@@ -15443,6 +15447,7 @@ EnBW DE-Bretten Melanchthonstraße,49.03838,8.69013
 EnBW DE-Bretten Pforzheimer Straße,49.0323,8.7044
 EnBW DE-Breuna Wolfhager Straße,51.4121,9.1825
 EnBW DE-Brilon Freiladestraße,51.3977,8.57548
+EnBW DE-Brilon Freiladestraße,51.399,8.576
 EnBW DE-Brilon Möhnestraße,51.40644,8.57568
 EnBW DE-Bruchsal Eschenweg,49.11072,8.56832
 EnBW DE-Bruchsal Kammerforststraße,49.13875,8.56123
@@ -24622,6 +24627,7 @@ KELAG AT-Rammersdorf Völkermarkt,46.67936,14.5955
 KELAG AT-Raststation Eben,47.4209,13.38188
 KELAG AT-Raststation Wörthersee,46.62995,14.09486,25
 KELAG AT-Saag Klagenfurter Straße,46.62277,14.07299
+KELAG AT-Sillian 2h,46.74583,12.40794
 KELAG AT-Spittal an der Drau Zernattostraße,46.79864,13.49021
 Kelag AT-St. Lorenzen im Lesachtal Gailtal Straße,46.70204,12.7797
 KELAG AT-St. Veit an der Glan Kalten Kellerstraße,46.76577,14.37724
@@ -24649,6 +24655,8 @@ KLC PT-Moura Rua Dr. Bento Caeiro,38.14012,-7.44507
 KLC PT-Torres Vedras R. António Augusto Cabral,39.08244,-9.2621
 
 Klindwort-BHKW DE-Bad Schwartau Auguststraße,53.91738,10.69731
+
+Knauber DE-Bonn Königswinterer Straße,50.73613,7.13095
 
 KommEnergie DE-Eichenau Budrio-Allee,48.16756,11.31263
 KommEnergie DE-Puchheim Aubinger Weg,48.16957,11.36394
@@ -27425,6 +27433,7 @@ OMV AT-Wien Groß-Enzersdorfer Straße,48.21678,16.4937
 OMV AT-Wien Laxenburger Straße,48.1466,16.36098
 OMV HU-Budapest Budaörsi út,47.46533,19.01394
 OMV HU-Budapest Sibrik Miklós út,47.46999,19.15621
+OMV HU-Eger Mátyás király út,47.8906,20.37903
 OMV HU-Pécs Siklósi út,46.05707,18.2325
 OMV HU-Révfülöp Badacsonyi út hrsz.,46.82621,17.6057
 OMV HU-Tatabánya Győri út,47.59086,18.39075
@@ -27659,6 +27668,7 @@ PC-TANK LU-Niederanven Route de Trèves,49.64367,6.22038
 
 PEA-VOLTA TH-Chang Wat Tak Phahonyothin Rd,16.87884,99.12908
 
+Penny DE-München-Milbertshofen-Am Hart Neuherbergstraße,48.2093,11.5651
 Penny HU-Győr Szabadrév u.,47.70007,17.64142
 
 Petro-Canada CA-Gatineau QC Mnt Paiement,45.48985,-75.67584
@@ -28847,6 +28857,7 @@ Regioladen DE-Föritztal Steinräum,50.3435,11.21184
 Regioladen DE-Glinde Möllner Landstraße,53.5416,10.21174
 Regioladen DE-Glinde Wilhelm-Bergner-Straße,53.5317,10.22418
 Regioladen DE-Halberstadt Kühlinger Straße,51.89435,11.0542
+Regioladen DE-Korbach Karpatenstraße,51.2726,8.86013
 Regioladen DE-Lauda-Königshofen Deubacher Straße,49.54116,9.737
 Regioladen DE-Limburg an der Lahn Bahnhofsvorplatz,50.3852,8.06203
 Regioladen DE-Limburg an der Lahn Schiede,50.38863,8.05918
@@ -30755,6 +30766,7 @@ SW-Lübeck DE-Lübeck Musterbahn,53.86006,10.68538
 SW-Lübeck DE-Lübeck Mühlenstraße,53.86318,10.68676
 SW-Lübeck DE-Lübeck Priwallpromenade,53.95621,10.88116
 SW-Lübeck DE-Lübeck Vogteistraße,53.95876,10.86857
+SW-Lübeck DE-Lübeck Willy-Brandt-Allee,53.86974,10.67666
 SW-Magdeburg DE-Magdeburg Am Blauen Bock,52.13133,11.63506
 SW-Magdeburg DE-Magdeburg Ernst-Reuter-Allee,52.13065,11.63851
 SW-Mainz DE-Groß-Gerau Hauptstraße,49.90885,8.4866
@@ -30926,6 +30938,7 @@ SW-Weimar DE-Weimar Friedensstraße,50.98512,11.32815
 SW-Weimar DE-Weimar Herrmann-Brill-Platz,50.98465,11.31625
 SW-Weimar DE-Weimar Industriestraße,50.99743,11.32458
 SW-Weinheim DE-Heidelberg Englerstraße,49.36553,8.68412
+SW-Weinheim DE-Weinheim Breslauer Straße,49.54333,8.6472
 SW-Weinstadt DE-Weinstadt Beutelsbacher Straße,48.80865,9.37536
 SW-Weinstadt DE-Weinstadt Strümpfelbacher Straße,48.81236,9.36595
 SW-Wernigerode DE-Ilsenburg Goetheweg,51.84549,10.72115
