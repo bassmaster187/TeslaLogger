@@ -120,6 +120,7 @@ namespace UnitTestsTeslalogger
         {
             var v = new ElectricityMeterGoE("", "");
             v.status = ReadAllText(@"..\..\testdata\goe.txt");
+            v.mockStatusIsApiV2 = true;
 
             double? kwh = v.GetVehicleMeterReading_kWh();
             var charging = v.IsCharging();
@@ -128,10 +129,46 @@ namespace UnitTestsTeslalogger
             string ret = v.ToString();
             Console.WriteLine(ret);
 
-            Assert.AreEqual(673329.3, kwh);
+            Assert.AreEqual(6733.293, kwh);
             Assert.AreEqual(false, charging);
-            Assert.AreEqual(81.8, utility_meter_kwh);
+            Assert.AreEqual(0.818, utility_meter_kwh);
             Assert.AreEqual("59.4", version);
+        }
+
+        [TestMethod]
+        public void GoEChargerLegacyApiV1EnergyUnit()
+        {
+            var v = new ElectricityMeterGoE("", "");
+            v.status = "{\"fwv\":\"59.4\",\"eto\":\"25868\"}";
+            v.mockStatusIsApiV2 = false;
+
+            double? kwh = v.GetVehicleMeterReading_kWh();
+
+            Assert.AreEqual(2586.8, kwh);
+        }
+
+        [TestMethod]
+        public void GoEChargerLegacyApiV1EnergyUnitWithNewFirmware()
+        {
+            var v = new ElectricityMeterGoE("", "");
+            v.status = "{\"fwv\":\"60.5\",\"eto\":\"25868\"}";
+            v.mockStatusIsApiV2 = false;
+
+            double? kwh = v.GetVehicleMeterReading_kWh();
+
+            Assert.AreEqual(2586.8, kwh);
+        }
+
+        [TestMethod]
+        public void GoEChargerApiV2EnergyUnit()
+        {
+            var v = new ElectricityMeterGoE("", "");
+            v.status = "{\"fwv\":\"59.4\",\"eto\":2586807,\"wh\":11806.33937,\"whg\":0,\"whs\":0,\"whb\":0,\"who\":11806.33936}";
+            v.mockStatusIsApiV2 = true;
+
+            double? kwh = v.GetVehicleMeterReading_kWh();
+
+            Assert.AreEqual(2586.807, kwh);
         }
 
         [TestMethod]
@@ -141,13 +178,14 @@ namespace UnitTestsTeslalogger
             // has to be calculated from the energy balance: wh = whs + whb + whg + who
             var v = new ElectricityMeterGoE("", "");
             v.status = "{\"wh\":10345.79032,\"whs\":8346.346299,\"whb\":1181.052861,\"whg\":null,\"who\":-0.064559537,\"fwv\":\"59.4\"}";
+            v.mockStatusIsApiV2 = true;
 
             var utility_meter_kwh = v.GetUtilityMeterReading_kWh();
             string ret = v.ToString();
             Console.WriteLine(ret);
 
             Assert.IsNotNull(utility_meter_kwh);
-            Assert.AreEqual(81.8, utility_meter_kwh);
+            Assert.AreEqual(0.818, utility_meter_kwh);
         }
 
         [TestMethod]
@@ -156,13 +194,14 @@ namespace UnitTestsTeslalogger
             // go-e returns NaN as string when the value is not available
             var v = new ElectricityMeterGoE("", "");
             v.status = "{\"wh\":10345.79032,\"whs\":8346.346299,\"whb\":1181.052861,\"whg\":\"NaN\",\"who\":-0.064559537,\"fwv\":\"59.4\"}";
+            v.mockStatusIsApiV2 = true;
 
             var utility_meter_kwh = v.GetUtilityMeterReading_kWh();
             string ret = v.ToString();
             Console.WriteLine(ret);
 
             Assert.IsNotNull(utility_meter_kwh);
-            Assert.AreEqual(81.8, utility_meter_kwh);
+            Assert.AreEqual(0.818, utility_meter_kwh);
         }
 
         [TestMethod]
@@ -171,6 +210,7 @@ namespace UnitTestsTeslalogger
             // when no energy data at all is available, the result must be null (not NaN)
             var v = new ElectricityMeterGoE("", "");
             v.status = "{\"wh\":null,\"whs\":null,\"whb\":null,\"whg\":null,\"who\":null,\"fwv\":\"59.4\"}";
+            v.mockStatusIsApiV2 = true;
 
             var utility_meter_kwh = v.GetUtilityMeterReading_kWh();
             string ret = v.ToString();
